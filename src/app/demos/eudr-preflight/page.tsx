@@ -3,23 +3,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata, buildSoftwareAppJsonLd } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EudrPreflightApp } from "@/components/EudrPreflightApp";
 
 const fmt = (n: number) => n.toLocaleString("en-IE");
 
-export const metadata: Metadata = {
-  title: "EUDR TRACES NT GeoJSON Pre-Flight & Splitter Demo",
-  description:
-    "100% browser-only EUDR GeoJSON/KML/CSV pre-flight validator, ≤18 MiB child-DDS splitter, and supplier rejection-pack generator.",
-  alternates: {
-    canonical: "/demos/eudr-preflight/",
-  },
-};
+const pageDescription =
+  "100% browser-only EUDR GeoJSON, KML, and CSV validator, 18 MiB child-DDS splitter, and supplier rejection-pack preview with zero server uploads.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "EUDR TRACES NT GeoJSON Pre-Flight & Splitter",
+  description: pageDescription,
+  path: "/demos/eudr-preflight/",
+  ogImage: "/images/eudr-traces-nt-preflight.png",
+  ogImageAlt:
+    "EUDR TRACES NT GeoJSON pre-flight validation pipeline showing raw intake, 6-decimal checks, and child-DDS split output",
+});
+
+const eudrAppJsonLd = buildSoftwareAppJsonLd({
+  name: "Cronvis EUDR TRACES NT GeoJSON Pre-Flight & Splitter",
+  description: pageDescription,
+  path: "/demos/eudr-preflight/",
+  image: "/images/eudr-traces-nt-preflight.png",
+  priceEur: siteConfig.pricing.portal,
+  featureList: [
+    "100% client-side browser parsing of GeoJSON, KML, and CSV supplier files (0 B uploaded)",
+    "String-preserving 6-decimal WGS 84 coordinate precision checks without zero-padding",
+    "Inline SVG geometry diff inspector detecting self-intersections, unclosed rings, and interior holes",
+    "Implementing Reg. (EU) 2025/1093 country risk classification and Art. 13 mixed-risk alerts",
+    "Implementing Reg. (EU) 2026/1565 child-DDS payload batching under 18 MiB API ceiling",
+  ],
+});
 
 export default function EudrPreflightPage() {
   return (
     <div className="bg-paper print:bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: eudrAppJsonLd }}
+      />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 print:max-w-none print:px-0 print:py-0">
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "EUDR Pre-Flight", path: "/demos/eudr-preflight/" },
+          ]}
+          className="mb-3"
+        />
         <header className="no-print space-y-2.5 border-b border-rule pb-6">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
             <span className="font-semibold text-brass">01 / EUDR Workbench</span>
@@ -75,6 +106,51 @@ export default function EudrPreflightPage() {
             <EudrPreflightApp />
           </Suspense>
         </div>
+
+        <section
+          aria-labelledby="eudr-pipeline-overview"
+          className="no-print mt-10 grid grid-cols-1 gap-6 rounded-sm border border-rule bg-sheet p-5 sm:p-6 lg:grid-cols-12 lg:items-center"
+        >
+          <div className="space-y-3 lg:col-span-5">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
+              Technical Pre-Flight Pipeline · Reg. (EU) 2023/1115
+            </p>
+            <h2
+              id="eudr-pipeline-overview"
+              className="font-display text-xl font-normal leading-snug text-ink sm:text-2xl"
+            >
+              Deterministic TRACES NT validation before upload, with zero farm
+              coordinates leaving your browser.
+            </h2>
+            <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
+              Our deployed portals parse raw supplier GeoJSON, KML, and CSV
+              files locally in RAM, repair safe formatting defects (unclosed
+              rings, string Area values, 3D altitude strips), block legal-fact
+              defects such as 4-decimal GPS pins and self-intersecting bowties,
+              and group passing plots into API-safe child-DDS files under 18 MiB
+              per Reg. (EU) 2026/1565.
+            </p>
+            <Link
+              href="/guides/eudr-traces-nt-geojson-errors/"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent-hover hover:decoration-accent motion-reduce:transition-none"
+            >
+              <span>Read the EUDR TRACES NT GeoJSON Errors Guide</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="lg:col-span-7">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/eudr-traces-nt-preflight.png"
+              width={1200}
+              height={630}
+              loading="lazy"
+              decoding="async"
+              alt="EUDR TRACES NT GeoJSON pre-flight validation pipeline showing raw intake, 6-decimal checks, and child-DDS split output"
+              className="h-auto w-full rounded-sm border border-rule bg-paper"
+            />
+          </div>
+        </section>
 
         <aside
           aria-label="Deploy this EUDR portal on your domain"
