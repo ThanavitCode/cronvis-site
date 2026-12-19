@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { buildPageMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ScopeEstimator } from "@/components/ScopeEstimator";
 
-export const metadata: Metadata = {
-  title: "Scope Your Self-Hosted Client Portal",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Scope Your Self-Hosted Compliance Portal",
   description:
-    "Select your workflows, optional EN / DE / FR / NL client UI, and target timeline. Generate an itemized EUR estimate, optionally pick a 15-minute review slot, and email your scope brief to the Cronvis team in one click.",
-  alternates: {
-    canonical: "/scope/",
-  },
-};
+    "Configure EUDR and PPWR modules, optional EN/DE/FR/NL client UI, and timeline to get an itemized Wise EUR portal estimate and 15-min review slot.",
+  path: "/scope/",
+});
 
 export default function ScopePage() {
   return (
     <div className="bg-paper print:bg-white">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 print:py-0">
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Scope Estimator", path: "/scope/" },
+          ]}
+          className="mb-4"
+        />
         <div className="no-print max-w-3xl space-y-3">
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-brass">
             Browser-Only Estimator · Wise EUR Fixed Pricing
