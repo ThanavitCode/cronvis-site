@@ -276,15 +276,15 @@ async function run() {
         "http-equiv",
         "Content-Security-Policy",
       );
-      const hasFormSubmit = Boolean(metaCsp && metaCsp.includes("https://formsubmit.co"));
+      const hasApiOrigin = Boolean(metaCsp && metaCsp.includes("https://api.cronvis.com"));
       const hasFrameAncestors = Boolean(
         metaCsp && /frame-ancestors/i.test(metaCsp),
       );
       record(
-        Boolean(metaCsp) && hasFormSubmit && !hasFrameAncestors,
+        Boolean(metaCsp) && hasApiOrigin && !hasFrameAncestors,
         "Meta Content-Security-Policy",
         metaCsp
-          ? `${hasFormSubmit ? "contains https://formsubmit.co" : "MISSING https://formsubmit.co"} · ${hasFrameAncestors ? "UNEXPECTED frame-ancestors" : "no frame-ancestors"}`
+          ? `${hasApiOrigin ? "contains https://api.cronvis.com" : "MISSING https://api.cronvis.com"} · ${hasFrameAncestors ? "UNEXPECTED frame-ancestors" : "no frame-ancestors"}`
           : "MISSING <meta http-equiv=\"Content-Security-Policy\">",
       );
 
