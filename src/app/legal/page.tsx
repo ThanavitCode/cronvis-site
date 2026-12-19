@@ -1,20 +1,26 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { LegalTabs } from "@/components/LegalTabs";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Terms, Privacy & Imprint",
   description:
-    "Engineering-only scope boundaries, liability cap, non-regulatory disclaimer, zero-upload GDPR/cookie privacy disclosure, and § 5 DDG-aligned imprint.",
-  alternates: {
-    canonical: "/legal/",
-  },
-};
+    "Engineering-only scope boundaries, liability cap, regulatory disclaimer, zero-cookie GDPR privacy disclosure, and Kuopio, Finland § 5 DDG imprint.",
+  path: "/legal/",
+});
 
 export default function LegalPage() {
   return (
     <div className="bg-paper print:bg-white">
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 print:max-w-none print:py-0">
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Legal & Imprint", path: "/legal/" },
+          ]}
+          className="mb-4"
+        />
         <div className="no-print max-w-[68ch] space-y-2.5">
           <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-brass">
             Legal, Privacy &amp; Imprint
@@ -31,15 +37,7 @@ export default function LegalPage() {
         </div>
 
         <div className="mt-8 print:mt-0">
-          <Suspense
-            fallback={
-              <div className="rounded-md border border-rule bg-sheet p-8 font-mono text-xs text-ink-muted">
-                Loading legal terms…
-              </div>
-            }
-          >
-            <LegalTabs />
-          </Suspense>
+          <LegalTabs />
         </div>
       </div>
     </div>
