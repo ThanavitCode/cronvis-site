@@ -1,0 +1,35 @@
+{
+  "name": "cronvis-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "postbuild": "node scripts/fix-win-export-segments.mjs",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "check:placeholders": "node scripts/check-placeholders.mjs",
+    "smoke:live": "node scripts/smoke-check.mjs"
+  },
+  "dependencies": {
+    "@turf/area": "^7.5.1",
+    "@turf/helpers": "^7.5.1",
+    "@turf/kinks": "^7.5.1",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.93.0",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
+}
