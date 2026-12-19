@@ -18,7 +18,7 @@ export function SiteFooter() {
     <footer className="no-print border-t border-obsidian-rule bg-obsidian text-obsidian-ink">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="space-y-3 md:col-span-5">
+          <div className="space-y-3 md:col-span-4">
             <Link
               href="/"
               className="inline-flex items-center gap-2.5 rounded-sm text-obsidian-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
@@ -44,25 +44,49 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="space-y-3 text-sm md:col-span-2">
+          <div className="space-y-3 text-sm md:col-span-3">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-obsidian-muted">
-              Overview
+              Guides &amp; Studio
             </p>
             <ul className="space-y-2 text-obsidian-ink/90">
-              <li>
-                <Link
-                  href="/#demos"
-                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
-                >
-                  Live Demos
-                </Link>
-              </li>
               <li>
                 <Link
                   href="/guides/"
                   className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
                 >
-                  EUDR &amp; PPWR Guides
+                  EUDR &amp; PPWR Guides Hub
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guides/eudr-traces-nt-geojson-errors/"
+                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                >
+                  TRACES NT GeoJSON Errors
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guides/ppwr-article-16-annex-viii-guide/"
+                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                >
+                  PPWR Art. 16 &amp; Annex VIII
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guides/self-hosted-vs-saas-eudr-ppwr/"
+                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                >
+                  Self-Hosted vs. SaaS TCO
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/about/"
+                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                >
+                  About Cronvis
                 </Link>
               </li>
               <li>
@@ -71,22 +95,6 @@ export function SiteFooter() {
                   className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
                 >
                   Partner 1-Pager
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#compare"
-                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
-                >
-                  Why Self-Hosted
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#pricing"
-                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
-                >
-                  Pricing
                 </Link>
               </li>
               <li>
