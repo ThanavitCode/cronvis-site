@@ -8,22 +8,46 @@ import {
   Package,
   ShieldCheck,
 } from "lucide-react";
+import { buildArticleJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AnnexChecklistDownload } from "@/components/AnnexChecklistDownload";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DeadlineStrip } from "@/components/DeadlineStrip";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { RegulatorySourcesDrawer } from "@/components/RegulatorySourcesDrawer";
 import { EUDR_FAQS, PPWR_FAQS } from "@/data/regulatory-faqs";
 
-export const metadata: Metadata = {
-  title: "EUDR & PPWR Practical Guides, Deadlines & Checklists",
-  description:
-    "Plain-English EUDR and PPWR compliance reference for EU consultancies, customs brokers, and EPR Authorised Representatives: 2026–2030 statutory deadlines (.ics), blank PPWR Annex VIII & Art. 16 supplier checklist (.csv), and 22 regulatory FAQs.",
-  alternates: {
-    canonical: "/guides/",
-  },
-};
+const guidesDescription =
+  "Plain-English EUDR and PPWR guides, 2026-2030 statutory deadlines (.ics), blank PPWR Annex VIII CSV checklist, and 22 regulatory Q&As for EU teams.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "EUDR & PPWR Guides, Deadlines & Checklists",
+  description: guidesDescription,
+  path: "/guides/",
+  ogImage: "/images/cronvis-guides-overview.png",
+  ogImageAlt:
+    "Overview of Cronvis EUDR and PPWR compliance guides, 2026-2030 deadlines, and checklists",
+  ogType: "article",
+  publishedTime: "2026-12-18",
+  modifiedTime: "2026-12-19",
+});
+
+const guidesArticleJsonLd = buildArticleJsonLd({
+  headline: "EUDR & PPWR Guides, Deadlines & Checklists",
+  description: guidesDescription,
+  path: "/guides/",
+  image: "/images/cronvis-guides-overview.png",
+  datePublished: "2026-12-18",
+  dateModified: "2026-12-19",
+  about: [
+    "Regulation (EU) 2023/1115",
+    "Regulation (EU) 2025/40",
+    "EUDR Geolocation",
+    "PPWR Article 16",
+  ],
+});
 
 const QUICK_JUMPS = [
+  { href: "#deep-dives", label: "Deep-Dive Guides (3)" },
   { href: "#timeline", label: "Deadlines 2026–2030" },
   { href: "#checklists", label: "Checklists & Brief" },
   { href: "#eudr-faq", label: "EUDR FAQ (11)" },
@@ -31,12 +55,50 @@ const QUICK_JUMPS = [
   { href: "#sources", label: "Official EU Sources" },
 ] as const;
 
+const DEEP_DIVE_GUIDES = [
+  {
+    code: "01 · EUDR · Reg. (EU) 2023/1115",
+    title: "EUDR TRACES NT GeoJSON Errors & 18 MiB Guide",
+    summary:
+      "Complete error-to-fix reference covering string Area fields, 6-decimal truncation collapse vs. refusing to zero-pad 4-decimal pins, >4 ha Points, bowties/holes, and 18 MiB child-DDS splitting.",
+    href: "/guides/eudr-traces-nt-geojson-errors/",
+    cta: "Read EUDR GeoJSON Guide",
+  },
+  {
+    code: "02 · PPWR · Reg. (EU) 2025/40",
+    title: "PPWR Art. 16 Supplier Pack & Annex VIII Guide",
+    summary:
+      "Own-Brand (Art. 15) vs. Private-Label/OEM (Art. 16) role separation, Annex VIII draft fields, Aug 2026 food-contact PFAS caps, Feb 2027 Art. 12(9) EPR artwork rules, and CN 4415 / Ch. 48 EUDR overlap.",
+    href: "/guides/ppwr-article-16-annex-viii-guide/",
+    cta: "Read PPWR Art. 16 Guide",
+  },
+  {
+    code: "03 · Architecture & TCO",
+    title: "Self-Hosted vs. SaaS EUDR & PPWR Portals",
+    summary:
+      "5-year retention TCO math (€1,490–€3,200 once vs. €11,940–€35,940+ SaaS), GDPR Art. 28 DPA avoidance with 0 B uploaded, EU trade-secrets protection, and downstream interoperability.",
+    href: "/guides/self-hosted-vs-saas-eudr-ppwr/",
+    cta: "Read Self-Hosted vs. SaaS Guide",
+  },
+] as const;
+
 export default function GuidesPage() {
   return (
     <div className="bg-paper text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: guidesArticleJsonLd }}
+      />
       {/* Warm-Paper Header & Quick Jumps */}
       <section className="border-b border-rule bg-paper bg-graticule">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+          <Breadcrumbs
+            items={[
+              { name: "Home", path: "/" },
+              { name: "Guides", path: "/guides/" },
+            ]}
+            className="mb-4"
+          />
           <div className="max-w-3xl space-y-3">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -67,6 +129,72 @@ export default function GuidesPage() {
               </a>
             ))}
           </nav>
+        </div>
+      </section>
+
+      {/* Deep-Dive Technical Guides (3 single-intent engineering references) */}
+      <section
+        id="deep-dives"
+        className="scroll-mt-20 border-b border-rule bg-sheet"
+      >
+        <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="space-y-2 lg:col-span-6">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-brass">
+                Deep-Dive Technical Guides · Updated Dec 2026
+              </p>
+              <h2 className="font-display text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+                Engineering references built for EUDR &amp; PPWR delivery teams.
+              </h2>
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                Explore our standalone deep dives on TRACES NT geolocation
+                errors, PPWR Article 16 supplier packs, and 5-year self-hosted
+                versus SaaS procurement economics.
+              </p>
+            </div>
+            <div className="lg:col-span-6">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/cronvis-guides-overview.png"
+                width={1200}
+                height={630}
+                loading="lazy"
+                decoding="async"
+                alt="Overview of Cronvis EUDR and PPWR compliance guides, 2026-2030 deadlines, and checklists"
+                className="h-auto w-full rounded-sm border border-rule bg-paper"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {DEEP_DIVE_GUIDES.map((guide) => (
+              <article
+                key={guide.href}
+                className="flex flex-col justify-between rounded-sm border border-rule bg-paper p-5 sm:p-6"
+              >
+                <div className="space-y-2.5">
+                  <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-brass">
+                    {guide.code}
+                  </p>
+                  <h3 className="font-display text-lg font-medium leading-snug text-ink sm:text-xl">
+                    {guide.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                    {guide.summary}
+                  </p>
+                </div>
+                <div className="mt-5 border-t border-rule-subtle pt-4">
+                  <Link
+                    href={guide.href}
+                    className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent transition-colors hover:text-accent-hover hover:underline underline-offset-4 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+                  >
+                    <span>{guide.cta}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
