@@ -18,8 +18,8 @@ export interface SiteTestimonial {
 export const siteConfig = {
   brandName: "Cronvis",
   founderName: "Thanavit Thongsodsaeng",
-  email: "thathongnaow@gmail.com",
-  formEndpoint: "https://formsubmit.co/ajax/thathongnaow@gmail.com",
+  email: "customerservice@cronvis.com",
+  formEndpoint: "https://formsubmit.co/ajax/customerservice@cronvis.com",
   domain: "https://cronvis.com",
   bookingUrl: "/#book",
   postalAddress: "Inkilänmäenkatu 23 D 41, 70340 Kuopio",
