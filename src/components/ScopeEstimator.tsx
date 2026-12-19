@@ -235,7 +235,7 @@ export function ScopeEstimator() {
   // Direct email submission status
   const [sending, setSending] = useState<boolean>(false);
   const [sendStatus, setSendStatus] = useState<{
-    tone: "ok" | "activation" | "error";
+    tone: "ok" | "error";
     message: string;
   } | null>(null);
 
@@ -757,6 +757,7 @@ export function ScopeEstimator() {
 
       const result: DirectEmailResult = await submitDirectEmail({
         endpoint: siteConfig.formEndpoint,
+        formType: "scope",
         subject,
         replyTo: trimmedEmail,
         fields: {
@@ -782,11 +783,6 @@ export function ScopeEstimator() {
           tone: "ok",
           message:
             "Scope brief sent to the Cronvis team. Expect a direct reply within 1 business day (Finland EET/EEST & Thailand ICT hours).",
-        });
-      } else if (result.needsActivation) {
-        setSendStatus({
-          tone: "activation",
-          message: result.message,
         });
       } else {
         setSendStatus({
@@ -1805,8 +1801,6 @@ export function ScopeEstimator() {
                 className={`rounded-sm border px-3 py-2.5 text-xs leading-relaxed ${
                   sendStatus.tone === "ok"
                     ? "border-status-pass-border bg-status-pass-bg text-status-pass"
-                    : sendStatus.tone === "activation"
-                      ? "border-status-fix-border bg-status-fix-bg text-status-fix"
                       : "border-status-block-border bg-status-block-bg text-status-block"
                 }`}
               >
