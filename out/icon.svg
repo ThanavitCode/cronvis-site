@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect x="0.5" y="0.5" width="31" height="31" rx="3" fill="#14171A" stroke="#2A3036" stroke-width="1" />
+  <path d="M 21 10 C 19.4 8.4 17.25 7.5 15 7.5 C 10.31 7.5 6.5 11.31 6.5 16 C 6.5 20.69 10.31 24.5 15 24.5 C 17.25 24.5 19.4 23.6 21 22" stroke="#F1EFE9" stroke-width="2.4" stroke-linecap="square" fill="none" />
+  <polyline points="13.8,13.6 18,19.8 25,11.8" stroke="#D6A456" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="miter" fill="none" />
+</svg>
