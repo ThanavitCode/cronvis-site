@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useRef } from "react";
+import { Suspense, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Printer } from "lucide-react";
 import {
@@ -39,10 +39,20 @@ function maskPlaceholder(value: string): string {
     : value;
 }
 
+function TabQuerySync({ onSync }: { onSync: (tab: LegalTab) => void }) {
+  const searchParams = useSearchParams();
+  const raw = searchParams.get("tab");
+
+  useEffect(() => {
+    onSync(parseTabParam(raw));
+  }, [raw, onSync]);
+
+  return null;
+}
+
 export function LegalTabs() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const activeTab = parseTabParam(searchParams.get("tab"));
+  const [activeTab, setActiveTab] = useState<LegalTab>("terms");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const { pricing } = siteConfig;
   const contactIsPlaceholder = hasPlaceholderContact();
@@ -65,6 +75,7 @@ export function LegalTabs() {
   }, [activeTab]);
 
   function selectTab(next: LegalTab) {
+    setActiveTab(next);
     router.replace(`/legal/?tab=${next}`, { scroll: false });
   }
 
@@ -91,6 +102,9 @@ export function LegalTabs() {
 
   return (
     <div className="space-y-6 print:space-y-0">
+      <Suspense fallback={null}>
+        <TabQuerySync onSync={setActiveTab} />
+      </Suspense>
       {/* Editorial Underline Tab Bar */}
       <div
         role="tablist"
@@ -148,14 +162,14 @@ export function LegalTabs() {
         </div>
 
         <div className="min-w-0 p-6 text-sm leading-relaxed text-ink-secondary sm:p-8 print:px-0 print:py-5">
-          {activeTab === "terms" && (
-            <div
-              id="legal-panel-terms"
-              role="tabpanel"
-              tabIndex={0}
-              aria-labelledby="legal-tab-terms"
-              className="max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
-            >
+          <div
+            id="legal-panel-terms"
+            role="tabpanel"
+            tabIndex={activeTab === "terms" ? 0 : -1}
+            aria-labelledby="legal-tab-terms"
+            hidden={activeTab !== "terms"}
+            className="max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+          >
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
                   1. B2B Software Engineering Scope Only
@@ -345,16 +359,15 @@ export function LegalTabs() {
                 </p>
               </div>
             </div>
-          )}
 
-          {activeTab === "disclaimer" && (
-            <div
-              id="legal-panel-disclaimer"
-              role="tabpanel"
-              tabIndex={0}
-              aria-labelledby="legal-tab-disclaimer"
-              className="max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
-            >
+          <div
+            id="legal-panel-disclaimer"
+            role="tabpanel"
+            tabIndex={activeTab === "disclaimer" ? 0 : -1}
+            aria-labelledby="legal-tab-disclaimer"
+            hidden={activeTab !== "disclaimer"}
+            className="max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+          >
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
                   Not Legal Advice, Auditing, or Regulatory Representation
@@ -404,16 +417,15 @@ export function LegalTabs() {
                 </p>
               </div>
             </div>
-          )}
 
-          {activeTab === "privacy" && (
-            <div
-              id="legal-panel-privacy"
-              role="tabpanel"
-              tabIndex={0}
-              aria-labelledby="legal-tab-privacy"
-              className="min-w-0 max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
-            >
+          <div
+            id="legal-panel-privacy"
+            role="tabpanel"
+            tabIndex={activeTab === "privacy" ? 0 : -1}
+            aria-labelledby="legal-tab-privacy"
+            hidden={activeTab !== "privacy"}
+            className="min-w-0 max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+          >
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
                   Zero Server Uploads &amp; Zero Tracking Cookies
@@ -626,16 +638,15 @@ export function LegalTabs() {
                 </p>
               </div>
             </div>
-          )}
 
-          {activeTab === "imprint" && (
-            <div
-              id="legal-panel-imprint"
-              role="tabpanel"
-              tabIndex={0}
-              aria-labelledby="legal-tab-imprint"
-              className="max-w-[68ch] space-y-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
-            >
+          <div
+            id="legal-panel-imprint"
+            role="tabpanel"
+            tabIndex={activeTab === "imprint" ? 0 : -1}
+            aria-labelledby="legal-tab-imprint"
+            hidden={activeTab !== "imprint"}
+            className="max-w-[68ch] space-y-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+          >
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
                   Imprint / Legal Provider Notice (Aligned with § 5 DDG
@@ -706,7 +717,6 @@ export function LegalTabs() {
                 </div>
               </dl>
             </div>
-          )}
         </div>
       </div>
     </div>
