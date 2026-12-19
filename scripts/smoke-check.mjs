@@ -11,6 +11,10 @@ const HTML_ROUTES = [
   "/demos/eudr-preflight/",
   "/demos/ppwr-pack/",
   "/guides/",
+  "/guides/eudr-traces-nt-geojson-errors/",
+  "/guides/ppwr-article-16-annex-viii-guide/",
+  "/guides/self-hosted-vs-saas-eudr-ppwr/",
+  "/about/",
   "/brief/",
   "/scope/",
   "/legal/",
@@ -20,10 +24,27 @@ const SEGMENT_FILES = [
   "/demos/eudr-preflight/__next.demos.eudr-preflight.__PAGE__.txt",
   "/demos/ppwr-pack/__next.demos.ppwr-pack.__PAGE__.txt",
   "/guides/__next.guides.__PAGE__.txt",
+  "/guides/eudr-traces-nt-geojson-errors/__next.guides.eudr-traces-nt-geojson-errors.__PAGE__.txt",
+  "/guides/ppwr-article-16-annex-viii-guide/__next.guides.ppwr-article-16-annex-viii-guide.__PAGE__.txt",
+  "/guides/self-hosted-vs-saas-eudr-ppwr/__next.guides.self-hosted-vs-saas-eudr-ppwr.__PAGE__.txt",
+  "/about/__next.about.__PAGE__.txt",
   "/brief/__next.brief.__PAGE__.txt",
   "/legal/__next.legal.__PAGE__.txt",
   "/scope/__next.scope.__PAGE__.txt",
   "/_not-found/__next._not-found.__PAGE__.txt",
+];
+
+const PNG_ASSETS = [
+  "/apple-icon.png",
+  "/opengraph-image.png",
+  "/favicon-48x48.png",
+  "/favicon-96x96.png",
+  "/icon-192.png",
+  "/logo-512.png",
+  "/images/eudr-traces-nt-preflight.png",
+  "/images/ppwr-art16-annex-viii.png",
+  "/images/self-hosted-vs-saas-architecture.png",
+  "/images/cronvis-guides-overview.png",
 ];
 
 const REQUIRED_SECURITY_HEADERS = [
@@ -108,7 +129,7 @@ async function run() {
   /** @type {Array<{ label: string; detail: string }>} */
   const infoNotes = [];
 
-  // 1. HTML routes + canonical links
+  // 1. HTML routes + canonical + og:url + robots max-image-preview:large
   for (const route of HTML_ROUTES) {
     const { res, error } = await fetchUrl(route);
     if (error || !res) {
@@ -122,10 +143,30 @@ async function run() {
       homeHtml = body;
     }
     const canonical = extractCanonicalHref(body);
+    const ogUrl = extractMetaContent(body, "property", "og:url");
+    const robotsMeta = extractMetaContent(body, "name", "robots") ?? "";
+    const ogMatchesCanonical = Boolean(canonical && ogUrl === canonical);
+    const hasLargePreview = robotsMeta
+      .toLowerCase()
+      .includes("max-image-preview:large");
+
+    const notes = [`HTTP ${res.status}`];
+    notes.push(canonical ? `canonical=${canonical}` : "MISSING canonical");
+    notes.push(
+      ogMatchesCanonical
+        ? "og:url OK"
+        : `og:url=${ogUrl || "MISSING"} (mismatch)`,
+    );
+    notes.push(
+      hasLargePreview
+        ? "robots max-image-preview:large OK"
+        : `robots=${robotsMeta || "MISSING"}`,
+    );
+
     record(
-      statusOk && Boolean(canonical),
+      statusOk && Boolean(canonical) && ogMatchesCanonical && hasLargePreview,
       `GET ${route}`,
-      `HTTP ${res.status}${canonical ? ` · canonical=${canonical}` : " · MISSING canonical"}`,
+      notes.join(" · "),
     );
     if (canonical) {
       canonicals.push({ route, href: canonical });
@@ -139,6 +180,27 @@ async function run() {
     "Canonical URLs distinct",
     `${distinctCanonicals.size}/${HTML_ROUTES.length} distinct canonical link(s)`,
   );
+
+  // 1b. Home JSON-LD WebSite & Organization presence
+  {
+    if (!homeRes) {
+      record(false, "Home JSON-LD WebSite & Organization", "skipped: GET / failed");
+    } else {
+      const jsonLdBlocks = [
+        ...homeHtml.matchAll(
+          /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+        ),
+      ].map((m) => m[1]);
+      const combinedJsonLd = jsonLdBlocks.join("\n");
+      const hasWebSite = combinedJsonLd.includes('"WebSite"');
+      const hasOrganization = combinedJsonLd.includes('"Organization"');
+      record(
+        hasWebSite && hasOrganization,
+        "Home JSON-LD WebSite & Organization",
+        `${hasWebSite ? "WebSite OK" : "MISSING WebSite"} · ${hasOrganization ? "Organization OK" : "MISSING Organization"}`,
+      );
+    }
+  }
 
   // 2. Flattened Next.js segment files
   for (const seg of SEGMENT_FILES) {
@@ -193,7 +255,7 @@ async function run() {
     }
   }
 
-  for (const pngPath of ["/apple-icon.png", "/opengraph-image.png"]) {
+  for (const pngPath of PNG_ASSETS) {
     const { res, error } = await fetchUrl(pngPath);
     if (error || !res) {
       record(false, `GET ${pngPath}`, `request error: ${error}`);
@@ -207,6 +269,27 @@ async function run() {
       `GET ${pngPath}`,
       `HTTP ${res.status} · content-type=${ct || "(none)"}`,
     );
+  }
+
+  {
+    const { res, error } = await fetchUrl("/site.webmanifest");
+    if (error || !res) {
+      record(false, "GET /site.webmanifest", `request error: ${error}`);
+    } else {
+      const body = await res.text();
+      let validManifest = false;
+      try {
+        const parsed = JSON.parse(body);
+        validManifest = Boolean(parsed && parsed.name === "Cronvis");
+      } catch {
+        validManifest = false;
+      }
+      record(
+        res.status === 200 && validManifest,
+        "GET /site.webmanifest",
+        `HTTP ${res.status} · ${validManifest ? "valid JSON (name=Cronvis)" : "INVALID manifest JSON"}`,
+      );
+    }
   }
 
   // 3b. GitHub Pages & security metadata assets
