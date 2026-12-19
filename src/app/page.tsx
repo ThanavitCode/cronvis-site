@@ -1095,6 +1095,12 @@ export default function HomePage() {
               >
                 1-Page Partner Brief
               </Link>
+              <Link
+                href="/guides/self-hosted-vs-saas-eudr-ppwr/"
+                className="inline-flex items-center justify-center rounded-sm border border-rule bg-sheet px-3.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink motion-reduce:transition-none"
+              >
+                Self-Hosted vs. SaaS Guide
+              </Link>
             </div>
           </div>
         </div>
@@ -1338,6 +1344,13 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <Link
+                  href="/about/"
+                  className="inline-flex items-center gap-1 rounded-sm border border-rule bg-sheet px-3 py-1.5 font-mono text-xs text-ink transition-colors hover:border-rule-strong hover:text-accent motion-reduce:transition-none"
+                >
+                  <span>About Cronvis</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
                 <Link
                   href="/legal/?tab=imprint"
                   className="inline-flex items-center gap-1 rounded-sm border border-rule bg-sheet px-3 py-1.5 font-mono text-xs text-ink transition-colors hover:border-rule-strong hover:text-accent motion-reduce:transition-none"
@@ -1753,6 +1766,31 @@ export default function HomePage() {
                 className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent motion-reduce:transition-none"
                 aria-hidden="true"
               />
+            </Link>
+          </div>
+
+          {/* Subtle Deep-Dive Guides Links */}
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-sm border border-rule bg-sheet px-4 py-3 font-mono text-xs text-ink-muted">
+            <span className="uppercase tracking-[0.08em] text-brass">
+              Deep-Dive Guides:
+            </span>
+            <Link
+              href="/guides/eudr-traces-nt-geojson-errors/"
+              className="text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent motion-reduce:transition-none"
+            >
+              TRACES NT GeoJSON Errors
+            </Link>
+            <Link
+              href="/guides/ppwr-article-16-annex-viii-guide/"
+              className="text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent motion-reduce:transition-none"
+            >
+              PPWR Art. 16 &amp; Annex VIII
+            </Link>
+            <Link
+              href="/guides/self-hosted-vs-saas-eudr-ppwr/"
+              className="text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent motion-reduce:transition-none"
+            >
+              Self-Hosted vs. SaaS TCO
             </Link>
           </div>
 
