@@ -197,6 +197,7 @@ export function CalendarBookingWidget() {
       const { submitDirectEmail } = await import("@/lib/direct-email");
       const result = await submitDirectEmail({
         endpoint: siteConfig.formEndpoint,
+        formType: "booking",
         subject: schedule.mailSubject,
         replyTo: trimmedEmail,
         fields: {
@@ -382,9 +383,7 @@ export function CalendarBookingWidget() {
             className={`rounded-sm border px-3 py-2 text-xs leading-relaxed ${
               submitResult.ok
                 ? "border-status-pass-border bg-status-pass-bg text-status-pass"
-                : submitResult.needsActivation
-                  ? "border-brass-light/50 bg-obsidian text-brass-light"
-                  : "border-status-block-border bg-status-block-bg text-status-block"
+                : "border-status-block-border bg-status-block-bg text-status-block"
             }`}
           >
             {submitResult.ok
