@@ -9,7 +9,7 @@ Static-exported Next.js (`16.5.2`, React 19, TypeScript, Tailwind CSS v4) web ap
 - `/demos/ppwr-pack/`: Interactive browser-only PPWR (`Reg. (EU) 2025/40`) Art. 15 / Art. 16 packaging pack preview with layer BOM builder, empty wood/paper EUDR overlap alerts, and live Annex VIII / Art. 16 A4 sheet preview.
 - `/guides/`: Plain-English EUDR & PPWR reference hub featuring the 2026-2030 regulatory timeline with `.ics` calendar export, downloadable blank PPWR Annex VIII & Art. 16 intake checklist (`.csv`), 22 regulatory FAQs, and official EUR-Lex primary source links.
 - `/brief/`: Printable 1-page Executive Partner Brief (A4 PDF print layout) summarizing scope, zero-upload data boundaries, optional localized client UI (`EN / DE / FR / NL`), and post-handoff ownership.
-- `/scope/`: 7-step interactive portal scope estimator with quick presets, shareable URL parameters, A4 scope PDF export, and 1-click FormSubmit brief delivery.
+- `/scope/`: 7-step interactive portal scope estimator with quick presets, shareable URL parameters, A4 scope PDF export, and 1-click brief delivery via Cronvis's first-party `https://api.cronvis.com/submit` Cloudflare Worker endpoint.
 - `/legal/`: 4 public legal tabs (`Rev. 2.0`): Terms & Scope (`?tab=terms`), Regulatory Disclaimer (`?tab=disclaimer`), Privacy & GDPR (`?tab=privacy`, including zero-cookie storage disclosure `#cookies`), and Imprint / Legal Notice (`?tab=imprint`).
 
 ## Local Development & Verification
@@ -51,9 +51,9 @@ npm run smoke:live -- https://cronvis.com --github-pages
 4. **Optional HTTP Security Headers via Cloudflare Free DNS Proxy:**
    - Plain GitHub Pages serves the inline `<meta http-equiv="Content-Security-Policy">` and `<meta name="referrer">` tags embedded in every page, and ignores `public/_headers`.
    - To enforce full HTTP-layer security headers (including `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Strict-Transport-Security`, and `Permissions-Policy`), place `cronvis.com` behind **Cloudflare Free DNS Proxy** with HTTP Response Header Transform Rules matching [`public/_headers`](public/_headers) and [`SECURITY.md`](SECURITY.md).
-5. **FormSubmit First-Time Activation:**
-   - Outbound form submissions on `/scope/` (**Send Scope Brief**) and `/#book` (**Send Booking Request**) use zero-cookie FormSubmit AJAX endpoints configured in `src/config/site.ts`.
-   - After live deployment to `https://cronvis.com`, submit one test inquiry and click the **Activate Form** confirmation link sent to the configured inbox so subsequent submissions deliver immediately.
+5. **First-Party Submission Endpoint (`https://api.cronvis.com/submit`):**
+   - Outbound form submissions on `/scope/` (**Send Scope Brief**) and `/#book` (**Send Booking Request**) post directly to Cronvis's first-party Cloudflare Worker (`https://api.cronvis.com/submit`, powered by Cloudflare Email Service, zero cookies, zero third-party form vendors) configured in `src/config/site.ts`.
+   - Ensure the Worker custom domain `api.cronvis.com` is deployed and healthy (`GET https://api.cronvis.com/health`) so 1-click brief and booking requests deliver directly to `customerservice@cronvis.com`.
 
 ## Security
 
