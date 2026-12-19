@@ -590,9 +590,10 @@ export function LegalTabs() {
                   </strong>
                   , only the contact and project-scoping fields you voluntarily
                   entered (never raw supplier farm files or packaging BOMs) are
-                  transmitted via FormSubmit (
-                  <span className="font-mono text-ink">formsubmit.co</span>,
-                  zero cookies) directly to{" "}
+                  transmitted via Cronvis&apos;s first-party submission endpoint
+                  (<span className="font-mono text-ink">api.cronvis.com</span>,
+                  running on Cloudflare Workers &amp; Cloudflare Email Service,
+                  zero cookies, zero third-party form vendors) directly to{" "}
                   <span className="font-mono text-ink">
                     {siteConfig.email}
                   </span>{" "}
