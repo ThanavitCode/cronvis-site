@@ -49,7 +49,7 @@ export async function submitDirectEmail(params: {
         needsActivation: true,
         message:
           msg ||
-          "First-time FormSubmit activation pending: check Gmail inbox to activate.",
+          "First-time FormSubmit activation pending: check your inbox to activate.",
       };
     }
 
