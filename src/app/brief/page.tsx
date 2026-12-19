@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PrintPageButton } from "@/components/PrintPageButton";
 
 const fmt = (n: number) => n.toLocaleString("en-IE");
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Executive Partner Brief (1-Page Overview)",
   description:
-    "Forwardable 1-page commercial brief covering Cronvis self-hosted EUDR and PPWR client portals, fixed EUR pricing, zero-upload privacy, and buyer safeguards.",
-  alternates: {
-    canonical: "/brief/",
-  },
-};
+    "Forwardable 1-page commercial brief covering self-hosted EUDR and PPWR portals, fixed Wise EUR pricing, zero-upload privacy, and buyer safeguards.",
+  path: "/brief/",
+});
 
 export default function ExecutiveBriefPage() {
   const { pricing, brandName, domain } = siteConfig;
@@ -55,12 +55,12 @@ export default function ExecutiveBriefPage() {
     <div className="bg-paper print:bg-white">
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 print:max-w-none print:px-0 print:py-0">
         <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-          <Link
-            href="/"
-            className="font-mono text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent motion-reduce:transition-none"
-          >
-            ← Back to {brandName} overview
-          </Link>
+          <Breadcrumbs
+            items={[
+              { name: "Home", path: "/" },
+              { name: "Executive Brief", path: "/brief/" },
+            ]}
+          />
           <span className="font-mono text-[11px]">
             Forwardable partner &amp; CFO summary · 1-page A4 print layout
           </span>
