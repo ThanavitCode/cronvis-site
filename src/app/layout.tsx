@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Newsreader, Schibsted_Grotesk } from "next/font/google";
-import { hasPlaceholderContact, siteConfig } from "@/config/site";
+import { siteConfig } from "@/config/site";
+import { buildRootJsonLd } from "@/lib/seo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CookieNotice } from "@/components/CookieNotice";
@@ -15,7 +16,6 @@ const newsreader = Newsreader({
 
 const schibstedGrotesk = Schibsted_Grotesk({
   subsets: ["latin"],
-  style: ["normal", "italic"],
   variable: "--font-schibsted-grotesk",
   display: "swap",
 });
@@ -26,9 +26,9 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const siteTitle = `${siteConfig.brandName}: Self-Hosted EUDR & PPWR Portals for EU Compliance Firms`;
+const siteTitle = "Cronvis: Self-Hosted EUDR & PPWR Compliance Portals";
 const siteDescription =
-  "Custom, self-hosted EUDR GeoJSON pre-flight and PPWR Art. 16 intake portals deployed on your firm's domain, owned outright with zero monthly SaaS fees.";
+  "Custom, self-hosted EUDR GeoJSON pre-flight and PPWR Art. 16 intake portals on your domain, owned outright with zero SaaS fees or server uploads.";
 
 export const viewport: Viewport = {
   themeColor: "#14171A",
@@ -43,92 +43,63 @@ export const metadata: Metadata = {
     template: `%s · ${siteConfig.brandName}`,
   },
   description: siteDescription,
+  manifest: "/site.webmanifest",
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   alternates: {
-    canonical: "./",
+    canonical: "/",
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/apple-icon.png",
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
     url: "/",
     locale: "en_GB",
-    title: `${siteConfig.brandName}: Self-Hosted EUDR & PPWR Portals`,
-    description:
-      "5-day self-hosted portal builds (€1,490 introductory rate) and dual-module EUDR + PPWR portals (€3,200) for EU compliance consultancies, customs brokers, and EPR ARs.",
+    title: siteTitle,
+    description: siteDescription,
     siteName: siteConfig.brandName,
     images: [
       {
         url: "/opengraph-image.png",
         width: 1200,
         height: 630,
-        alt: "Cronvis: Your firm's EUDR & PPWR intake portal. Owned outright.",
+        alt: "Cronvis: Self-Hosted EUDR & PPWR Compliance Portals",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.brandName}: Self-Hosted EUDR & PPWR Portals`,
+    title: siteTitle,
     description: siteDescription,
     images: ["/opengraph-image.png"],
   },
 };
-
-function buildJsonLd(): string {
-  const isPlaceholder = hasPlaceholderContact();
-  const isPlaceholderUrl = (val: string) =>
-    !val || /yourdomain\.com|your-handle|\[YOUR\s+/i.test(val);
-
-  const sameAs = Object.values(siteConfig.socials)
-    .map((u) => u.trim())
-    .filter((u) => u.length > 0 && !isPlaceholderUrl(u));
-
-  const org: Record<string, unknown> = {
-    "@type": "Organization",
-    name: siteConfig.brandName,
-  };
-  if (!isPlaceholder && !isPlaceholderUrl(siteConfig.domain)) {
-    org.url = siteConfig.domain;
-  }
-  if (!isPlaceholder && !isPlaceholderUrl(siteConfig.email)) {
-    org.email = siteConfig.email;
-  }
-  if (sameAs.length > 0) {
-    org.sameAs = sameAs;
-  }
-
-  const service: Record<string, unknown> = {
-    "@type": "ProfessionalService",
-    name: `${siteConfig.brandName} Compliance Portal Engineering`,
-    description: siteDescription,
-    areaServed: "EU",
-    serviceType:
-      "Custom self-hosted EUDR and PPWR compliance client portal engineering",
-    priceRange: "€1,490–€9,500",
-  };
-  if (!isPlaceholder && !isPlaceholderUrl(siteConfig.domain)) {
-    service.url = siteConfig.domain;
-  }
-  if (!isPlaceholder && !isPlaceholderUrl(siteConfig.country)) {
-    service.address = {
-      "@type": "PostalAddress",
-      addressCountry: siteConfig.country,
-    };
-  }
-
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [org, service],
-  }).replace(/</g, "\\u003c");
-}
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const jsonLd = buildJsonLd();
+  const jsonLd = buildRootJsonLd();
 
   return (
     <html
