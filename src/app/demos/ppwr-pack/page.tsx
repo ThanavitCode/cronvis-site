@@ -3,23 +3,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata, buildSoftwareAppJsonLd } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PpwrPackApp } from "@/components/PpwrPackApp";
 
 const fmt = (n: number) => n.toLocaleString("en-IE");
 
-export const metadata: Metadata = {
-  title: "PPWR Art. 16 Supplier Pack & Annex VIII Draft Exporter",
-  description:
-    "100% browser-only PPWR Art. 16 supplier evidence pack and unsigned Annex VIII draft builder with EUDR empty-packaging and Art. 12(9) alerts.",
-  alternates: {
-    canonical: "/demos/ppwr-pack/",
-  },
-};
+const pageDescription =
+  "100% browser-only PPWR Art. 16 supplier evidence pack and unsigned Annex VIII draft builder with PFAS, Art. 12(9), and EUDR empty-packaging checks.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "PPWR Art. 16 Supplier Pack & Annex VIII Exporter",
+  description: pageDescription,
+  path: "/demos/ppwr-pack/",
+  ogImage: "/images/ppwr-art16-annex-viii.png",
+  ogImageAlt:
+    "PPWR Article 16 supplier evidence pack and unsigned Annex VIII draft dossier workflow diagram",
+});
+
+const ppwrAppJsonLd = buildSoftwareAppJsonLd({
+  name: "Cronvis PPWR Art. 16 Supplier Pack & Annex VIII Draft Exporter",
+  description: pageDescription,
+  path: "/demos/ppwr-pack/",
+  image: "/images/ppwr-art16-annex-viii.png",
+  priceEur: siteConfig.pricing.portal,
+  featureList: [
+    "Separates Track A Own-Brand Manufacturer (Art. 15) from Track B OEM Supplier (Art. 16)",
+    "Browser-only layer BOM builder with Art. 5(4) heavy metals and Art. 5(5) food-contact PFAS checks",
+    "Flags empty EU-bound CN 4415 wood and Ch. 48 virgin paper packaging for EUDR scope overlap",
+    "Monitors Art. 12(9) voluntary EPR symbol transition ahead of 12 February 2027",
+    "Exports structured JSON, formula-safe 42-column CSV, and unsigned DIN A4 Annex VIII print sheets",
+  ],
+});
 
 export default function PpwrPackPage() {
   return (
     <div className="bg-paper print:bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: ppwrAppJsonLd }}
+      />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 print:max-w-none print:px-0 print:py-0">
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "PPWR Art. 16 Pack", path: "/demos/ppwr-pack/" },
+          ]}
+          className="mb-3"
+        />
         <header className="no-print space-y-2.5 border-b border-rule pb-6">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
             <span className="font-semibold text-brass">02 / PPWR Workbench</span>
@@ -73,6 +104,52 @@ export default function PpwrPackPage() {
             <PpwrPackApp />
           </Suspense>
         </div>
+
+        <section
+          aria-labelledby="ppwr-workflow-overview"
+          className="no-print mt-10 grid grid-cols-1 gap-6 rounded-sm border border-rule bg-sheet p-5 sm:p-6 lg:grid-cols-12 lg:items-center"
+        >
+          <div className="space-y-3 lg:col-span-5">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
+              Packaging Documentation Workflow · Reg. (EU) 2025/40
+            </p>
+            <h2
+              id="ppwr-workflow-overview"
+              className="font-display text-xl font-normal leading-snug text-ink sm:text-2xl"
+            >
+              Structured Art. 16 supplier inputs and unsigned Annex VIII drafts,
+              assembled locally in browser memory.
+            </h2>
+            <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
+              Private-label OEM factories must never sign an EU brand
+              buyer&apos;s Annex VIII Declaration of Conformity. Our deployed
+              portals route Track A (Art. 15) and Track B (Art. 16)
+              automatically, monitor Art. 5(5) PFAS and Art. 12(9) artwork
+              milestones, flag empty CN 4415 / Ch. 48 EUDR overlap, and export
+              audit-ready JSON, CSV, and DIN A4 drafts stamped DRAFT INPUT PACK:
+              NOT A COMPLIANCE VERDICT.
+            </p>
+            <Link
+              href="/guides/ppwr-article-16-annex-viii-guide/"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent-hover hover:decoration-accent motion-reduce:transition-none"
+            >
+              <span>Read the PPWR Art. 16 &amp; Annex VIII Technical Guide</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="lg:col-span-7">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/ppwr-art16-annex-viii.png"
+              width={1200}
+              height={630}
+              loading="lazy"
+              decoding="async"
+              alt="PPWR Article 16 supplier evidence pack and unsigned Annex VIII draft dossier workflow diagram"
+              className="h-auto w-full rounded-sm border border-rule bg-paper"
+            />
+          </div>
+        </section>
 
         <aside
           aria-label="Deploy this PPWR portal on your domain"
