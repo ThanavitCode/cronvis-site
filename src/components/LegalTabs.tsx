@@ -615,8 +615,21 @@ export function LegalTabs() {
                   <strong className="font-semibold text-ink">
                     Art. 6(1)(b) GDPR
                   </strong>
-                  . All live EUDR &amp; PPWR workbenches remain 100%
-                  browser-only with{" "}
+                  . If you arrive from a paid search link (
+                  <span className="font-mono text-ink">gclid</span> /{" "}
+                  <span className="font-mono text-ink">utm_*</span>), that URL
+                  referral identifier is held transiently in page memory only
+                  (zero cookies, zero browser storage) and transmitted solely if
+                  you click{" "}
+                  <strong className="font-semibold text-ink">
+                    Send Scope Brief
+                  </strong>{" "}
+                  or{" "}
+                  <strong className="font-semibold text-ink">
+                    Send Booking Request
+                  </strong>{" "}
+                  so our team can measure ad effectiveness. All live EUDR &amp;
+                  PPWR workbenches remain 100% browser-only with{" "}
                   <strong className="font-semibold text-ink">
                     0 B uploaded
                   </strong>
