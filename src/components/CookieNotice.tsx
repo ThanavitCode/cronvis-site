@@ -10,6 +10,12 @@ const OPEN_EVENT = "cronvis:open-cookie-notice";
 const WHITE_LABEL_STORAGE_KEY = "cronvis:whitelabel:v1";
 const WHITE_LABEL_EVENT = "cronvis:whitelabel-change";
 
+declare global {
+  interface Window {
+    __cronvisAdAttr?: Record<string, string>;
+  }
+}
+
 function subscribeNotice(cb: () => void): () => void {
   if (typeof window === "undefined") {
     return () => {};
@@ -63,6 +69,36 @@ export function CookieNotice() {
   const isVisible = !acknowledged || manualOpen;
 
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const found: Record<string, string> = {};
+    let has = 0;
+    for (const k of [
+      "gclid",
+      "gbraid",
+      "wbraid",
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_term",
+    ]) {
+      const v = q
+        .get(k)
+        ?.trim()
+        .replace(/[^\w.:/@+-]/g, "")
+        .slice(0, 128);
+      if (v) {
+        found[k] = v;
+        has = 1;
+      }
+    }
+    if (has) {
+      window.__cronvisAdAttr = {
+        ...found,
+        landing_path: window.location.pathname,
+        captured_utc: new Date().toISOString(),
+      };
+    }
+
     const handleOpen = () => {
       setManualOpen(true);
       setShowDetails(true);
@@ -110,6 +146,7 @@ export function CookieNotice() {
     } catch {
       // Ignore storage access errors
     }
+    delete window.__cronvisAdAttr;
     window.dispatchEvent(new Event(NOTICE_EVENT));
     window.dispatchEvent(new Event(WHITE_LABEL_EVENT));
     setClearedFeedback(true);
