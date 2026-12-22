@@ -76,6 +76,8 @@ const TOPICS = [
   "Free 3-Min File Teardown / Review (€0)",
   `Single-Module Portal (€${fmt(siteConfig.pricing.portal)})`,
   `Dual-Module Sovereign Portal (€${fmt(siteConfig.pricing.dualModule)})`,
+  "Priority 48–72h Fast-Track Portal (€2,490 / €4,400)",
+  "24h Emergency Batch Rescue (€950 EUDR / €1,490 PPWR)",
   `Custom Multi-Workspace EU Web App (€${fmt(siteConfig.pricing.customApp)})`,
 ] as const;
 
@@ -349,7 +351,7 @@ export function CalendarBookingWidget() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className={FIELD_WRAP}>
             <label htmlFor="booking-firm-name" className={FIELD_LABEL}>
-              Firm Name (Optional)
+              Company / Firm Name (Optional)
             </label>
             <input
               id="booking-firm-name"
@@ -358,7 +360,7 @@ export function CalendarBookingWidget() {
               maxLength={60}
               value={firmName}
               onChange={(e) => setFirmName(e.target.value)}
-              placeholder="e.g. Hanse Zoll GmbH"
+              placeholder="Company / Firm name"
               className={`${INPUT_BASE} border-obsidian-rule`}
             />
           </div>
@@ -382,7 +384,7 @@ export function CalendarBookingWidget() {
                 setWorkEmail(e.target.value);
                 if (emailError) setEmailError("");
               }}
-              placeholder="e.g. partner@yourfirm.eu"
+              placeholder="name@company.eu"
               aria-invalid={emailError ? "true" : "false"}
               aria-describedby={emailError ? "booking-email-error" : undefined}
               className={`cv-field-validated-dark ${INPUT_BASE} ${
