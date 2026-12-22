@@ -1125,7 +1125,9 @@ export function ScopeEstimator() {
                     </label>
                     <input
                       id="scope-firm-name"
+                      form="scope-send-form"
                       type="text"
+                      autoComplete="organization"
                       maxLength={40}
                       value={firmName}
                       onChange={(e) => {
@@ -1150,7 +1152,13 @@ export function ScopeEstimator() {
                     <input
                       ref={stepEmailRef}
                       id="scope-work-email"
+                      form="scope-send-form"
                       type="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       maxLength={120}
                       value={workEmail}
                       onChange={(e) => {
@@ -1159,8 +1167,11 @@ export function ScopeEstimator() {
                         if (emailError) setEmailError("");
                       }}
                       placeholder="e.g. partner@yourfirm.eu"
-                      aria-invalid={Boolean(emailError)}
-                      className={`w-full rounded-sm border bg-paper px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      aria-invalid={emailError ? "true" : "false"}
+                      aria-describedby={
+                        emailError ? "scope-email-error" : undefined
+                      }
+                      className={`cv-field-validated w-full rounded-sm border bg-paper px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         emailError
                           ? "border-status-block"
                           : "border-rule-strong"
@@ -1178,7 +1189,13 @@ export function ScopeEstimator() {
                   </label>
                   <input
                     id="scope-firm-website"
+                    form="scope-send-form"
                     type="text"
+                    autoComplete="url"
+                    inputMode="url"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     maxLength={80}
                     value={firmWebsite}
                     onChange={(e) => setFirmWebsite(e.target.value)}
@@ -1241,7 +1258,7 @@ export function ScopeEstimator() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="e.g. Need DE/EN toggle and custom supplier-ID column in CSV export..."
-                    className="w-full rounded-sm border border-rule-strong bg-paper px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="cv-autosize-textarea w-full rounded-sm border border-rule-strong bg-paper px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
                   <p className="mt-1.5 text-[11px] text-ink-muted">
                     Prepared locally until you click Send: never paste
@@ -1430,11 +1447,11 @@ export function ScopeEstimator() {
 
           {/* Included vs Not Included Accordion */}
           <div className="py-6">
-            <details className="rounded-sm border border-rule bg-paper p-3.5 text-xs">
-              <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-ink">
+            <details className="group cv-details-smooth rounded-sm border border-rule bg-paper p-3.5 text-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-ink [&::-webkit-details-marker]:hidden">
                 <span>What we include vs. exclude in every sprint</span>
                 <ChevronDown
-                  className="h-4 w-4 text-ink-muted"
+                  className="h-4 w-4 text-ink-muted transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
                   aria-hidden="true"
                 />
               </summary>
@@ -1739,7 +1756,16 @@ export function ScopeEstimator() {
             {estimate.brief}
           </pre>
 
-          <div className="no-print mt-4 space-y-3">
+          <form
+            id="scope-send-form"
+            noValidate
+            aria-label="Send scope brief"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSendScopeBrief();
+            }}
+            className="no-print mt-4 space-y-3"
+          >
             {showQuickEmailField && (
               <div>
                 <label
@@ -1755,6 +1781,11 @@ export function ScopeEstimator() {
                   ref={quickEmailRef}
                   id="scope-quick-work-email"
                   type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   maxLength={120}
                   value={workEmail}
                   onChange={(e) => {
@@ -1763,8 +1794,11 @@ export function ScopeEstimator() {
                     if (emailError) setEmailError("");
                   }}
                   placeholder="e.g. partner@yourfirm.eu"
-                  aria-invalid={Boolean(emailError)}
-                  className={`w-full rounded-sm border bg-paper px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  aria-invalid={emailError ? "true" : "false"}
+                  aria-describedby={
+                    emailError ? "scope-email-error" : undefined
+                  }
+                  className={`cv-field-validated w-full rounded-sm border bg-paper px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     emailError ? "border-status-block" : "border-rule-strong"
                   }`}
                 />
@@ -1773,6 +1807,7 @@ export function ScopeEstimator() {
 
             {emailError && (
               <p
+                id="scope-email-error"
                 role="alert"
                 className="rounded-sm border border-status-block-border bg-status-block-bg px-3 py-2 text-xs text-status-block"
               >
@@ -1781,9 +1816,8 @@ export function ScopeEstimator() {
             )}
 
             <button
-              type="button"
+              type="submit"
               disabled={sending}
-              onClick={() => void handleSendScopeBrief()}
               className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-ink px-4 py-2.5 text-sm font-semibold text-sheet transition-colors hover:bg-ink-hover disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
@@ -1801,7 +1835,7 @@ export function ScopeEstimator() {
                 className={`rounded-sm border px-3 py-2.5 text-xs leading-relaxed ${
                   sendStatus.tone === "ok"
                     ? "border-status-pass-border bg-status-pass-bg text-status-pass"
-                      : "border-status-block-border bg-status-block-bg text-status-block"
+                    : "border-status-block-border bg-status-block-bg text-status-block"
                 }`}
               >
                 {sendStatus.message}
@@ -1841,7 +1875,7 @@ export function ScopeEstimator() {
                 />
               )}
             </div>
-          </div>
+          </form>
 
           <p className="mt-3 text-[11px] text-ink-muted">
             Automated estimate only: we confirm the final SOW after reviewing

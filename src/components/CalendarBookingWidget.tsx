@@ -36,6 +36,14 @@ type TopicOption = (typeof TOPICS)[number];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const FIELD_WRAP = "flex min-w-0 flex-col gap-1 text-xs";
+const FIELD_LABEL =
+  "font-mono text-[10px] uppercase tracking-wider text-obsidian-muted";
+const INPUT_BASE =
+  "w-full rounded-sm border bg-obsidian px-3 py-2 text-xs text-obsidian-ink placeholder:text-obsidian-muted/70 focus-visible:border-obsidian-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link";
+const CAL_LINK_CLS =
+  "inline-flex items-center justify-between gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-xs font-semibold text-obsidian-ink transition-colors hover:border-obsidian-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link";
+
 export function CalendarBookingWidget() {
   const defaultDate = useSyncExternalStore(
     subscribeNoop,
@@ -235,194 +243,210 @@ export function CalendarBookingWidget() {
         </span>
       </div>
 
-      {/* Firm, Email, Date & Topic Inputs */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label className="flex min-w-0 flex-col gap-1 text-xs">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-obsidian-muted">
-            Firm Name (Optional)
-          </span>
-          <input
-            type="text"
-            maxLength={60}
-            value={firmName}
-            onChange={(e) => setFirmName(e.target.value)}
-            placeholder="e.g. Hanse Zoll GmbH"
-            className="w-full rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-xs text-obsidian-ink placeholder:text-obsidian-muted/70 focus-visible:border-obsidian-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
-          />
-        </label>
+      <form
+        noValidate
+        aria-label="Direct 15-minute review booking"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void handleDirectSubmit();
+        }}
+      >
+        {/* Firm, Email, Date & Topic Inputs */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className={FIELD_WRAP}>
+            <label htmlFor="booking-firm-name" className={FIELD_LABEL}>
+              Firm Name (Optional)
+            </label>
+            <input
+              id="booking-firm-name"
+              type="text"
+              autoComplete="organization"
+              maxLength={60}
+              value={firmName}
+              onChange={(e) => setFirmName(e.target.value)}
+              placeholder="e.g. Hanse Zoll GmbH"
+              className={`${INPUT_BASE} border-obsidian-rule`}
+            />
+          </div>
 
-        <label className="flex min-w-0 flex-col gap-1 text-xs">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-obsidian-muted">
-            Your Work Email
-          </span>
-          <input
-            ref={emailInputRef}
-            id="booking-work-email"
-            type="email"
-            autoComplete="email"
-            maxLength={120}
-            value={workEmail}
-            onChange={(e) => {
-              setWorkEmail(e.target.value);
-              if (emailError) setEmailError("");
-            }}
-            placeholder="e.g. partner@yourfirm.eu"
-            aria-invalid={Boolean(emailError)}
-            className={`w-full rounded-sm border bg-obsidian px-3 py-2 text-xs text-obsidian-ink placeholder:text-obsidian-muted/70 focus-visible:border-obsidian-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link ${
-              emailError ? "border-brass-light" : "border-obsidian-rule"
-            }`}
-          />
-        </label>
+          <div className={FIELD_WRAP}>
+            <label htmlFor="booking-work-email" className={FIELD_LABEL}>
+              Your Work Email
+            </label>
+            <input
+              ref={emailInputRef}
+              id="booking-work-email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={120}
+              value={workEmail}
+              onChange={(e) => {
+                setWorkEmail(e.target.value);
+                if (emailError) setEmailError("");
+              }}
+              placeholder="e.g. partner@yourfirm.eu"
+              aria-invalid={emailError ? "true" : "false"}
+              aria-describedby={emailError ? "booking-email-error" : undefined}
+              className={`cv-field-validated-dark ${INPUT_BASE} ${
+                emailError ? "border-brass-light" : "border-obsidian-rule"
+              }`}
+            />
+          </div>
 
-        <label className="flex min-w-0 flex-col gap-1 text-xs">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-obsidian-muted">
-            Preferred Date
-          </span>
-          <input
-            type="date"
-            value={selectedDate}
-            min={minDate}
-            onChange={(e) => setDateOverride(e.target.value)}
-            className="w-full rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 font-mono text-xs text-obsidian-ink [color-scheme:dark] focus-visible:border-obsidian-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
-          />
-        </label>
+          <div className={FIELD_WRAP}>
+            <label htmlFor="booking-date" className={FIELD_LABEL}>
+              Preferred Date
+            </label>
+            <input
+              id="booking-date"
+              type="date"
+              value={selectedDate}
+              min={minDate}
+              onChange={(e) => setDateOverride(e.target.value)}
+              className={`${INPUT_BASE} border-obsidian-rule font-mono [color-scheme:dark]`}
+            />
+          </div>
 
-        <label className="flex min-w-0 flex-col gap-1 text-xs">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-obsidian-muted">
-            Review Topic
-          </span>
-          <select
-            value={topic}
-            onChange={(e) => setTopic(e.target.value as TopicOption)}
-            className="w-full rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-xs text-obsidian-ink focus-visible:border-obsidian-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
-          >
-            {TOPICS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      {/* 15-Min Time Slot Selector */}
-      <div className="mt-4 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-obsidian-muted">
-            Select 15-Min Slot ({schedule.tzAbbr} · FI · TH)
-          </span>
-          <span className="font-mono text-[10.5px] tabular-nums text-obsidian-link">
-            {schedule.fullSlotLine}
-          </span>
+          <div className={FIELD_WRAP}>
+            <label htmlFor="booking-topic" className={FIELD_LABEL}>
+              Review Topic
+            </label>
+            <select
+              id="booking-topic"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value as TopicOption)}
+              className={`${INPUT_BASE} border-obsidian-rule`}
+            >
+              {TOPICS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div
-          role="group"
-          aria-label="Preferred 15-minute time slot"
-          className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
-        >
-          {CALENDAR_TIME_SLOTS.map((slot) => {
-            const active = timeCet === slot.cet;
-            const times = getSlotTimes(slot.cet, schedule.dst);
-            return (
-              <button
-                key={slot.cet}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTimeCet(slot.cet)}
-                className={`cursor-pointer rounded-sm border px-2 py-1.5 text-center font-mono text-[11px] tabular-nums transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link ${
-                  active
-                    ? "border-sheet bg-sheet font-semibold text-ink"
-                    : "border-obsidian-rule bg-obsidian text-obsidian-ink hover:border-obsidian-muted"
-                }`}
-              >
-                <span className="block">
-                  {times.cet} {schedule.tzAbbr}
-                </span>
-                <span
-                  className={`block text-[10px] ${
-                    active ? "text-ink-muted" : "text-obsidian-muted"
+        {/* 15-Min Time Slot Selector */}
+        <div className="mt-4 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className={FIELD_LABEL}>
+              Select 15-Min Slot ({schedule.tzAbbr} · FI · TH)
+            </span>
+            <span className="font-mono text-[10.5px] tabular-nums text-obsidian-link">
+              {schedule.fullSlotLine}
+            </span>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Preferred 15-minute time slot"
+            className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+          >
+            {CALENDAR_TIME_SLOTS.map((slot) => {
+              const active = timeCet === slot.cet;
+              const times = getSlotTimes(slot.cet, schedule.dst);
+              return (
+                <button
+                  key={slot.cet}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTimeCet(slot.cet)}
+                  className={`cursor-pointer rounded-sm border px-2 py-1.5 text-center font-mono text-[11px] tabular-nums transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link ${
+                    active
+                      ? "border-sheet bg-sheet font-semibold text-ink"
+                      : "border-obsidian-rule bg-obsidian text-obsidian-ink hover:border-obsidian-muted"
                   }`}
                 >
-                  {times.fi} FI · {times.th} TH
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 1-Click Direct Send + Fallback Email Row */}
-      <div className="mt-4 space-y-2.5 border-t border-obsidian-rule pt-4">
-        <button
-          type="button"
-          disabled={sending}
-          onClick={() => void handleDirectSubmit()}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-sheet px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-paper disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
-        >
-          <span>
-            {sending
-              ? "Sending booking request..."
-              : "Send Booking Request to Our Team"}
-          </span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        </button>
-
-        {emailError && (
-          <p
-            role="alert"
-            className="rounded-sm border border-brass-light/50 bg-obsidian px-3 py-2 text-xs text-brass-light"
-          >
-            {emailError}
-          </p>
-        )}
-
-        {submitResult && (
-          <div
-            role={submitResult.ok ? "status" : "alert"}
-            className={`rounded-sm border px-3 py-2 text-xs leading-relaxed ${
-              submitResult.ok
-                ? "border-status-pass-border bg-status-pass-bg text-status-pass"
-                : "border-status-block-border bg-status-block-bg text-status-block"
-            }`}
-          >
-            {submitResult.ok
-              ? "Booking request sent to the Cronvis team. Expect your video link reply within 1 business day (Finland EET/EEST & Thailand ICT hours)."
-              : submitResult.message}
+                  <span className="block">
+                    {times.cet} {schedule.tzAbbr}
+                  </span>
+                  <span
+                    className={`block text-[10px] ${
+                      active ? "text-ink-muted" : "text-obsidian-muted"
+                    }`}
+                  >
+                    {times.fi} FI · {times.th} TH
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={schedule.mailtoHref}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-1.5 text-xs font-medium text-obsidian-ink transition-colors hover:border-obsidian-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
-          >
-            <span>Open in Email App</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 shrink-0 text-obsidian-muted"
-              aria-hidden="true"
-            />
-          </a>
-          <CopyButton
-            text={siteConfig.email}
-            label="Copy Email"
-            copiedLabel="Email copied"
-            variant="dark"
-          />
         </div>
-      </div>
+
+        {/* 1-Click Direct Send + Fallback Email Row */}
+        <div className="mt-4 space-y-2.5 border-t border-obsidian-rule pt-4">
+          <button
+            type="submit"
+            disabled={sending}
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-sheet px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-paper disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
+          >
+            <span>
+              {sending
+                ? "Sending booking request..."
+                : "Send Booking Request to Our Team"}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
+
+          {emailError && (
+            <p
+              id="booking-email-error"
+              role="alert"
+              className="rounded-sm border border-brass-light/50 bg-obsidian px-3 py-2 text-xs text-brass-light"
+            >
+              {emailError}
+            </p>
+          )}
+
+          {submitResult && (
+            <div
+              role={submitResult.ok ? "status" : "alert"}
+              className={`rounded-sm border px-3 py-2 text-xs leading-relaxed ${
+                submitResult.ok
+                  ? "border-status-pass-border bg-status-pass-bg text-status-pass"
+                  : "border-status-block-border bg-status-block-bg text-status-block"
+              }`}
+            >
+              {submitResult.ok
+                ? "Booking request sent to the Cronvis team. Expect your video link reply within 1 business day (Finland EET/EEST & Thailand ICT hours)."
+                : submitResult.message}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={schedule.mailtoHref}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-1.5 text-xs font-medium text-obsidian-ink transition-colors hover:border-obsidian-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
+            >
+              <span>Open in Email App</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 shrink-0 text-obsidian-muted"
+                aria-hidden="true"
+              />
+            </a>
+            <CopyButton
+              text={siteConfig.email}
+              label="Copy Email"
+              copiedLabel="Email copied"
+              variant="dark"
+            />
+          </div>
+        </div>
+      </form>
 
       {/* 4 Calendar Service Actions */}
       <div className="mt-4 space-y-2 border-t border-obsidian-rule pt-4">
-        <p className="font-mono text-[10px] uppercase tracking-wider text-obsidian-muted">
-          Or Add Directly to Your Calendar
-        </p>
+        <p className={FIELD_LABEL}>Or Add Directly to Your Calendar</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <a
             href={schedule.googleUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-between gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-xs font-semibold text-obsidian-ink transition-colors hover:border-obsidian-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
+            className={CAL_LINK_CLS}
           >
             <span>Google Calendar</span>
             <span aria-hidden="true" className="font-mono text-xs leading-none">
@@ -434,7 +458,7 @@ export function CalendarBookingWidget() {
             href={schedule.outlook365Url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-between gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-xs font-semibold text-obsidian-ink transition-colors hover:border-obsidian-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
+            className={CAL_LINK_CLS}
           >
             <span>Outlook 365</span>
             <span aria-hidden="true" className="font-mono text-xs leading-none">
@@ -446,7 +470,7 @@ export function CalendarBookingWidget() {
             href={schedule.outlookLiveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-between gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-xs font-semibold text-obsidian-ink transition-colors hover:border-obsidian-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
+            className={CAL_LINK_CLS}
           >
             <span>Outlook.com</span>
             <span aria-hidden="true" className="font-mono text-xs leading-none">
@@ -457,7 +481,7 @@ export function CalendarBookingWidget() {
           <button
             type="button"
             onClick={() => void handleDownloadIcs()}
-            className="inline-flex cursor-pointer items-center justify-between gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-xs font-semibold text-obsidian-ink transition-colors hover:border-obsidian-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
+            className={`${CAL_LINK_CLS} cursor-pointer`}
           >
             <span>
               {icsDownloaded ? "Downloaded (.ics)" : "Apple / Desktop (.ics)"}

@@ -864,7 +864,7 @@ export function HeroMicroPreview() {
 
               <div className="flex items-center justify-end">
                 <Link
-                  href="/legal/?tab=privacy"
+                  href="/legal/#privacy"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent-hover hover:underline"
                 >
                   <span>Privacy &amp; GDPR Overview</span>

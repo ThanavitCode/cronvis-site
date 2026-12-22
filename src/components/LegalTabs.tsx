@@ -1,7 +1,15 @@
 "use client";
 
-import { Suspense, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Suspense,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { useSearchParams } from "next/navigation";
 import { Printer } from "lucide-react";
 import {
   hasPlaceholderContact,
@@ -18,7 +26,7 @@ const TABS: { id: LegalTab; label: string }[] = [
   { id: "imprint", label: "Imprint / Legal Notice" },
 ];
 
-function parseTabParam(raw: string | null): LegalTab {
+function parseTabParam(raw: string | null): LegalTab | null {
   if (raw === "security") {
     return "privacy";
   }
@@ -30,7 +38,29 @@ function parseTabParam(raw: string | null): LegalTab {
   ) {
     return raw;
   }
-  return "terms";
+  return null;
+}
+
+function parseHashTarget(
+  hash: string,
+): { tab: LegalTab; scrollToId?: string } | null {
+  const raw = hash.replace(/^#/, "").trim().toLowerCase();
+  if (!raw) return null;
+  if (raw === "cookies") {
+    return { tab: "privacy", scrollToId: "cookies" };
+  }
+  if (raw === "security") {
+    return { tab: "privacy" };
+  }
+  if (
+    raw === "terms" ||
+    raw === "disclaimer" ||
+    raw === "privacy" ||
+    raw === "imprint"
+  ) {
+    return { tab: raw };
+  }
+  return null;
 }
 
 function maskPlaceholder(value: string): string {
@@ -39,45 +69,162 @@ function maskPlaceholder(value: string): string {
     : value;
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+function scrollTargetIntoView(targetId: string, instant: boolean) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  void target.offsetHeight;
+  const prefersReduced = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  target.scrollIntoView({
+    behavior: instant || prefersReduced ? "instant" : "smooth",
+    block: "start",
+  });
+}
+
 function TabQuerySync({ onSync }: { onSync: (tab: LegalTab) => void }) {
   const searchParams = useSearchParams();
   const raw = searchParams.get("tab");
 
   useEffect(() => {
-    onSync(parseTabParam(raw));
+    if (
+      typeof window !== "undefined" &&
+      parseHashTarget(window.location.hash)
+    ) {
+      return;
+    }
+    const parsed = parseTabParam(raw);
+    if (parsed) {
+      onSync(parsed);
+    }
   }, [raw, onSync]);
 
   return null;
 }
 
 export function LegalTabs() {
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState<LegalTab>("terms");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const termsPanelRef = useRef<HTMLDivElement | null>(null);
+  const disclaimerPanelRef = useRef<HTMLDivElement | null>(null);
+  const privacyPanelRef = useRef<HTMLDivElement | null>(null);
+  const imprintPanelRef = useRef<HTMLDivElement | null>(null);
+  const pendingScrollRef = useRef<{ id: string; instant: boolean } | null>(
+    null,
+  );
+  const userSelectingUntilRef = useRef<number>(0);
   const { pricing } = siteConfig;
   const contactIsPlaceholder = hasPlaceholderContact();
   const emailIsPlaceholder = hasPlaceholderEmail();
 
+  const getPanelEl = useCallback((id: LegalTab): HTMLDivElement | null => {
+    if (id === "terms") return termsPanelRef.current;
+    if (id === "disclaimer") return disclaimerPanelRef.current;
+    if (id === "privacy") return privacyPanelRef.current;
+    return imprintPanelRef.current;
+  }, []);
+
+  const selectTab = useCallback((next: LegalTab) => {
+    userSelectingUntilRef.current = performance.now() + 300;
+    pendingScrollRef.current = null;
+    setActiveTab(next);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `/legal/#${next}`);
+    }
+  }, []);
+
   useEffect(() => {
-    if (typeof window === "undefined" || !window.location.hash) return;
-    const id = window.location.hash.slice(1);
-    if (!id) return;
-    const target = document.getElementById(id);
-    if (target) {
-      const prefersReduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      target.scrollIntoView({
-        behavior: prefersReduced ? "auto" : "smooth",
-        block: "start",
+    if (typeof window === "undefined") return;
+
+    const syncFromHash = (instant: boolean) => {
+      const parsed = parseHashTarget(window.location.hash);
+      if (!parsed) return;
+      if (parsed.scrollToId) {
+        pendingScrollRef.current = { id: parsed.scrollToId, instant };
+      } else {
+        pendingScrollRef.current = null;
+      }
+
+      const panel = getPanelEl(parsed.tab);
+      if (panel && !panel.hasAttribute("hidden") && parsed.scrollToId) {
+        const pending = pendingScrollRef.current;
+        pendingScrollRef.current = null;
+        if (pending) {
+          window.requestAnimationFrame(() => {
+            scrollTargetIntoView(pending.id, pending.instant);
+          });
+        }
+        return;
+      }
+
+      setActiveTab(parsed.tab);
+    };
+
+    const rafId = window.requestAnimationFrame(() => syncFromHash(true));
+    const onHashChange = () => syncFromHash(false);
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [getPanelEl]);
+
+  useIsomorphicLayoutEffect(() => {
+    for (const tab of TABS) {
+      const panel = getPanelEl(tab.id);
+      if (!panel) continue;
+      if (activeTab === tab.id) {
+        panel.removeAttribute("hidden");
+      } else {
+        panel.setAttribute("hidden", "until-found");
+      }
+    }
+
+    const pending = pendingScrollRef.current;
+    if (!pending) return;
+    const activePanel = getPanelEl(activeTab);
+    const target = document.getElementById(pending.id);
+    if (!activePanel || !target || !activePanel.contains(target)) return;
+
+    pendingScrollRef.current = null;
+    if (pending.instant) {
+      scrollTargetIntoView(pending.id, true);
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      scrollTargetIntoView(pending.id, pending.instant);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [activeTab, getPanelEl]);
+
+  useEffect(() => {
+    const cleanups: Array<() => void> = [];
+    for (const tab of TABS) {
+      const panel = getPanelEl(tab.id);
+      if (!panel) continue;
+      const onBeforeMatch = () => {
+        if (performance.now() < userSelectingUntilRef.current) return;
+        setActiveTab(tab.id);
+        if (typeof window !== "undefined") {
+          const currentTarget = parseHashTarget(window.location.hash);
+          if (currentTarget?.tab !== tab.id) {
+            window.history.replaceState(null, "", `/legal/#${tab.id}`);
+          }
+        }
+      };
+      panel.addEventListener("beforematch", onBeforeMatch);
+      cleanups.push(() => {
+        panel.removeEventListener("beforematch", onBeforeMatch);
       });
     }
-  }, [activeTab]);
-
-  function selectTab(next: LegalTab) {
-    setActiveTab(next);
-    router.replace(`/legal/?tab=${next}`, { scroll: false });
-  }
+    return () => {
+      for (const cleanup of cleanups) {
+        cleanup();
+      }
+    };
+  }, [getPanelEl]);
 
   function handleTabKeyDown(e: KeyboardEvent<HTMLButtonElement>, idx: number) {
     let nextIdx: number | null = null;
@@ -124,7 +271,7 @@ export function LegalTabs() {
               role="tab"
               tabIndex={active ? 0 : -1}
               aria-selected={active}
-              aria-controls={`legal-panel-${tab.id}`}
+              aria-controls={tab.id}
               onClick={() => selectTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
               className={`-mb-px cursor-pointer border-b-2 pb-2.5 pt-1 text-xs font-medium transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
@@ -163,11 +310,11 @@ export function LegalTabs() {
 
         <div className="min-w-0 p-6 text-sm leading-relaxed text-ink-secondary sm:p-8 print:px-0 print:py-5">
           <div
-            id="legal-panel-terms"
+            ref={termsPanelRef}
+            id="terms"
             role="tabpanel"
             tabIndex={activeTab === "terms" ? 0 : -1}
             aria-labelledby="legal-tab-terms"
-            hidden={activeTab !== "terms"}
             className="max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
           >
               <div>
@@ -361,11 +508,12 @@ export function LegalTabs() {
             </div>
 
           <div
-            id="legal-panel-disclaimer"
+            ref={disclaimerPanelRef}
+            id="disclaimer"
             role="tabpanel"
             tabIndex={activeTab === "disclaimer" ? 0 : -1}
             aria-labelledby="legal-tab-disclaimer"
-            hidden={activeTab !== "disclaimer"}
+            hidden
             className="max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
           >
               <div>
@@ -419,11 +567,12 @@ export function LegalTabs() {
             </div>
 
           <div
-            id="legal-panel-privacy"
+            ref={privacyPanelRef}
+            id="privacy"
             role="tabpanel"
             tabIndex={activeTab === "privacy" ? 0 : -1}
             aria-labelledby="legal-tab-privacy"
-            hidden={activeTab !== "privacy"}
+            hidden
             className="min-w-0 max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
           >
               <div>
@@ -525,21 +674,37 @@ export function LegalTabs() {
                   in the site footer.
                 </p>
 
-                <div className="mt-4 overflow-x-auto rounded-sm border border-rule">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Cookie and browser storage inventory"
+                  className="cv-table-scroll mt-4 rounded-sm border border-rule"
+                >
                   <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-rule bg-paper font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
-                        <th className="px-3.5 py-2.5">Key / Mechanism</th>
-                        <th className="px-3.5 py-2.5">Storage</th>
-                        <th className="px-3.5 py-2.5">Purpose &amp; Basis</th>
-                        <th className="px-3.5 py-2.5">Retention</th>
+                        <th scope="col" className="px-3.5 py-2.5">
+                          Key / Mechanism
+                        </th>
+                        <th scope="col" className="px-3.5 py-2.5">
+                          Storage
+                        </th>
+                        <th scope="col" className="px-3.5 py-2.5">
+                          Purpose &amp; Basis
+                        </th>
+                        <th scope="col" className="px-3.5 py-2.5">
+                          Retention
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-rule-subtle bg-sheet">
                       <tr className="align-top">
-                        <td className="px-3.5 py-2.5 font-mono font-semibold text-ink">
+                        <th
+                          scope="row"
+                          className="px-3.5 py-2.5 font-mono font-semibold text-ink"
+                        >
                           HTTP Cookies
-                        </td>
+                        </th>
                         <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] font-semibold text-status-pass">
                           0 set
                         </td>
@@ -552,9 +717,12 @@ export function LegalTabs() {
                         </td>
                       </tr>
                       <tr className="align-top">
-                        <td className="px-3.5 py-2.5 font-mono font-semibold text-ink">
+                        <th
+                          scope="row"
+                          className="px-3.5 py-2.5 font-mono font-semibold text-ink"
+                        >
                           cronvis:whitelabel:v1
-                        </td>
+                        </th>
                         <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-ink-secondary">
                           sessionStorage
                         </td>
@@ -568,9 +736,12 @@ export function LegalTabs() {
                         </td>
                       </tr>
                       <tr className="align-top">
-                        <td className="px-3.5 py-2.5 font-mono font-semibold text-ink">
+                        <th
+                          scope="row"
+                          className="px-3.5 py-2.5 font-mono font-semibold text-ink"
+                        >
                           cronvis:cookie-notice:v1
-                        </td>
+                        </th>
                         <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-ink-secondary">
                           localStorage
                         </td>
@@ -653,11 +824,12 @@ export function LegalTabs() {
             </div>
 
           <div
-            id="legal-panel-imprint"
+            ref={imprintPanelRef}
+            id="imprint"
             role="tabpanel"
             tabIndex={activeTab === "imprint" ? 0 : -1}
             aria-labelledby="legal-tab-imprint"
-            hidden={activeTab !== "imprint"}
+            hidden
             className="max-w-[68ch] space-y-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
           >
               <div>

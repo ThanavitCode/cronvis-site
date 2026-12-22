@@ -56,7 +56,7 @@ import {
   SAMPLE_EUDR_KML,
 } from "@/lib/eudr/sample-fixtures";
 import { parseRawInput } from "@/lib/eudr/parser";
-import { validatePlots } from "@/lib/eudr/validator";
+import { validatePlots, validatePlotsAsync } from "@/lib/eudr/validator";
 import {
   applySafeFixes,
   buildRejectionEmail,
@@ -237,18 +237,10 @@ export function EudrPreflightApp() {
     [rawText],
   );
 
-  // Baseline unfixed validation to compute "N fixes applied" delta
-  const unfixedValidation = useMemo(
-    () =>
-      validatePlots(parsed.plots, {
-        isCattle,
-        typeMode,
-        rawBytes,
-        parseWarnings: parsed.warnings,
-        bboxCheck: isOutsideCountryBbox,
-      }),
-    [parsed.plots, isCattle, typeMode, rawBytes, parsed.warnings],
-  );
+  // Baseline unfixed validation to compute "N fixes applied" delta.
+  // Small batches (<=150 plots) stay synchronous for instant SSR and zero flash;
+  // larger batches yield to the main thread via validatePlotsAsync.
+  const isLargeBatch = parsed.plots.length > 150;
 
   const fixedPlots = useMemo(
     () => applySafeFixes(parsed.plots, fixOptions),
@@ -262,18 +254,151 @@ export function EudrPreflightApp() {
     ).length;
   }, [fixedPlots]);
 
-  const validation = useMemo(
+  const syncUnfixedValidation = useMemo(
     () =>
-      validatePlots(fixedPlots, {
+      isLargeBatch
+        ? null
+        : validatePlots(parsed.plots, {
+            isCattle,
+            typeMode,
+            rawBytes,
+            parseWarnings: parsed.warnings,
+            bboxCheck: isOutsideCountryBbox,
+          }),
+    [isLargeBatch, parsed.plots, isCattle, typeMode, rawBytes, parsed.warnings],
+  );
+
+  const syncValidation = useMemo(
+    () =>
+      isLargeBatch
+        ? null
+        : validatePlots(fixedPlots, {
+            isCattle,
+            typeMode,
+            rawBytes,
+            postFixBytes,
+            parseWarnings: parsed.warnings,
+            bboxCheck: isOutsideCountryBbox,
+          }),
+    [
+      isLargeBatch,
+      fixedPlots,
+      isCattle,
+      typeMode,
+      rawBytes,
+      postFixBytes,
+      parsed.warnings,
+    ],
+  );
+
+  const [asyncBatch, setAsyncBatch] = useState<{
+    parsedPlots: typeof parsed.plots;
+    fixedPlots: typeof fixedPlots;
+    isCattle: boolean;
+    typeMode: TypeMode;
+    rawBytes: number;
+    postFixBytes: number;
+    warnings: string[];
+    unfixed: ReturnType<typeof validatePlots>;
+    fixed: ReturnType<typeof validatePlots>;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isLargeBatch) return;
+    const controller = new AbortController();
+    void (async () => {
+      const unfixed = await validatePlotsAsync(parsed.plots, {
+        isCattle,
+        typeMode,
+        rawBytes,
+        parseWarnings: parsed.warnings,
+        bboxCheck: isOutsideCountryBbox,
+        signal: controller.signal,
+      });
+      if (!unfixed || controller.signal.aborted) return;
+      const fixed = await validatePlotsAsync(fixedPlots, {
         isCattle,
         typeMode,
         rawBytes,
         postFixBytes,
         parseWarnings: parsed.warnings,
         bboxCheck: isOutsideCountryBbox,
-      }),
-    [fixedPlots, isCattle, typeMode, rawBytes, postFixBytes, parsed.warnings],
+        signal: controller.signal,
+      });
+      if (!fixed || controller.signal.aborted) return;
+      setAsyncBatch({
+        parsedPlots: parsed.plots,
+        fixedPlots,
+        isCattle,
+        typeMode,
+        rawBytes,
+        postFixBytes,
+        warnings: parsed.warnings,
+        unfixed,
+        fixed,
+      });
+    })();
+    return () => {
+      controller.abort();
+    };
+  }, [
+    isLargeBatch,
+    parsed.plots,
+    fixedPlots,
+    isCattle,
+    typeMode,
+    rawBytes,
+    postFixBytes,
+    parsed.warnings,
+  ]);
+
+  const asyncMatches =
+    isLargeBatch &&
+    asyncBatch !== null &&
+    asyncBatch.parsedPlots === parsed.plots &&
+    asyncBatch.fixedPlots === fixedPlots &&
+    asyncBatch.isCattle === isCattle &&
+    asyncBatch.typeMode === typeMode &&
+    asyncBatch.rawBytes === rawBytes &&
+    asyncBatch.postFixBytes === postFixBytes &&
+    asyncBatch.warnings === parsed.warnings;
+
+  const isValidatingLarge = isLargeBatch && !asyncMatches;
+
+  const emptyValidation = useMemo<ReturnType<typeof validatePlots>>(
+    () => ({
+      results: [],
+      summary: {
+        totalPlots: 0,
+        passingCount: 0,
+        fixableCount: 0,
+        blockedCount: 0,
+        totalVertices: 0,
+        over1MTip: false,
+        rawBytes,
+        postFixBytes,
+        estimatedBase64Bytes: Math.ceil(postFixBytes / 3) * 4,
+        over18Mb: postFixBytes > 18 * 1024 * 1024,
+        over25Mb: postFixBytes > 25 * 1024 * 1024,
+        over1000PerLine: false,
+        over10000PerDds: false,
+        parseWarnings: parsed.warnings,
+      },
+    }),
+    [rawBytes, postFixBytes, parsed.warnings],
   );
+
+  const unfixedValidation = isLargeBatch
+    ? asyncMatches
+      ? asyncBatch.unfixed
+      : emptyValidation
+    : (syncUnfixedValidation ?? emptyValidation);
+
+  const validation = isLargeBatch
+    ? asyncMatches
+      ? asyncBatch.fixed
+      : emptyValidation
+    : (syncValidation ?? emptyValidation);
 
   const fixesAppliedCount = useMemo(() => {
     const beforeIssues = unfixedValidation.results.reduce(
@@ -936,6 +1061,16 @@ export function EudrPreflightApp() {
               </p>
             )}
 
+            {isValidatingLarge && (
+              <p
+                role="status"
+                className="rounded-sm border border-accent/25 bg-accent-soft px-4 py-2 font-mono text-xs text-accent"
+              >
+                Validating {parsed.plots.length.toLocaleString("en-IE")} plots
+                locally…
+              </p>
+            )}
+
             {/* Single-Row Tabular Hairline KPI Bar (Click-to-Filter) */}
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-rule bg-rule lg:grid-cols-4">
               <button
@@ -1584,17 +1719,22 @@ export function EudrPreflightApp() {
                   </div>
 
                   {/* Desktop Sticky-Header Table */}
-                  <div className="hidden max-h-[540px] overflow-auto rounded-sm border border-rule md:block">
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Validated EUDR plots table"
+                    className="cv-table-scroll hidden max-h-[540px] overflow-auto rounded-sm border border-rule md:block"
+                  >
                     <table className="w-full text-left text-xs">
                       <thead className="sticky top-0 z-10 border-b border-rule bg-recessed font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
                         <tr>
-                          <th className="px-4 py-2.5 font-semibold">Shape / Plot</th>
-                          <th className="px-4 py-2.5 font-semibold">
+                          <th scope="col" className="px-4 py-2.5 font-semibold">Shape / Plot</th>
+                          <th scope="col" className="px-4 py-2.5 font-semibold">
                             Producer / 2025/1093 Risk
                           </th>
-                          <th className="px-4 py-2.5 font-semibold">Geometry</th>
-                          <th className="px-4 py-2.5 font-semibold">Status</th>
-                          <th className="px-4 py-2.5 font-semibold">Diagnostics</th>
+                          <th scope="col" className="px-4 py-2.5 font-semibold">Geometry</th>
+                          <th scope="col" className="px-4 py-2.5 font-semibold">Status</th>
+                          <th scope="col" className="px-4 py-2.5 font-semibold">Diagnostics</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-rule-subtle bg-sheet">
@@ -1832,14 +1972,28 @@ export function EudrPreflightApp() {
                     TARIC EUDR Document Codes
                   </h2>
                 </div>
-                <div className="mt-2 overflow-x-auto">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="TARIC EUDR document codes"
+                  className="cv-table-scroll mt-2"
+                >
                   <table className="w-full text-left text-xs">
+                    <thead className="sr-only">
+                      <tr>
+                        <th scope="col">TARIC Code</th>
+                        <th scope="col">Description</th>
+                      </tr>
+                    </thead>
                     <tbody className="divide-y divide-rule-subtle">
                       {TARIC_CODES.slice(0, 3).map(([code, desc]) => (
                         <tr key={code}>
-                          <td className="w-14 py-1.5 pr-3 font-mono font-semibold text-accent">
+                          <th
+                            scope="row"
+                            className="w-14 py-1.5 pr-3 text-left font-mono font-semibold text-accent"
+                          >
                             {code}
-                          </td>
+                          </th>
                           <td className="py-1.5 text-ink-secondary">{desc}</td>
                         </tr>
                       ))}
@@ -1853,18 +2007,34 @@ export function EudrPreflightApp() {
                     title="Full TARIC Exemption Table"
                     description="Complete 11-code customs reference table included in deployed portals."
                   >
-                    <table className="w-full text-left text-xs">
-                      <tbody className="divide-y divide-rule-subtle">
-                        {TARIC_CODES.slice(3).map(([code, desc]) => (
-                          <tr key={code}>
-                            <td className="w-14 py-1.5 pr-3 font-mono font-semibold text-accent">
-                              {code}
-                            </td>
-                            <td className="py-1.5 text-ink-secondary">{desc}</td>
+                    <div
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Full TARIC exemption codes"
+                      className="cv-table-scroll"
+                    >
+                      <table className="w-full text-left text-xs">
+                        <thead className="sr-only">
+                          <tr>
+                            <th scope="col">TARIC Code</th>
+                            <th scope="col">Description</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-rule-subtle">
+                          {TARIC_CODES.slice(3).map(([code, desc]) => (
+                            <tr key={code}>
+                              <th
+                                scope="row"
+                                className="w-14 py-1.5 pr-3 text-left font-mono font-semibold text-accent"
+                              >
+                                {code}
+                              </th>
+                              <td className="py-1.5 text-ink-secondary">{desc}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </DemoLockedRegion>
                 </div>
               </div>

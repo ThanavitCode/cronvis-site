@@ -37,8 +37,9 @@ export function SiteHeader() {
   }, [mobileOpen]);
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-rule bg-paper/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="no-print cv-sticky-header sticky top-0 z-40">
+      <div className="cv-sticky-header-inner border-b border-rule bg-paper/95 backdrop-blur transition-shadow duration-200 motion-reduce:transition-none">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="inline-flex min-w-0 items-center gap-2.5 rounded-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
@@ -153,6 +154,7 @@ export function SiteHeader() {
           </nav>
         </div>
       )}
+      </div>
     </header>
   );
 }

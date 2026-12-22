@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 import { siteConfig } from "@/config/site";
 
 type BuildTierOption = "introductory" | "standard" | "dual";
@@ -95,8 +95,14 @@ export function TcoCalculator() {
               max={1500}
               step={10}
               value={saasMonthly}
+              aria-valuetext={`€${fmt(saasMonthly)} per month`}
               onChange={(e) => setSaasMonthly(Number(e.target.value))}
-              className="mt-2.5 w-full cursor-pointer accent-accent"
+              style={
+                {
+                  "--slider-pct": `${((saasMonthly - 99) / (1500 - 99)) * 100}%`,
+                } as CSSProperties
+              }
+              className="cv-range-slider mt-2"
             />
             <div className="mt-1 flex justify-between font-mono text-[11px] tabular-nums text-ink-muted">
               <span>€99/mo</span>

@@ -215,7 +215,7 @@ export function RegulatorySourcesDrawer({
         : "EUDR & PPWR Primary Legal Sources & Reference Tools";
 
   return (
-    <details className="group rounded-sm border border-rule bg-sheet text-xs text-ink-secondary print:hidden">
+    <details className="group cv-details-smooth rounded-sm border border-rule bg-sheet text-xs text-ink-secondary print:hidden">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-ink transition-colors hover:bg-paper/70 motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
         <span className="flex flex-wrap items-center gap-2">
           <BookOpen

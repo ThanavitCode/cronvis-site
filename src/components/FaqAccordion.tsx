@@ -16,7 +16,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
         <details
           key={item.question}
           open={idx === 0}
-          className="group py-4 sm:py-5"
+          className="group cv-details-smooth py-4 sm:py-5"
         >
           <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-0.5 text-left font-sans text-sm font-medium text-ink transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:text-base [&::-webkit-details-marker]:hidden motion-reduce:transition-none">
             <span>{item.question}</span>

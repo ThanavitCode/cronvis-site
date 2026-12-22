@@ -139,7 +139,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/legal/?tab=privacy"
+                  href="/legal/#privacy"
                   className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
                 >
                   Privacy &amp; GDPR
@@ -147,7 +147,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/legal/?tab=imprint"
+                  href="/legal/#imprint"
                   className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
                 >
                   Imprint / Impressum

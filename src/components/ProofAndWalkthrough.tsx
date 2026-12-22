@@ -206,10 +206,10 @@ export function ProofAndWalkthrough({
                   <span>Inspect both live demos</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
-                <Link href="/legal/?tab=privacy" className={linkClass}>
+                <Link href="/legal/#privacy" className={linkClass}>
                   Privacy &amp; GDPR
                 </Link>
-                <Link href="/legal/?tab=terms" className={linkClass}>
+                <Link href="/legal/#terms" className={linkClass}>
                   Terms &amp; Scope
                 </Link>
               </div>

@@ -261,7 +261,7 @@ export function CookieNotice() {
             Storage details
           </button>
           <Link
-            href="/legal/?tab=privacy#cookies"
+            href="/legal/#cookies"
             onClick={() => setManualOpen(false)}
             className="ml-auto text-xs font-medium text-accent transition-colors hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
