@@ -46,9 +46,9 @@ export default function ExecutiveBriefPage() {
   const referenceLinks = [
     { label: "Live EUDR Workbench", href: "/demos/eudr-preflight/" },
     { label: "Live PPWR Workbench", href: "/demos/ppwr-pack/" },
-    { label: "Privacy & GDPR", href: "/legal/?tab=privacy" },
+    { label: "Privacy & GDPR", href: "/legal/#privacy" },
     { label: "Scope Estimator", href: "/scope/" },
-    { label: "Imprint & Legal Terms", href: "/legal/?tab=imprint" },
+    { label: "Imprint & Legal Terms", href: "/legal/#imprint" },
   ] as const;
 
   return (
