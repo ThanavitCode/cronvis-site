@@ -6,7 +6,7 @@ import { LegalTabs } from "@/components/LegalTabs";
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms, Privacy & Imprint",
   description:
-    "Engineering-only scope boundaries, liability cap, regulatory disclaimer, zero-cookie GDPR privacy disclosure, and Kuopio, Finland § 5 DDG imprint.",
+    "Engineering-only scope boundaries, liability cap, regulatory disclaimer, consent-first GDPR privacy disclosure (0 cookies by default), and Kuopio, Finland § 5 DDG imprint.",
   path: "/legal/",
 });
 
@@ -30,9 +30,9 @@ export default function LegalPage() {
           </h1>
           <p className="text-sm leading-relaxed text-ink-secondary">
             How we separate software engineering from regulatory responsibility,
-            structure single-invoice upfront billing, and maintain zero-cookie
-            browser privacy. Private IT and DPO security briefings are available
-            on request under NDA.
+            structure single-invoice upfront billing, and keep cookies off by
+            default with Consent Mode v2. Private IT and DPO security briefings
+            are available on request under NDA.
           </p>
         </div>
 
