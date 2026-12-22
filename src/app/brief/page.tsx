@@ -46,6 +46,7 @@ export default function ExecutiveBriefPage() {
   const referenceLinks = [
     { label: "Live EUDR Workbench", href: "/demos/eudr-preflight/" },
     { label: "Live PPWR Workbench", href: "/demos/ppwr-pack/" },
+    { label: "Sample SOW & Acceptance", href: "/sow-preview/" },
     { label: "Privacy & GDPR", href: "/legal/#privacy" },
     { label: "Scope Estimator", href: "/scope/" },
     { label: "Imprint & Legal Terms", href: "/legal/#imprint" },
@@ -170,9 +171,14 @@ export default function ExecutiveBriefPage() {
                 <strong className="font-semibold text-status-pass">
                   Zero-Risk Entry (€0):
                 </strong>{" "}
-                Start with a Free 15-Min Sample-File Review (€0) on 1
-                anonymized supplier GeoJSON, shapefile, or PPWR SKU spec, or
-                test both live branded demos first with zero obligation.
+                Start with a Free 3-Min File Teardown (no call required) or
+                15-Min Review on 1 anonymized supplier GeoJSON, shapefile, or
+                PPWR SKU spec.{" "}
+                <strong className="font-semibold text-ink">
+                  Consultancy Multi-Client Rollout:
+                </strong>{" "}
+                €0 ongoing royalties; deploy additional standalone client
+                domains at €750–€950 per extra domain.
               </p>
             </section>
 
