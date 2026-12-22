@@ -577,16 +577,34 @@ export function LegalTabs() {
           >
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
-                  Zero Server Uploads &amp; Zero Tracking Cookies
+                  Zero Server Uploads &amp; Consent-First Measurement
                 </h2>
                 <p className="mt-2">
-                  We serve this website as static HTML/CSS/JS with zero analytics
-                  cookies, zero advertising trackers, and no backend database.
-                  Fonts are self-hosted as static{" "}
+                  We serve this website as static HTML/CSS/JS with no backend
+                  database and self-hosted{" "}
                   <code className="rounded-xs bg-recessed px-1 py-0.5 font-mono text-xs text-ink">
                     .woff2
                   </code>{" "}
-                  files (zero external Google Fonts runtime calls).
+                  fonts (zero external Google Fonts runtime calls). On{" "}
+                  <span className="font-mono text-ink">cronvis.com</span>, we
+                  load Google tag{" "}
+                  <code className="rounded-xs bg-recessed px-1 py-0.5 font-mono text-xs text-ink">
+                    GTM-TF7JMN9M
+                  </code>{" "}
+                  (linked to Google Ads destination{" "}
+                  <code className="rounded-xs bg-recessed px-1 py-0.5 font-mono text-xs text-ink">
+                    AW-18645960562
+                  </code>
+                  ) strictly in Google Consent Mode v2 default-denied mode (0
+                  cookies set by default;{" "}
+                  <code className="rounded-xs bg-recessed px-1 py-0.5 font-mono text-xs text-ink">
+                    ad_personalization
+                  </code>{" "}
+                  always denied).{" "}
+                  <strong className="font-semibold text-ink">
+                    Client-delivered portals ship with zero Google tags and zero
+                    cookies.
+                  </strong>
                 </p>
               </div>
 
@@ -635,10 +653,13 @@ export function LegalTabs() {
                   Client Deployments
                 </h2>
                 <p className="mt-2">
-                  Custom portals we build for your firm are delivered directly
-                  into your chosen infrastructure (browser-only static hosting or
-                  your EU-region cloud) under your own privacy policy and Data
-                  Processing Agreements.
+                  Custom portals we build for your firm ship with{" "}
+                  <strong className="font-semibold text-ink">
+                    zero Google tags and zero cookies
+                  </strong>{" "}
+                  and are delivered directly into your chosen infrastructure
+                  (browser-only static hosting or your EU-region cloud) under
+                  your own privacy policy and Data Processing Agreements.
                 </p>
               </div>
 
@@ -653,25 +674,45 @@ export function LegalTabs() {
                 <p className="mt-2">
                   {siteConfig.brandName} sets{" "}
                   <strong className="font-semibold text-ink">
-                    0 HTTP cookies
-                  </strong>{" "}
-                  (no analytics, no marketing, and no third-party cookies).
-                  Because browser storage is restricted exclusively to explicit
-                  user-requested controls, no opt-in tracking consent banner is
-                  required under{" "}
+                    0 HTTP cookies by default
+                  </strong>
+                  . Our Google tag (
+                  <span className="font-mono text-ink">GTM-TF7JMN9M</span> /{" "}
+                  <span className="font-mono text-ink">AW-18645960562</span>)
+                  initializes in Consent Mode v2 with{" "}
+                  <span className="font-mono text-ink">ad_storage</span>,{" "}
+                  <span className="font-mono text-ink">analytics_storage</span>,{" "}
+                  <span className="font-mono text-ink">ad_user_data</span>, and{" "}
+                  <span className="font-mono text-ink">ad_personalization</span>{" "}
+                  all set to{" "}
+                  <span className="font-mono text-ink">denied</span>. An
+                  optional first-party ad-click measurement cookie (
+                  <span className="font-mono text-ink">_gcl_au</span>) is set
+                  only if you explicitly click{" "}
                   <strong className="font-semibold text-ink">
-                    § 25(2) Nr. 2 TDDDG
+                    Allow Ad Measurement
+                  </strong>{" "}
+                  under{" "}
+                  <strong className="font-semibold text-ink">
+                    Art. 6(1)(a) GDPR
                   </strong>{" "}
                   and{" "}
                   <strong className="font-semibold text-ink">
-                    Art. 5(3) of the EU ePrivacy Directive
-                  </strong>
-                  . For full transparency, you can inspect or wipe all local
-                  browser keys at any time via{" "}
+                    § 25(1) TDDDG
+                  </strong>{" "}
+                  (
+                  <span className="font-mono text-ink">ad_personalization</span>{" "}
+                  remains permanently{" "}
+                  <span className="font-mono text-ink">denied</span>). You can
+                  change your choice, reset consent to denied, or clear local
+                  storage and{" "}
+                  <span className="font-mono text-ink">_gcl_au</span> at any
+                  time via{" "}
                   <strong className="font-semibold text-ink">
                     Cookie &amp; Storage Notice
                   </strong>{" "}
-                  in the site footer.
+                  in the site footer. Client-delivered portals ship with zero
+                  Google tags and zero cookies.
                 </p>
 
                 <div
@@ -703,17 +744,39 @@ export function LegalTabs() {
                           scope="row"
                           className="px-3.5 py-2.5 font-mono font-semibold text-ink"
                         >
-                          HTTP Cookies
+                          HTTP Cookies (_gcl_au)
                         </th>
                         <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] font-semibold text-status-pass">
-                          0 set
+                          0 by default (opt-in)
                         </td>
                         <td className="px-3.5 py-2.5 text-ink-secondary">
-                          Zero session, analytics, advertising, or third-party
-                          cookies.
+                          0 cookies set by default (Consent Mode v2 denied).
+                          Optional Google Ads click-measurement cookie via
+                          GTM-TF7JMN9M / AW-18645960562 only upon explicit
+                          Art. 6(1)(a) GDPR / § 25(1) TDDDG opt-in;
+                          ad_personalization always denied.
                         </td>
                         <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-ink-muted">
-                          N/A
+                          90 days on opt-in
+                        </td>
+                      </tr>
+                      <tr className="align-top">
+                        <th
+                          scope="row"
+                          className="px-3.5 py-2.5 font-mono font-semibold text-ink"
+                        >
+                          cronvis:ad-consent:v1
+                        </th>
+                        <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-ink-secondary">
+                          localStorage
+                        </td>
+                        <td className="px-3.5 py-2.5 text-ink-secondary">
+                          Stores your Essential Only (denied) or Allow Ad
+                          Measurement (granted) choice (§ 25(2) Nr. 2 TDDDG /
+                          strictly necessary).
+                        </td>
+                        <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-ink-muted">
+                          Clears on manual reset
                         </td>
                       </tr>
                       <tr className="align-top">
@@ -746,8 +809,8 @@ export function LegalTabs() {
                           localStorage
                         </td>
                         <td className="px-3.5 py-2.5 text-ink-secondary">
-                          Remembers dismissal of the zero-cookie notice (§ 25(2)
-                          Nr. 2 TDDDG / strictly necessary).
+                          Remembers dismissal of the consent notice (§ 25(2) Nr.
+                          2 TDDDG / strictly necessary).
                         </td>
                         <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-ink-muted">
                           Clears on manual reset
@@ -806,8 +869,9 @@ export function LegalTabs() {
                     Art. 6(1)(a) GDPR
                   </strong>{" "}
                   to EEA ad-click measurement (Ad Personalization is always
-                  Denied, zero cookies). All live EUDR &amp; PPWR workbenches
-                  remain 100% browser-only with{" "}
+                  Denied; browser-side Google Ads conversion events respect your
+                  Consent Mode v2 choice with 0 cookies by default). All live
+                  EUDR &amp; PPWR workbenches remain 100% browser-only with{" "}
                   <strong className="font-semibold text-ink">
                     0 B uploaded
                   </strong>
