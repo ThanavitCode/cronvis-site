@@ -4,6 +4,8 @@ export interface DirectEmailResult {
   messageId?: string;
 }
 
+const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid"] as const;
+
 const AD_ATTR_KEYS = [
   "gclid",
   "gbraid",
@@ -21,6 +23,35 @@ function sanitizeAdValue(raw: string | null | undefined): string {
     .slice(0, 128);
 }
 
+function readSessionClickId(key: (typeof CLICK_ID_KEYS)[number]): string {
+  try {
+    return sanitizeAdValue(window.sessionStorage.getItem(key));
+  } catch {
+    return "";
+  }
+}
+
+export function hasAdClickAttribution(): boolean {
+  if (typeof window === "undefined") return false;
+
+  const stored = window.__cronvisAdAttr;
+  if (
+    stored &&
+    CLICK_ID_KEYS.some((key) => Boolean(sanitizeAdValue(stored[key])))
+  ) {
+    return true;
+  }
+
+  const liveParams = new URLSearchParams(window.location.search);
+  if (
+    CLICK_ID_KEYS.some((key) => Boolean(sanitizeAdValue(liveParams.get(key))))
+  ) {
+    return true;
+  }
+
+  return CLICK_ID_KEYS.some((key) => Boolean(readSessionClickId(key)));
+}
+
 export function readAdAttributionFields(): Record<string, string> {
   if (typeof window === "undefined") return {};
 
@@ -31,7 +62,11 @@ export function readAdAttributionFields(): Record<string, string> {
   for (const key of AD_ATTR_KEYS) {
     const fromLive = sanitizeAdValue(liveParams.get(key));
     const fromStored = sanitizeAdValue(stored[key]);
-    const val = fromLive || fromStored;
+    const fromSession =
+      key === "gclid" || key === "gbraid" || key === "wbraid"
+        ? readSessionClickId(key)
+        : "";
+    const val = fromLive || fromStored || fromSession;
     if (val) {
       merged[key] = val;
     }
@@ -71,11 +106,21 @@ export async function submitDirectEmail(params: {
   subject: string;
   replyTo?: string;
   fields: Record<string, string>;
+  adUserDataConsent?: "Granted" | "Denied";
 }): Promise<DirectEmailResult> {
   try {
+    const attrFields = readAdAttributionFields();
+    const consentFields: Record<string, string> =
+      Object.keys(attrFields).length > 0
+        ? {
+            ad_user_data_consent: params.adUserDataConsent ?? "Denied",
+            ad_personalization_consent: "Denied",
+          }
+        : {};
     const mergedFields: Record<string, string> = {
       ...params.fields,
-      ...readAdAttributionFields(),
+      ...attrFields,
+      ...consentFields,
     };
     const res = await fetch(params.endpoint, {
       method: "POST",
