@@ -895,7 +895,7 @@ export default function HomePage() {
                 <span>04 · DPO Ready</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-obsidian-muted">
-                Zero trackers, clear software vs. advisory boundaries, and
+                Zero third-party trackers in delivered portals, clear software vs. advisory boundaries, and
                 private IT/DPO NDA security briefings on request.
               </p>
             </div>
