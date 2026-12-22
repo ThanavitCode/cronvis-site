@@ -615,17 +615,21 @@ export function validatePlot(
   };
 }
 
-export function validatePlots(
-  plots: ParsedPlot[],
-  options: {
-    isCattle: boolean;
-    typeMode?: TypeMode;
-    rawBytes?: number;
-    postFixBytes?: number;
-    parseWarnings?: string[];
-    bboxCheck?: (country: string, coords: RawCoord[]) => boolean;
-  },
-): { results: PlotResult[]; summary: BatchSummary } {
+export async function yieldToMain(): Promise<void> {
+  const g = globalThis as {
+    scheduler?: { yield?: () => Promise<void> };
+    setTimeout: typeof setTimeout;
+  };
+  if (typeof g.scheduler?.yield === "function") {
+    await g.scheduler.yield();
+    return;
+  }
+  await new Promise<void>((resolve) => {
+    g.setTimeout(resolve, 0);
+  });
+}
+
+function buildDuplicatePlaceSet(plots: ParsedPlot[]): Set<string> {
   const seenPlaces = new Set<string>();
   const duplicatePlaceSet = new Set<string>();
   for (const p of plots) {
@@ -635,22 +639,23 @@ export function validatePlots(
       seenPlaces.add(key);
     }
   }
+  return duplicatePlaceSet;
+}
 
-  const results = plots.map((p) =>
-    validatePlot(p, {
-      isCattle: options.isCattle,
-      typeMode: options.typeMode,
-      duplicatePlaceSet,
-      bboxCheck: options.bboxCheck,
-    }),
-  );
-
+function buildBatchSummary(
+  results: PlotResult[],
+  options: {
+    rawBytes?: number;
+    postFixBytes?: number;
+    parseWarnings?: string[];
+  },
+): BatchSummary {
   const rawBytes = options.rawBytes ?? 0;
   const postFixBytes = options.postFixBytes ?? rawBytes;
   const estimatedBase64Bytes = Math.ceil(postFixBytes / 3) * 4;
   const totalVertices = results.reduce((sum, r) => sum + r.vertexCount, 0);
 
-  const summary: BatchSummary = {
+  return {
     totalPlots: results.length,
     passingCount: results.filter((r) => r.status === "passing").length,
     fixableCount: results.filter((r) => r.status === "fixable").length,
@@ -666,6 +671,67 @@ export function validatePlots(
     over10000PerDds: results.length > 10000,
     parseWarnings: options.parseWarnings ?? [],
   };
+}
 
-  return { results, summary };
+export interface ValidatePlotsOptions {
+  isCattle: boolean;
+  typeMode?: TypeMode;
+  rawBytes?: number;
+  postFixBytes?: number;
+  parseWarnings?: string[];
+  bboxCheck?: (country: string, coords: RawCoord[]) => boolean;
+}
+
+export function validatePlots(
+  plots: ParsedPlot[],
+  options: ValidatePlotsOptions,
+): { results: PlotResult[]; summary: BatchSummary } {
+  const duplicatePlaceSet = buildDuplicatePlaceSet(plots);
+
+  const results = plots.map((p) =>
+    validatePlot(p, {
+      isCattle: options.isCattle,
+      typeMode: options.typeMode,
+      duplicatePlaceSet,
+      bboxCheck: options.bboxCheck,
+    }),
+  );
+
+  return { results, summary: buildBatchSummary(results, options) };
+}
+
+export async function validatePlotsAsync(
+  plots: ParsedPlot[],
+  options: ValidatePlotsOptions & {
+    signal?: AbortSignal;
+    timeSliceMs?: number;
+  },
+): Promise<{ results: PlotResult[]; summary: BatchSummary } | null> {
+  if (options.signal?.aborted) return null;
+
+  const duplicatePlaceSet = buildDuplicatePlaceSet(plots);
+  const results: PlotResult[] = [];
+  const sliceMs = options.timeSliceMs ?? 50;
+  const now = () =>
+    typeof performance !== "undefined" ? performance.now() : Date.now();
+  let lastYield = now();
+
+  for (let i = 0; i < plots.length; i += 1) {
+    if (options.signal?.aborted) return null;
+    results.push(
+      validatePlot(plots[i], {
+        isCattle: options.isCattle,
+        typeMode: options.typeMode,
+        duplicatePlaceSet,
+        bboxCheck: options.bboxCheck,
+      }),
+    );
+    if (i < plots.length - 1 && now() - lastYield >= sliceMs) {
+      await yieldToMain();
+      if (options.signal?.aborted) return null;
+      lastYield = now();
+    }
+  }
+
+  return { results, summary: buildBatchSummary(results, options) };
 }

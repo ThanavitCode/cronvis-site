@@ -66,7 +66,7 @@ function enforceCcwOuterRing(ring: RawCoord[]): RawCoord[] {
   const wasClosed = isRingClosed6Dec(ring);
   const open = wasClosed ? ring.slice(0, -1) : ring;
   if (signedRingArea(open) >= 0) return ring;
-  const reversed = [...open].reverse();
+  const reversed = open.toReversed();
   return wasClosed ? [...reversed, { ...reversed[0] }] : reversed;
 }
 
@@ -243,7 +243,7 @@ export function splitIntoChildDds(
   const getProducerKey = (p: ParsedPlot) =>
     `${p.producerCountry.trim().toUpperCase()}:${p.producerName.trim().toLowerCase()}`;
 
-  const sorted = [...passingPlots].sort((a, b) =>
+  const sorted = passingPlots.toSorted((a, b) =>
     getProducerKey(a).localeCompare(getProducerKey(b)),
   );
 
