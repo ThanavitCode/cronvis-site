@@ -43,15 +43,15 @@ export default function EudrPreflightPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: eudrAppJsonLd }}
       />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 print:max-w-none print:px-0 print:py-0">
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8 print:max-w-none print:px-0 print:py-0">
         <Breadcrumbs
           items={[
             { name: "Home", path: "/" },
             { name: "EUDR Pre-Flight", path: "/demos/eudr-preflight/" },
           ]}
-          className="mb-3"
+          className="mb-2"
         />
-        <header className="no-print space-y-2.5 border-b border-rule pb-6">
+        <header className="no-print space-y-1.5 border-b border-rule pb-4">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
             <span className="font-semibold text-brass">01 / EUDR Workbench</span>
             <span className="text-rule-strong" aria-hidden="true">
@@ -61,20 +61,38 @@ export default function EudrPreflightPage() {
               Synthetic live demo · Reg. (EU) 2023/1115 · 100% browser-only · zero server upload
             </span>
           </p>
-          <h1 className="font-display text-3xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-4xl">
+          <h1 className="font-display text-2xl font-normal leading-[1.1] tracking-[-0.02em] text-ink sm:text-3xl">
             EUDR TRACES NT GeoJSON Pre-Flight &amp; ≤18 MiB Splitter
           </h1>
-          <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+          <p className="max-w-3xl text-xs leading-relaxed text-ink-secondary sm:text-sm">
             Inspect how our self-hosted portal catches TRACES NT errors: string{" "}
             <code className="rounded-sm bg-recessed px-1 py-0.5 font-mono text-xs text-ink">
               &quot;Area&quot;
             </code>{" "}
             fields, 6-decimal truncation duplicates, self-intersections, interior
-            holes, and &gt;4 ha Points, while refusing to zero-pad low-precision GPS
-            coordinates.
+            holes, and &gt;4 ha Points, without zero-padding low-precision GPS.
           </p>
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-xs text-ink-muted">
-            <span>Need a 1-page partner summary or privacy overview?</span>
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
+            <Link
+              href="/eudr/taric-checker/"
+              className="inline-flex items-center gap-1 font-medium text-accent transition-colors hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+            >
+              <span>EUDR TARIC Code Checker</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+            <span aria-hidden="true" className="text-rule-strong">
+              ·
+            </span>
+            <Link
+              href="/sow-preview/"
+              className="inline-flex items-center gap-1 font-medium text-accent transition-colors hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+            >
+              <span>Commercial SOW Preview</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+            <span aria-hidden="true" className="text-rule-strong">
+              ·
+            </span>
             <Link
               href="/brief/"
               className="inline-flex items-center gap-1 font-medium text-accent transition-colors hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
@@ -95,7 +113,7 @@ export default function EudrPreflightPage() {
           </p>
         </header>
 
-        <div className="mt-6 print:mt-0">
+        <div className="mt-4 print:mt-0">
           <Suspense
             fallback={
               <div className="rounded-md border border-rule bg-sheet p-8 font-mono text-xs text-ink-muted">
