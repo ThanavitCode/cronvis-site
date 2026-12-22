@@ -4,8 +4,8 @@
 
 If you identify a security issue in `cronvis.com` or in our static compliance portal tooling, please report it responsibly via our published legal/imprint contact:
 
-- **Security Contact & Imprint:** https://cronvis.com/legal/?tab=imprint
-- **Privacy & Storage Policy:** https://cronvis.com/legal/?tab=privacy
+- **Security Contact & Imprint:** https://cronvis.com/legal/#imprint
+- **Privacy & Storage Policy:** https://cronvis.com/legal/#privacy
 - **RFC 9116 Metadata:** https://cronvis.com/.well-known/security.txt
 - **Preferred Languages:** English (`en`), German (`de`), French (`fr`), Dutch (`nl`)
 
