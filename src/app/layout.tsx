@@ -112,6 +112,7 @@ export default function RootLayout({
           content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.cronvis.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.cronvis.com"
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta name="text-scale" content="scale" />
       </head>
       <body className="flex min-h-screen flex-col bg-paper text-ink font-sans antialiased">
         <script

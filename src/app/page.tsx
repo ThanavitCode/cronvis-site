@@ -943,7 +943,7 @@ export default function HomePage() {
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
-                href="/legal/?tab=privacy"
+                href="/legal/#privacy"
                 className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-obsidian-rule bg-obsidian-raised px-4 py-2 text-xs font-semibold text-obsidian-ink transition-colors hover:border-obsidian-muted hover:text-obsidian-link motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
               >
                 <span>Privacy &amp; GDPR</span>
@@ -955,7 +955,7 @@ export default function HomePage() {
       </section>
 
       {/* Band 5: Warm-Paper Ownership Economics & Enterprise Risk Elimination */}
-      <section id="compare" className="scroll-mt-20 border-b border-rule bg-paper">
+      <section id="compare" className="cv-deferred-section scroll-mt-20 border-b border-rule bg-paper">
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="max-w-3xl space-y-3">
             <SectionKicker
@@ -989,7 +989,12 @@ export default function HomePage() {
           </div>
 
           {/* Expanded 8-Row Owned vs. Rented SaaS Comparison Table */}
-          <div className="overflow-x-auto border-y border-rule bg-sheet">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Owned self-hosted portal versus rented compliance SaaS comparison"
+            className="cv-table-scroll border-y border-rule bg-sheet"
+          >
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="border-b border-rule bg-recessed/60 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
                 <tr>
@@ -1107,7 +1112,7 @@ export default function HomePage() {
       </section>
 
       {/* Band 6: Validation Safeguards & Delivery Process */}
-      <section id="process" className="scroll-mt-20 border-b border-rule bg-sheet">
+      <section id="process" className="cv-deferred-section scroll-mt-20 border-b border-rule bg-sheet">
         <div className="mx-auto max-w-6xl space-y-12 px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="space-y-6">
             <div className="max-w-3xl space-y-2.5">
@@ -1261,7 +1266,7 @@ export default function HomePage() {
             regulatory interpretation, TRACES NT filings, Annex VIII signing,
             and client contracts.{" "}
             <Link
-              href="/legal/?tab=terms"
+              href="/legal/#terms"
               className="font-mono text-accent underline decoration-rule-strong underline-offset-4 hover:decoration-accent"
             >
               Read Terms &amp; Scope →
@@ -1352,7 +1357,7 @@ export default function HomePage() {
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/legal/?tab=imprint"
+                  href="/legal/#imprint"
                   className="inline-flex items-center gap-1 rounded-sm border border-rule bg-sheet px-3 py-1.5 font-mono text-xs text-ink transition-colors hover:border-rule-strong hover:text-accent motion-reduce:transition-none"
                 >
                   <span>Imprint &amp; Legal Entity</span>
@@ -1430,7 +1435,7 @@ export default function HomePage() {
       {/* Band 7: Recessed Paper Pricing, FAQ & Legal Sources */}
       <section
         id="pricing"
-        className="scroll-mt-20 border-b border-rule bg-recessed"
+        className="cv-deferred-section scroll-mt-20 border-b border-rule bg-recessed"
       >
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="max-w-3xl space-y-2.5">
@@ -1703,13 +1708,13 @@ export default function HomePage() {
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1 font-mono text-xs">
                 <Link
-                  href="/legal/?tab=terms"
+                  href="/legal/#terms"
                   className="text-accent underline decoration-rule-strong underline-offset-4 hover:decoration-accent"
                 >
                   Terms &amp; Scope
                 </Link>
                 <Link
-                  href="/legal/?tab=privacy"
+                  href="/legal/#privacy"
                   className="text-accent underline decoration-rule-strong underline-offset-4 hover:decoration-accent"
                 >
                   Privacy &amp; GDPR
@@ -1807,7 +1812,7 @@ export default function HomePage() {
 
         <section
           id="book"
-          className="scroll-mt-20 border-t border-obsidian-rule bg-obsidian bg-graticule-dark text-obsidian-ink"
+          className="cv-deferred-section scroll-mt-20 border-t border-obsidian-rule bg-obsidian bg-graticule-dark text-obsidian-ink"
         >
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
@@ -1854,7 +1859,7 @@ export default function HomePage() {
                     1-Page Partner Brief
                   </Link>
                   <Link
-                    href="/legal/?tab=privacy"
+                    href="/legal/#privacy"
                     className="text-obsidian-link underline decoration-obsidian-rule underline-offset-4 hover:text-obsidian-ink"
                   >
                     Privacy &amp; GDPR
