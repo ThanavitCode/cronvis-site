@@ -10,29 +10,82 @@ import {
 import { ArrowRight, Check } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { CopyButton } from "@/components/CopyButton";
-import {
-  CALENDAR_TIME_SLOTS,
-  DEFAULT_SERVER_DATE,
-  DEFAULT_SERVER_MIN_DATE,
-  buildCalendarInviteLinks,
-  getClientNextWeekday,
-  getClientTodayIso,
-  getSlotTimes,
-  isEuDst,
-  subscribeNoop,
-} from "@/lib/calendar-links";
+import type { BuiltCalendarInvite } from "@/lib/calendar-links";
 import type { DirectEmailResult } from "@/lib/direct-email";
 
 const fmt = (n: number) => n.toLocaleString("en-IE");
+const SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"] as const;
+const SERVER_DATE = "2026-12-21";
+const SERVER_MIN_DATE = "2026-12-18";
+
+const subscribeNoop = () => () => {};
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+let cachedToday: string | null = null;
+let cachedWeekday: string | null = null;
+
+function getClientToday(): string {
+  if (typeof window === "undefined") return SERVER_MIN_DATE;
+  return (cachedToday ??= isoDate(new Date()));
+}
+
+function getClientWeekday(): string {
+  if (typeof window === "undefined") return SERVER_DATE;
+  if (cachedWeekday) return cachedWeekday;
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return (cachedWeekday = isoDate(d));
+}
+
+function isEuDstDate(iso: string): boolean {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d || m < 3 || m > 10) return false;
+  if (m > 3 && m < 10) return true;
+  const lastSun = (mo: number) => {
+    const dt = new Date(Date.UTC(y, mo + 1, 0));
+    return dt.getUTCDate() - dt.getUTCDay();
+  };
+  return m === 3 ? d >= lastSun(2) : d < lastSun(9);
+}
+
+function hasClickId(): boolean {
+  if (typeof window === "undefined") return false;
+  const s = window.__cronvisAdAttr;
+  const q = new URLSearchParams(window.location.search);
+  for (const k of ["gclid", "gbraid", "wbraid"]) {
+    if (s?.[k]?.trim() || q.get(k)?.trim()) return true;
+    try {
+      if (window.sessionStorage.getItem(k)?.trim()) return true;
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+  try {
+    const raw = window.sessionStorage.getItem("cronvis_ad_attr");
+    if (raw && /gclid|gbraid|wbraid/.test(raw)) return true;
+  } catch {
+    // Ignore storage access errors
+  }
+  return false;
+}
 
 const TOPICS = [
-  "Free 15-Min Sample-File Review (€0)",
+  "Free 3-Min File Teardown / Review (€0)",
   `Single-Module Portal (€${fmt(siteConfig.pricing.portal)})`,
   `Dual-Module Sovereign Portal (€${fmt(siteConfig.pricing.dualModule)})`,
   `Custom Multi-Workspace EU Web App (€${fmt(siteConfig.pricing.customApp)})`,
 ] as const;
 
 type TopicOption = (typeof TOPICS)[number];
+type BookingMode = "teardown" | "call";
+
+const MODES: readonly { id: BookingMode; label: string }[] = [
+  { id: "teardown", label: "Free 3-Min File Teardown (No Call)" },
+  { id: "call", label: "Live 15-Min Review Call" },
+];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -45,28 +98,37 @@ const CAL_LINK_CLS =
   "inline-flex items-center justify-between gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-xs font-semibold text-obsidian-ink transition-colors hover:border-obsidian-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link";
 
 export function CalendarBookingWidget() {
+  const hasAdClick = useSyncExternalStore(
+    subscribeNoop,
+    hasClickId,
+    () => false,
+  );
   const defaultDate = useSyncExternalStore(
     subscribeNoop,
-    getClientNextWeekday,
-    () => DEFAULT_SERVER_DATE,
+    getClientWeekday,
+    () => SERVER_DATE,
   );
   const minDate = useSyncExternalStore(
     subscribeNoop,
-    getClientTodayIso,
-    () => DEFAULT_SERVER_MIN_DATE,
+    getClientToday,
+    () => SERVER_MIN_DATE,
   );
 
+  const [mode, setMode] = useState<BookingMode>("teardown");
   const [dateOverride, setDateOverride] = useState<string>("");
   const [timeCet, setTimeCet] = useState<string>("10:00");
   const [firmName, setFirmName] = useState<string>("");
   const [workEmail, setWorkEmail] = useState<string>("");
   const [topic, setTopic] = useState<TopicOption>(TOPICS[0]);
+  const [fileNote, setFileNote] = useState<string>("");
+  const [adConsent, setAdConsent] = useState<boolean>(false);
   const [icsDownloaded, setIcsDownloaded] = useState<boolean>(false);
   const [sending, setSending] = useState<boolean>(false);
   const [emailError, setEmailError] = useState<string>("");
   const [submitResult, setSubmitResult] = useState<DirectEmailResult | null>(
     null,
   );
+  const [calInvite, setCalInvite] = useState<BuiltCalendarInvite | null>(null);
 
   const downloadTimerRef = useRef<number | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
@@ -87,24 +149,10 @@ export function CalendarBookingWidget() {
   const schedule = useMemo(() => {
     const cleanFirm = firmName.trim();
     const cleanEmail = workEmail.trim();
-    const [yStr, mStr, dStr] = selectedDate.split("-");
-    const dst = isEuDst(
-      Number(yStr) || 2026,
-      Number(mStr) || 12,
-      Number(dStr) || 21,
-    );
-    const tzAbbr = dst ? "CEST" : "CET";
-    const fiTzAbbr = dst ? "EEST" : "EET";
-    const times = getSlotTimes(timeCet, dst);
-    const cetHour = times.cet.slice(0, 2);
-    const fiHour = times.fi.slice(0, 2);
-    const thHour = times.th.slice(0, 2);
-    const cetRange = `${cetHour}:00–${cetHour}:15 ${tzAbbr}`;
-    const fiRange = `${fiHour}:00–${fiHour}:15 ${fiTzAbbr} (FI)`;
-    const thRange = `${thHour}:00–${thHour}:15 ICT (TH)`;
-    const fullSlotLine = `${selectedDate} · ${cetRange} / ${fiRange} / ${thRange}`;
-    const teamLabel = `${siteConfig.brandName} Team`;
-
+    const cleanNote = fileNote.trim();
+    const tzAbbr = isEuDstDate(selectedDate) ? "CEST" : "CET";
+    const cetHour = timeCet.slice(0, 2);
+    const slotLine = `${selectedDate} · ${cetHour}:00–${cetHour}:15 ${tzAbbr}`;
     const eventTitle = cleanFirm
       ? `Cronvis 15-Min Review: ${cleanFirm} (${topic})`
       : `Cronvis 15-Min Review: ${topic}`;
@@ -113,34 +161,25 @@ export function CalendarBookingWidget() {
       `Topic: ${topic}`,
       `Firm: ${cleanFirm || "[Your firm name]"}`,
       ...(cleanEmail ? [`Work email: ${cleanEmail}`] : []),
-      `Preferred slot: ${fullSlotLine}`,
-      `Host: ${teamLabel} (${siteConfig.email})`,
-      "Notes: Share 1 anonymized sample file (.geojson, .kml, .csv, .shp.zip, or PPWR spec) or walk through scope questions live. Never include confidential personal data in calendar invites.",
+      `Preferred slot: ${slotLine}`,
+      `Host: ${siteConfig.brandName} Team (${siteConfig.email})`,
     ].join("\n");
 
-    const invite = buildCalendarInviteLinks({
-      dateStr: selectedDate,
-      timeCet,
-      title: eventTitle,
-      details: eventDetails,
-      organizerEmail: siteConfig.email,
-    });
-
-    const mailSubject = cleanFirm
-      ? `15-Min Review Slot: ${cleanFirm} (${selectedDate} ${times.cet} ${tzAbbr})`
-      : `15-Min Review Slot (${selectedDate} ${times.cet} ${tzAbbr})`;
+    const mailSubject =
+      mode === "teardown"
+        ? `Free 3-Min File Teardown${cleanFirm ? `: ${cleanFirm}` : ""} (${topic})`
+        : `15-Min Review Slot${cleanFirm ? `: ${cleanFirm}` : ""} (${selectedDate} ${timeCet} ${tzAbbr})`;
 
     const mailBody = [
       "Hi Cronvis team,",
       "",
-      "I'd like to confirm a 15-minute review slot:",
-      `- Date: ${selectedDate}`,
-      `- Time: ${cetRange} / ${fiRange} / ${thRange}`,
+      mode === "teardown"
+        ? "Please send a free 3-minute branded file teardown video (no call needed):"
+        : `I'd like to confirm a 15-minute review slot (${slotLine}):`,
       `- Firm: ${cleanFirm || "[Your firm name]"}`,
       ...(cleanEmail ? [`- Work email: ${cleanEmail}`] : []),
       `- Topic: ${topic}`,
-      "",
-      "Please send a video call link when confirmed.",
+      ...(cleanNote ? [`- Context: ${cleanNote}`] : []),
     ].join("\n");
 
     const mailtoHref = `mailto:${siteConfig.email}?subject=${encodeURIComponent(
@@ -148,24 +187,28 @@ export function CalendarBookingWidget() {
     )}&body=${encodeURIComponent(mailBody)}`;
 
     return {
-      ...invite,
-      dst,
-      cetRange,
-      fiRange,
-      thRange,
-      fullSlotLine,
+      tzAbbr,
+      slotLine,
       eventTitle,
       eventDetails,
       mailSubject,
       mailtoHref,
     };
-  }, [firmName, selectedDate, timeCet, topic, workEmail]);
+  }, [fileNote, firmName, mode, selectedDate, timeCet, topic, workEmail]);
+
+  function switchMode(next: BookingMode) {
+    setMode(next);
+    setEmailError("");
+    setSubmitResult(null);
+    setCalInvite(null);
+  }
 
   async function handleDownloadIcs() {
+    if (!calInvite) return;
     const { downloadBookingIcs } = await import("@/lib/booking-ics");
     downloadBookingIcs({
-      utcStart: schedule.utcStart,
-      utcEnd: schedule.utcEnd,
+      utcStart: calInvite.utcStart,
+      utcEnd: calInvite.utcEnd,
       summary: schedule.eventTitle,
       description: schedule.eventDetails,
       organizerEmail: siteConfig.email,
@@ -179,9 +222,7 @@ export function CalendarBookingWidget() {
     }
     setIcsDownloaded(true);
     downloadTimerRef.current = window.setTimeout(() => {
-      if (mountedRef.current) {
-        setIcsDownloaded(false);
-      }
+      if (mountedRef.current) setIcsDownloaded(false);
       downloadTimerRef.current = null;
     }, 2500);
   }
@@ -190,34 +231,63 @@ export function CalendarBookingWidget() {
     const trimmedEmail = workEmail.trim();
     if (!EMAIL_RE.test(trimmedEmail)) {
       setEmailError(
-        "Enter your work email so our team can reply with your video link.",
+        "Enter your work email so our team can reply with your teardown or call link.",
       );
       setSubmitResult(null);
+      setCalInvite(null);
       emailInputRef.current?.focus();
       return;
     }
 
     setEmailError("");
     setSubmitResult(null);
+    setCalInvite(null);
     setSending(true);
 
     try {
+      let builtInvite: BuiltCalendarInvite | null = null;
       const { submitDirectEmail } = await import("@/lib/direct-email");
+      if (mode === "call") {
+        const { buildCalendarInviteLinks } = await import("@/lib/calendar-links");
+        builtInvite = buildCalendarInviteLinks({
+          dateStr: selectedDate,
+          timeCet,
+          title: schedule.eventTitle,
+          details: schedule.eventDetails,
+          organizerEmail: siteConfig.email,
+        });
+      }
+
       const result = await submitDirectEmail({
         endpoint: siteConfig.formEndpoint,
         formType: "booking",
         subject: schedule.mailSubject,
         replyTo: trimmedEmail,
+        adUserDataConsent: adConsent ? "Granted" : "Denied",
         fields: {
+          "Request Mode":
+            mode === "teardown"
+              ? "Free 3-Min File Teardown (No Call)"
+              : "Live 15-Min Review Call",
           Firm: firmName.trim() || "(Not provided)",
           "Work Email": trimmedEmail,
           Topic: topic,
-          "Preferred Slot": schedule.fullSlotLine,
-          "UTC Window": `${schedule.utcStart}/${schedule.utcEnd}`,
+          ...(mode === "teardown" && fileNote.trim()
+            ? { "File Context": fileNote.trim() }
+            : {}),
+          ...(mode === "call" && builtInvite
+            ? {
+                "Preferred Slot": schedule.slotLine,
+                "UTC Window": `${builtInvite.utcStart}/${builtInvite.utcEnd}`,
+              }
+            : {}),
         },
       });
       if (!mountedRef.current) return;
       setSubmitResult(result);
+      if (result.ok && builtInvite) {
+        setCalInvite(builtInvite);
+      }
     } catch {
       if (!mountedRef.current) return;
       setSubmitResult({
@@ -226,9 +296,7 @@ export function CalendarBookingWidget() {
           "Could not send directly right now. Use Open in Email App or Copy Email below.",
       });
     } finally {
-      if (mountedRef.current) {
-        setSending(false);
-      }
+      if (mountedRef.current) setSending(false);
     }
   }
 
@@ -236,22 +304,48 @@ export function CalendarBookingWidget() {
     <div className="min-w-0 rounded-sm border border-obsidian-rule bg-obsidian-raised p-5 text-obsidian-ink sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-obsidian-rule pb-3.5">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-brass-light">
-          Direct Booking &amp; Calendar Invite · Zero Cookies
+          Zero-Cookie Request · Reply in 1 Business Day
         </p>
         <span className="font-mono text-[11px] text-obsidian-muted">
-          15 min · EU, Finland &amp; Thailand overlap
+          EU CET/CEST (Finland &amp; Thailand team)
         </span>
+      </div>
+
+      {/* 2-Tab Mode Switch */}
+      <div
+        role="tablist"
+        aria-label="Review request format"
+        className="mt-4 grid grid-cols-1 gap-1.5 rounded-sm border border-obsidian-rule bg-obsidian p-1 sm:grid-cols-2"
+      >
+        {MODES.map((m) => {
+          const active = mode === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => switchMode(m.id)}
+              className={`cursor-pointer rounded-xs px-3 py-2 text-center font-mono text-[11px] font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link ${
+                active
+                  ? "bg-sheet text-ink"
+                  : "text-obsidian-muted hover:text-obsidian-ink"
+              }`}
+            >
+              {m.label}
+            </button>
+          );
+        })}
       </div>
 
       <form
         noValidate
-        aria-label="Direct 15-minute review booking"
+        aria-label="Direct review and teardown request"
         onSubmit={(e) => {
           e.preventDefault();
           void handleDirectSubmit();
         }}
       >
-        {/* Firm, Email, Date & Topic Inputs */}
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className={FIELD_WRAP}>
             <label htmlFor="booking-firm-name" className={FIELD_LABEL}>
@@ -297,21 +391,9 @@ export function CalendarBookingWidget() {
             />
           </div>
 
-          <div className={FIELD_WRAP}>
-            <label htmlFor="booking-date" className={FIELD_LABEL}>
-              Preferred Date
-            </label>
-            <input
-              id="booking-date"
-              type="date"
-              value={selectedDate}
-              min={minDate}
-              onChange={(e) => setDateOverride(e.target.value)}
-              className={`${INPUT_BASE} border-obsidian-rule font-mono [color-scheme:dark]`}
-            />
-          </div>
-
-          <div className={FIELD_WRAP}>
+          <div
+            className={`${FIELD_WRAP} ${mode === "teardown" ? "sm:col-span-2" : ""}`}
+          >
             <label htmlFor="booking-topic" className={FIELD_LABEL}>
               Review Topic
             </label>
@@ -328,56 +410,94 @@ export function CalendarBookingWidget() {
               ))}
             </select>
           </div>
+
+          {mode === "call" && (
+            <div className={FIELD_WRAP}>
+              <label htmlFor="booking-date" className={FIELD_LABEL}>
+                Preferred Date
+              </label>
+              <input
+                id="booking-date"
+                type="date"
+                value={selectedDate}
+                min={minDate}
+                onChange={(e) => setDateOverride(e.target.value)}
+                className={`${INPUT_BASE} border-obsidian-rule font-mono [color-scheme:dark]`}
+              />
+            </div>
+          )}
+
+          {mode === "teardown" && (
+            <div className={`${FIELD_WRAP} sm:col-span-2`}>
+              <label htmlFor="booking-file-note" className={FIELD_LABEL}>
+                What Should We Check? (Optional; Never Paste GPS/BOMs)
+              </label>
+              <input
+                id="booking-file-note"
+                type="text"
+                maxLength={180}
+                value={fileNote}
+                onChange={(e) => setFileNote(e.target.value)}
+                placeholder="e.g. TRACES NT 4-decimal errors, >18 MiB split, or PPWR Art. 16 pack"
+                className={`${INPUT_BASE} border-obsidian-rule`}
+              />
+            </div>
+          )}
         </div>
 
-        {/* 15-Min Time Slot Selector */}
-        <div className="mt-4 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={FIELD_LABEL}>
-              Select 15-Min Slot ({schedule.tzAbbr} · FI · TH)
-            </span>
-            <span className="font-mono text-[10.5px] tabular-nums text-obsidian-link">
-              {schedule.fullSlotLine}
-            </span>
-          </div>
+        {mode === "call" && (
+          <div className="mt-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={FIELD_LABEL}>
+                Select 15-Min Slot ({schedule.tzAbbr})
+              </span>
+              <span className="font-mono text-[10.5px] tabular-nums text-obsidian-link">
+                {schedule.slotLine}
+              </span>
+            </div>
 
-          <div
-            role="group"
-            aria-label="Preferred 15-minute time slot"
-            className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
-          >
-            {CALENDAR_TIME_SLOTS.map((slot) => {
-              const active = timeCet === slot.cet;
-              const times = getSlotTimes(slot.cet, schedule.dst);
-              return (
-                <button
-                  key={slot.cet}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setTimeCet(slot.cet)}
-                  className={`cursor-pointer rounded-sm border px-2 py-1.5 text-center font-mono text-[11px] tabular-nums transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link ${
-                    active
-                      ? "border-sheet bg-sheet font-semibold text-ink"
-                      : "border-obsidian-rule bg-obsidian text-obsidian-ink hover:border-obsidian-muted"
-                  }`}
-                >
-                  <span className="block">
-                    {times.cet} {schedule.tzAbbr}
-                  </span>
-                  <span
-                    className={`block text-[10px] ${
-                      active ? "text-ink-muted" : "text-obsidian-muted"
+            <div
+              role="group"
+              aria-label="Preferred 15-minute CET time slot"
+              className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+            >
+              {SLOTS.map((cet) => {
+                const active = timeCet === cet;
+                return (
+                  <button
+                    key={cet}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTimeCet(cet)}
+                    className={`cursor-pointer rounded-sm border px-2 py-2 text-center font-mono text-[11px] tabular-nums transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link ${
+                      active
+                        ? "border-sheet bg-sheet font-semibold text-ink"
+                        : "border-obsidian-rule bg-obsidian text-obsidian-ink hover:border-obsidian-muted"
                     }`}
                   >
-                    {times.fi} FI · {times.th} TH
-                  </span>
-                </button>
-              );
-            })}
+                    {cet} {schedule.tzAbbr}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* 1-Click Direct Send + Fallback Email Row */}
+        {hasAdClick && (
+          <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-3 py-2 text-[11px] leading-snug text-obsidian-muted">
+            <input
+              type="checkbox"
+              checked={adConsent}
+              onChange={(e) => setAdConsent(e.target.checked)}
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-brass-light"
+            />
+            <span>
+              Optional (Art. 6(1)(a) GDPR): allow measuring this search-ad click
+              (Ad Personalization stays Denied; zero cookies).
+            </span>
+          </label>
+        )}
+
         <div className="mt-4 space-y-2.5 border-t border-obsidian-rule pt-4">
           <button
             type="submit"
@@ -386,8 +506,10 @@ export function CalendarBookingWidget() {
           >
             <span>
               {sending
-                ? "Sending booking request..."
-                : "Send Booking Request to Our Team"}
+                ? "Sending request..."
+                : mode === "teardown"
+                  ? "Request Free 3-Min File Teardown"
+                  : "Send Booking Request to Our Team"}
             </span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </button>
@@ -412,7 +534,9 @@ export function CalendarBookingWidget() {
               }`}
             >
               {submitResult.ok
-                ? "Booking request sent to the Cronvis team. Expect your video link reply within 1 business day (Finland EET/EEST & Thailand ICT hours)."
+                ? mode === "teardown"
+                  ? "Teardown request sent. Expect your personalized 3-minute walkthrough reply within 1 business day."
+                  : "Booking request sent. Expect your video link within 1 business day, or save the tentative slot below."
                 : submitResult.message}
             </div>
           )}
@@ -438,65 +562,49 @@ export function CalendarBookingWidget() {
         </div>
       </form>
 
-      {/* 4 Calendar Service Actions */}
-      <div className="mt-4 space-y-2 border-t border-obsidian-rule pt-4">
-        <p className={FIELD_LABEL}>Or Add Directly to Your Calendar</p>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <a
-            href={schedule.googleUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={CAL_LINK_CLS}
-          >
-            <span>Google Calendar</span>
-            <span aria-hidden="true" className="font-mono text-xs leading-none">
-              ↗
-            </span>
-          </a>
+      {submitResult?.ok && mode === "call" && calInvite && (
+        <div className="mt-4 space-y-2 border-t border-obsidian-rule pt-4">
+          <p className={FIELD_LABEL}>Add Tentative Slot to Your Calendar</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {[
+              { label: "Google Calendar", href: calInvite.googleUrl },
+              { label: "Outlook 365", href: calInvite.outlook365Url },
+              { label: "Outlook.com", href: calInvite.outlookLiveUrl },
+            ].map((c) => (
+              <a
+                key={c.label}
+                href={c.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={CAL_LINK_CLS}
+              >
+                <span>{c.label}</span>
+                <span aria-hidden="true" className="font-mono text-xs leading-none">
+                  ↗
+                </span>
+              </a>
+            ))}
 
-          <a
-            href={schedule.outlook365Url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={CAL_LINK_CLS}
-          >
-            <span>Outlook 365</span>
-            <span aria-hidden="true" className="font-mono text-xs leading-none">
-              ↗
-            </span>
-          </a>
-
-          <a
-            href={schedule.outlookLiveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={CAL_LINK_CLS}
-          >
-            <span>Outlook.com</span>
-            <span aria-hidden="true" className="font-mono text-xs leading-none">
-              ↗
-            </span>
-          </a>
-
-          <button
-            type="button"
-            onClick={() => void handleDownloadIcs()}
-            className={`${CAL_LINK_CLS} cursor-pointer`}
-          >
-            <span>
-              {icsDownloaded ? "Downloaded (.ics)" : "Apple / Desktop (.ics)"}
-            </span>
-            {icsDownloaded ? (
-              <Check
-                className="h-3.5 w-3.5 shrink-0 text-status-pass-bg"
-                aria-hidden="true"
-              />
-            ) : (
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => void handleDownloadIcs()}
+              className={`${CAL_LINK_CLS} cursor-pointer`}
+            >
+              <span>
+                {icsDownloaded ? "Downloaded (.ics)" : "Apple / Desktop (.ics)"}
+              </span>
+              {icsDownloaded ? (
+                <Check
+                  className="h-3.5 w-3.5 shrink-0 text-status-pass-bg"
+                  aria-hidden="true"
+                />
+              ) : (
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <p className="mt-3 text-[11px] leading-relaxed text-obsidian-muted">
         Zero cookies: only the contact fields you click Send on are transmitted

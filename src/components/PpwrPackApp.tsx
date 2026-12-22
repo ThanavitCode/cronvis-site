@@ -40,6 +40,7 @@ import {
 import { siteConfig } from "@/config/site";
 import { WhiteLabelBar } from "@/components/WhiteLabelBar";
 import { DemoLockedRegion, DemoWatermarkOverlay } from "@/components/DemoGating";
+import { DemoTeardownDrawer } from "@/components/DemoTeardownDrawer";
 import { PpwrAnnexPreview } from "@/components/PpwrAnnexPreview";
 import { RegulatorySourcesDrawer } from "@/components/RegulatorySourcesDrawer";
 import { PPWR_PRESETS } from "@/lib/ppwr/presets";
@@ -116,6 +117,7 @@ export function PpwrPackApp() {
   const urlColor =
     sanitizeHexColor(searchParams.get("color")) ||
     parseLegacyPresetColor(searchParams.get("preset"));
+  const cleanPreview = searchParams.get("preview") === "clean";
   const [brandOverride, setBrandOverride] = useState<string | null>(null);
   const [colorOverride, setColorOverride] = useState<string | null>(null);
   const customBrand =
@@ -318,6 +320,26 @@ export function PpwrPackApp() {
       completionPct,
     };
   }, [form, isArt15Manufacturer]);
+
+  const ppwrDiagnosticSummary = useMemo(() => {
+    const flags = [
+      derived.hasEudrWoodOrVirginPaper ? "eudr_empty_packaging_overlap" : "",
+      derived.hmExceedsCap ? "heavy_metals_over_100" : "",
+      derived.tfOver50 ? "total_fluorine_over_50" : "",
+      derived.art14Incomplete ? "art14_incomplete" : "",
+      form.d2cDistanceSeller ? "d2c_epr_ar_required" : "",
+    ].filter(Boolean);
+    return [
+      `PPWR zero-data summary: role=${isArt15Manufacturer ? "art15" : "art16"}`,
+      `level=${form.packagingLevel}`,
+      `contact=${form.contactCategory}`,
+      `destination=${form.destinationMs}`,
+      `components=${form.components.length}`,
+      `checks=${derived.completedCount}/${derived.totalChecks}`,
+      `retention_yr=${derived.retentionYears}`,
+      `flags=${flags.length > 0 ? flags.join(",") : "none"}`,
+    ].join(" | ");
+  }, [derived, form.packagingLevel, form.contactCategory, form.destinationMs, form.components.length, form.d2cDistanceSeller, isArt15Manufacturer]);
 
   const jsonPreviewText = useMemo(() => {
     const exportedData = {
@@ -594,6 +616,7 @@ export function PpwrPackApp() {
             }}
             onLogoChange={setLogoDataUrl}
             routePath="/demos/ppwr-pack/"
+            cleanPreview={cleanPreview}
           />
         </div>
 
@@ -1992,6 +2015,8 @@ export function PpwrPackApp() {
                       compact
                       title="Country-Specific Rule Matrix"
                       description="Member-State language mandates and 2027-2030 roadmap controls unlock on your deployed portal."
+                      ctaHref="#demo-teardown"
+                      ctaLabel="Free 3-Min Teardown"
                     >
                       <div className="space-y-1.5 border-t border-rule pt-3 text-ink-secondary">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-ink">
@@ -2192,9 +2217,78 @@ export function PpwrPackApp() {
         </div>
       </div>
 
+      {/* Public EU Member-State DoC Language Reference Table (Unblurred, Art. 39(2)) */}
+      <section
+        aria-labelledby="ppwr-public-lang-heading"
+        className="no-print rounded-md border border-rule bg-sheet p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
+          <div>
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-brass">
+              Public Statutory Reference · Reg. (EU) 2025/40 Art. 39(2)
+            </p>
+            <h2
+              id="ppwr-public-lang-heading"
+              className="mt-0.5 font-display text-lg font-medium text-ink"
+            >
+              EU Member-State DoC Language Expectations
+            </h2>
+          </div>
+          <span className="font-mono text-[10.5px] text-ink-muted">
+            Always verify with destination authority
+          </span>
+        </div>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="EU Member-State PPWR Declaration of Conformity language rules"
+          className="cv-table-scroll mt-3 rounded-sm border border-rule-subtle"
+        >
+          <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-rule bg-recessed/70 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-secondary">
+                <th scope="col" className="px-4 py-2.5 font-semibold">Member State</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Official Language(s)</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Art. 39(2) Practical Note</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-rule-subtle">
+              {[
+                ["Germany (DE)", "German", "Mandatory German text when made available in Germany."],
+                ["France (FR)", "French", "Mandatory French text (aligned with Toubon Law expectations)."],
+                ["Netherlands (NL)", "Dutch", "Dutch required; confirm if authorities accept English for technical annexes."],
+                ["Belgium (BE)", "Dutch / French / German", "Match the official language(s) of the region(s) where marketed."],
+                ["Spain (ES)", "Spanish", "Castilian Spanish mandatory for national market availability."],
+                ["Italy (IT)", "Italian", "Mandatory Italian text for EU DoC requested by authorities."],
+                ["Poland (PL)", "Polish", "Mandatory Polish translation for national surveillance requests."],
+                ["Finland (FI)", "Finnish / Swedish", "Provide Finnish (and Swedish where required for bilingual sale)."],
+                ["Sweden (SE)", "Swedish", "Swedish expected for national market availability."],
+                ["Other EU MS", "Local official language(s)", "Supply in language(s) specified by each Member State under Art. 39(2)."],
+              ].map(([ms, lang, note]) => (
+                <tr key={ms} className="hover:bg-paper/60">
+                  <th scope="row" className="px-4 py-2.5 text-left font-medium text-ink">
+                    {ms}
+                  </th>
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-accent">{lang}</td>
+                  <td className="px-4 py-2.5 text-ink-secondary">{note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <div className="no-print">
         <RegulatorySourcesDrawer domain="ppwr" />
       </div>
+
+      {/* Zero-Data Teardown Drawer */}
+      <DemoTeardownDrawer
+        id="demo-teardown"
+        module="ppwr"
+        firmName={cleanFirmParam || undefined}
+        diagnosticSummary={ppwrDiagnosticSummary}
+      />
 
       {/* Bottom CTA */}
       <div className="no-print flex flex-col items-start justify-between gap-4 rounded-md border border-rule bg-sheet p-6 sm:flex-row sm:items-center">
@@ -2231,10 +2325,10 @@ export function PpwrPackApp() {
             <span>Estimate Portal Scope</span>
           </Link>
           <Link
-            href="/#book"
+            href="#demo-teardown"
             className="inline-flex items-center gap-2 rounded-sm bg-ink px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
-            <span>Free 15-Min Sample-File Review</span>
+            <span>Free 3-Min File Teardown</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

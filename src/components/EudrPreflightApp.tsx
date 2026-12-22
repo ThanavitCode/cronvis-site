@@ -16,6 +16,7 @@ import {
   Ban,
   CheckCircle2,
   ClipboardPaste,
+  Copy,
   Eye,
   FileUp,
   Lock,
@@ -42,6 +43,7 @@ import {
 import { siteConfig } from "@/config/site";
 import { WhiteLabelBar } from "@/components/WhiteLabelBar";
 import { DemoLockedRegion, DemoWatermarkOverlay } from "@/components/DemoGating";
+import { DemoTeardownDrawer } from "@/components/DemoTeardownDrawer";
 import {
   EudrGeometryInspector,
   EudrThumbSvg,
@@ -135,6 +137,7 @@ export function EudrPreflightApp() {
   const urlColor =
     sanitizeHexColor(searchParams.get("color")) ||
     parseLegacyPresetColor(searchParams.get("preset"));
+  const cleanPreview = searchParams.get("preview") === "clean";
   const [brandOverride, setBrandOverride] = useState<string | null>(null);
   const [colorOverride, setColorOverride] = useState<string | null>(null);
   const customBrand =
@@ -427,6 +430,36 @@ export function EudrPreflightApp() {
     [validation.results],
   );
 
+  const diagnosticSummary = useMemo(() => {
+    const issueCodes = Array.from(
+      new Set(
+        validation.results.flatMap((r) =>
+          r.issues
+            .filter((i) => i.severity === "blocked" || i.severity === "error")
+            .map((i) => i.code),
+        ),
+      ),
+    )
+      .toSorted()
+      .slice(0, 12);
+    const flags = [
+      hasMixedLowRisk ? "mixed_risk_tiers" : "",
+      hasOver6DecAny ? "over_6_decimals" : "",
+      validation.summary.over18Mb ? "over_18_mib" : "",
+      validation.summary.over1000PerLine ? "over_1000_plots" : "",
+    ].filter(Boolean);
+    return [
+      `EUDR zero-data summary: total=${validation.summary.totalPlots}`,
+      `passing=${validation.summary.passingCount}`,
+      `fixable=${validation.summary.fixableCount}`,
+      `blocked=${validation.summary.blockedCount}`,
+      `vertices=${validation.summary.totalVertices}`,
+      `raw_bytes=${rawBytes}`,
+      `issues=${issueCodes.length > 0 ? issueCodes.join(",") : "none"}`,
+      `flags=${flags.length > 0 ? flags.join(",") : "none"}`,
+    ].join(" | ");
+  }, [validation, rawBytes, hasMixedLowRisk, hasOver6DecAny]);
+
   const passingPlots = useMemo(
     () =>
       validation.results
@@ -656,6 +689,7 @@ export function EudrPreflightApp() {
               }}
               onLogoChange={setLogoDataUrl}
               routePath="/demos/eudr-preflight/"
+              cleanPreview={cleanPreview}
             />
           </div>
 
@@ -1335,6 +1369,8 @@ export function EudrPreflightApp() {
                     compact
                     title="Manual Coordinate Remediation"
                     description="Per-plot coordinate swap approvals unlock on your deployed portal."
+                    ctaHref="#demo-teardown"
+                    ctaLabel="Free 3-Min Teardown"
                   >
                     <label className="flex items-start gap-2.5 rounded-sm border border-status-fix-border bg-status-fix-bg p-3 text-xs font-medium text-ink">
                       <input
@@ -1925,6 +1961,8 @@ export function EudrPreflightApp() {
                   compact
                   title="Automated Fix Emails & SOAP V4 XML"
                   description="Full per-supplier fix emails and TRACES NT groupReference envelopes unlock on deployed portals."
+                  ctaHref="#demo-teardown"
+                  ctaLabel="Request Full Teardown"
                 >
                   <div className="space-y-3">
                     {rejectionEmailBody && (
@@ -1961,22 +1999,28 @@ export function EudrPreflightApp() {
                 </DemoLockedRegion>
               </div>
 
-              <div className="relative min-w-0 overflow-hidden rounded-sm border border-rule bg-sheet p-5 lg:col-span-5">
-                <DemoWatermarkOverlay label="DEMO" sublabel="CRONVIS PREVIEW" />
-
-                <div className="border-b border-rule pb-2">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                    Customs Reference
-                  </p>
-                  <h2 className="mt-0.5 text-sm font-semibold text-ink">
-                    TARIC EUDR Document Codes
-                  </h2>
+              <div className="min-w-0 rounded-sm border border-rule bg-sheet p-5 lg:col-span-5">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-rule pb-2">
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                      Public EU Customs Reference
+                    </p>
+                    <h2 className="mt-0.5 text-sm font-semibold text-ink">
+                      TARIC EUDR Document Codes (All 11)
+                    </h2>
+                  </div>
+                  <Link
+                    href="/eudr/taric-checker/"
+                    className="font-mono text-[11px] font-semibold text-accent hover:text-accent-hover hover:underline"
+                  >
+                    Code Checker &rarr;
+                  </Link>
                 </div>
                 <div
                   tabIndex={0}
                   role="region"
                   aria-label="TARIC EUDR document codes"
-                  className="cv-table-scroll mt-2"
+                  className="cv-table-scroll mt-2 max-h-72 overflow-y-auto"
                 >
                   <table className="w-full text-left text-xs">
                     <thead className="sr-only">
@@ -1986,13 +2030,18 @@ export function EudrPreflightApp() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-rule-subtle">
-                      {TARIC_CODES.slice(0, 3).map(([code, desc]) => (
+                      {TARIC_CODES.map(([code, desc]) => (
                         <tr key={code}>
                           <th
                             scope="row"
-                            className="w-14 py-1.5 pr-3 text-left font-mono font-semibold text-accent"
+                            className="w-16 py-1.5 pr-3 text-left font-mono font-semibold"
                           >
-                            {code}
+                            <Link
+                              href={`/eudr/taric/${code.toLowerCase()}/`}
+                              className="text-accent hover:text-accent-hover hover:underline"
+                            >
+                              {code}
+                            </Link>
                           </th>
                           <td className="py-1.5 text-ink-secondary">{desc}</td>
                         </tr>
@@ -2000,44 +2049,44 @@ export function EudrPreflightApp() {
                     </tbody>
                   </table>
                 </div>
-
-                <div className="mt-2 border-t border-rule-subtle pt-2">
-                  <DemoLockedRegion
-                    compact
-                    title="Full TARIC Exemption Table"
-                    description="Complete 11-code customs reference table included in deployed portals."
-                  >
-                    <div
-                      tabIndex={0}
-                      role="region"
-                      aria-label="Full TARIC exemption codes"
-                      className="cv-table-scroll"
-                    >
-                      <table className="w-full text-left text-xs">
-                        <thead className="sr-only">
-                          <tr>
-                            <th scope="col">TARIC Code</th>
-                            <th scope="col">Description</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-rule-subtle">
-                          {TARIC_CODES.slice(3).map(([code, desc]) => (
-                            <tr key={code}>
-                              <th
-                                scope="row"
-                                className="w-14 py-1.5 pr-3 text-left font-mono font-semibold text-accent"
-                              >
-                                {code}
-                              </th>
-                              <td className="py-1.5 text-ink-secondary">{desc}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </DemoLockedRegion>
-                </div>
+                <p className="mt-2.5 border-t border-rule-subtle pt-2 text-[11px] text-ink-muted">
+                  Statutory public EU codes (confirm final applicability with
+                  national customs authorities).
+                </p>
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-rule bg-sheet px-4 py-3 text-xs text-ink-secondary">
+              <div className="min-w-0">
+                <p className="font-semibold text-ink">
+                  Share aggregate checks only (zero GPS or plot IDs)
+                </p>
+                <p className="mt-0.5 text-[11px] text-ink-muted">
+                  Copies counts and statutory issue flags only so our team can
+                  review your file type without receiving supplier coordinates.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard
+                    ?.writeText(diagnosticSummary)
+                    .then(() => {
+                      setActionMessage(
+                        "Copied zero-data diagnostic summary (counts and flags only).",
+                      );
+                    })
+                    .catch(() => {
+                      setActionMessage(
+                        "Clipboard unavailable; summary pre-filled in the teardown drawer below.",
+                      );
+                    });
+                }}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-rule-strong bg-paper px-3 py-1.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:bg-recessed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copy Zero-Data Diagnostic Summary</span>
+              </button>
             </div>
 
             <div className="flex items-start gap-2.5 rounded-sm border border-status-fix-border bg-status-fix-bg/70 p-4 text-xs text-ink-secondary">
@@ -2053,6 +2102,14 @@ export function EudrPreflightApp() {
             </div>
           </div>
         </div>
+
+        {/* Zero-Data Teardown Drawer */}
+        <DemoTeardownDrawer
+          id="demo-teardown"
+          module="eudr"
+          firmName={cleanFirmParam || undefined}
+          diagnosticSummary={diagnosticSummary}
+        />
 
         {/* Bottom CTA */}
         <div className="flex flex-col items-start justify-between gap-4 rounded-md border border-obsidian-rule bg-obsidian p-6 text-obsidian-ink sm:flex-row sm:items-center">
@@ -2079,10 +2136,10 @@ export function EudrPreflightApp() {
               <span>Estimate Portal Scope</span>
             </Link>
             <Link
-              href="/#book"
+              href="#demo-teardown"
               className="inline-flex items-center gap-2 rounded-sm bg-sheet px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
             >
-              <span>Request Free 15-Min File Review</span>
+              <span>Free 3-Min File Teardown</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>

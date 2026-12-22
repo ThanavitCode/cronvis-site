@@ -799,8 +799,15 @@ export function LegalTabs() {
                   <strong className="font-semibold text-ink">
                     Send Booking Request
                   </strong>{" "}
-                  so our team can measure ad effectiveness. All live EUDR &amp;
-                  PPWR workbenches remain 100% browser-only with{" "}
+                  so our team can measure ad effectiveness. Where a paid search
+                  click identifier is present, an optional unchecked consent box
+                  lets you opt in under{" "}
+                  <strong className="font-semibold text-ink">
+                    Art. 6(1)(a) GDPR
+                  </strong>{" "}
+                  to EEA ad-click measurement (Ad Personalization is always
+                  Denied, zero cookies). All live EUDR &amp; PPWR workbenches
+                  remain 100% browser-only with{" "}
                   <strong className="font-semibold text-ink">
                     0 B uploaded
                   </strong>

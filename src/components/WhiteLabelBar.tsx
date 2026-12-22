@@ -30,6 +30,7 @@ export interface WhiteLabelBarProps {
   onCustomColorChange: (hex: string) => void;
   onLogoChange: (dataUrl: string) => void;
   routePath: string;
+  cleanPreview?: boolean;
 }
 
 export function WhiteLabelBar({
@@ -40,6 +41,7 @@ export function WhiteLabelBar({
   onCustomColorChange,
   onLogoChange,
   routePath,
+  cleanPreview = false,
 }: WhiteLabelBarProps) {
   const uid = useId();
   const drawerId = `${uid}-customize`;
@@ -50,6 +52,7 @@ export function WhiteLabelBar({
   const [logoError, setLogoError] = useState<string>("");
   const [hexDraft, setHexDraft] = useState<string | null>(null);
   const [customizeOpen, setCustomizeOpen] = useState<boolean>(false);
+  const [cleanExpanded, setCleanExpanded] = useState<boolean>(false);
 
   const origin = useSyncExternalStore(
     subscribeNoop,
@@ -140,6 +143,32 @@ export function WhiteLabelBar({
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+  }
+
+  const trimmedBrand = customBrand.trim();
+  if (cleanPreview && trimmedBrand.length > 0 && !cleanExpanded) {
+    return (
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-sm border border-rule bg-sheet px-3.5 py-2 text-xs">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className="h-2.5 w-2.5 shrink-0 rounded-xs border border-rule-strong/50"
+            style={{ backgroundColor: effectiveHex }}
+            aria-hidden="true"
+          />
+          <span className="truncate font-mono text-[11px] text-ink-secondary">
+            Previewing branded portal for{" "}
+            <strong className="font-semibold text-ink">{trimmedBrand}</strong>
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCleanExpanded(true)}
+          className="shrink-0 cursor-pointer font-mono text-[11px] font-semibold text-accent underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent-hover hover:decoration-accent motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          Customize branding
+        </button>
+      </div>
+    );
   }
 
   return (

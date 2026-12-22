@@ -45,7 +45,10 @@ import {
   isEuDst,
   subscribeNoop,
 } from "@/lib/calendar-links";
-import type { DirectEmailResult } from "@/lib/direct-email";
+import {
+  hasAdClickAttribution,
+  type DirectEmailResult,
+} from "@/lib/direct-email";
 import { CopyButton } from "@/components/CopyButton";
 
 const fmt = (n: number) => n.toLocaleString("en-IE");
@@ -112,7 +115,7 @@ const OPTIONAL_LANGUAGES = [
 
 type OptionalLangId = (typeof OPTIONAL_LANGUAGES)[number]["id"];
 type DeployId = "static" | "eu-db";
-type WindowId = "dec" | "asap" | "q1";
+type WindowId = "jan" | "feb" | "q1q2";
 
 const DEPLOYMENTS: { id: DeployId; label: string; detail: string }[] = [
   {
@@ -180,7 +183,9 @@ export function ScopeEstimator() {
 
   const [timeline, setTimeline] = useState<WindowId>(() => {
     const raw = searchParams.get("win");
-    return raw === "dec" || raw === "q1" ? raw : "asap";
+    if (raw === "feb") return "feb";
+    if (raw === "q1q2" || raw === "q1") return "q1q2";
+    return "jan";
   });
 
   const storedWhiteLabelRaw = useSyncExternalStore(
@@ -227,7 +232,13 @@ export function ScopeEstimator() {
     getClientTodayIso,
     () => DEFAULT_SERVER_MIN_DATE,
   );
-  const [includeSlot, setIncludeSlot] = useState<boolean>(true);
+  const hasAdClick = useSyncExternalStore(
+    subscribeNoop,
+    hasAdClickAttribution,
+    () => false,
+  );
+  const [adConsent, setAdConsent] = useState<boolean>(false);
+  const [includeSlot, setIncludeSlot] = useState<boolean>(false);
   const [dateOverride, setDateOverride] = useState<string>("");
   const [slotCet, setSlotCet] = useState<string>(CALENDAR_TIME_SLOTS[1].cet);
   const [icsDownloaded, setIcsDownloaded] = useState<boolean>(false);
@@ -288,7 +299,7 @@ export function ScopeEstimator() {
     setSelectedModules(["eudr"]);
     setSelectedIntegrations([]);
     setDeploymentId("static");
-    setTimeline("asap");
+    setTimeline("jan");
     setFirmOverride("");
     writeStoredWhiteLabel("", parsedWhiteLabel.color);
     setWorkEmail("");
@@ -297,7 +308,8 @@ export function ScopeEstimator() {
     setSelectedLanguages([]);
     setFirmWebsite("");
     setNotes("");
-    setIncludeSlot(true);
+    setIncludeSlot(false);
+    setAdConsent(false);
     setDateOverride("");
     setSlotCet(CALENDAR_TIME_SLOTS[1].cet);
     setSendStatus(null);
@@ -308,11 +320,11 @@ export function ScopeEstimator() {
   const deploymentObj =
     DEPLOYMENTS.find((d) => d.id === deploymentId) ?? DEPLOYMENTS[0];
   const timelineLabel =
-    timeline === "dec"
-      ? "Dec 2026 (Urgent)"
-      : timeline === "q1"
-        ? "Q1 2027"
-        : "Jan 2027";
+    timeline === "feb"
+      ? "Feb 2027"
+      : timeline === "q1q2"
+        ? "Q1-Q2 2027"
+        : "Jan 2027 (Urgent)";
   const isMultiWorkspace = deploymentId === "eu-db";
   const hasModules = selectedModules.length > 0;
   const effectiveIntegrations = useMemo(
@@ -678,7 +690,7 @@ export function ScopeEstimator() {
     if (deploymentId !== "static") {
       params.set("deploy", deploymentId);
     }
-    if (timeline !== "asap") {
+    if (timeline !== "jan") {
       params.set("win", timeline);
     }
     const cleanFirm = firmName.trim().slice(0, 40);
@@ -760,6 +772,7 @@ export function ScopeEstimator() {
         formType: "scope",
         subject,
         replyTo: trimmedEmail,
+        adUserDataConsent: adConsent ? "Granted" : "Denied",
         fields: {
           firm_name: firmName.trim() || "Not provided",
           work_email: trimmedEmail,
@@ -808,6 +821,28 @@ export function ScopeEstimator() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:items-start print:block">
+      {/* Compact Inline Mobile Summary Pill (never fixed at bottom, zero CookieNotice overlap) */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-4 py-2.5 text-obsidian-ink lg:hidden">
+        <div className="min-w-0">
+          <p className="truncate font-mono text-[10px] uppercase tracking-wider text-brass-light">
+            {estimate.tierName}
+          </p>
+          <p className="font-mono text-sm font-semibold tabular-nums text-obsidian-ink">
+            €{fmt(estimate.total)}{" "}
+            <span className="text-[11px] font-normal text-obsidian-muted">
+              excl. VAT · {estimate.turnaround}
+            </span>
+          </p>
+        </div>
+        <a
+          href="#scope-send-form"
+          className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-sheet px-3 py-1.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
+        >
+          <span>Send brief</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </a>
+      </div>
+
       {/* Left Interactive Builder */}
       <div className="no-print min-w-0 overflow-hidden rounded-md border border-rule bg-sheet lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper px-5 py-3.5 sm:px-7">
@@ -1074,9 +1109,9 @@ export function ScopeEstimator() {
               </legend>
               <div className="grid gap-2 sm:grid-cols-3">
                 {[
-                  { id: "dec" as WindowId, label: "Dec 2026 (Urgent)" },
-                  { id: "asap" as WindowId, label: "Jan 2027" },
-                  { id: "q1" as WindowId, label: "Q1 2027" },
+                  { id: "jan" as WindowId, label: "Jan 2027 (Urgent)" },
+                  { id: "feb" as WindowId, label: "Feb 2027" },
+                  { id: "q1q2" as WindowId, label: "Q1-Q2 2027" },
                 ].map((t) => {
                   const active = timeline === t.id;
                   return (
@@ -1660,9 +1695,29 @@ export function ScopeEstimator() {
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
                   aria-hidden="true"
                 />
+                <span>
+                  Consultancy Multi-Client Rollout: €0 royalties; deploy extra
+                  standalone client domains for €750–€950 per additional domain.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
+                  aria-hidden="true"
+                />
                 <span>{siteConfig.vatNote}</span>
               </li>
             </ul>
+
+            <p className="no-print mt-3 text-xs">
+              <Link
+                href="/sow-preview/"
+                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-accent underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent-hover hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <span>Preview Redacted Commercial SOW &amp; Acceptance Checklist</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </Link>
+            </p>
 
             {/* Printable Partner / CFO Approval Summary */}
             <div className="mt-4 break-inside-avoid rounded-sm border border-rule bg-paper/70 p-3 text-[11px]">
@@ -1766,7 +1821,7 @@ export function ScopeEstimator() {
             }}
             className="no-print mt-4 space-y-3"
           >
-            {showQuickEmailField && (
+            {showQuickEmailField ? (
               <div>
                 <label
                   htmlFor="scope-quick-work-email"
@@ -1803,6 +1858,28 @@ export function ScopeEstimator() {
                   }`}
                 />
               </div>
+            ) : (
+              <p className="rounded-sm border border-rule bg-paper px-3 py-2 font-mono text-[11px] text-ink-secondary">
+                Reply-to email from Step 06:{" "}
+                <span className="font-semibold text-ink">
+                  {workEmail.trim()}
+                </span>
+              </p>
+            )}
+
+            {hasAdClick && (
+              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-rule bg-paper/75 px-3 py-2 text-[11px] leading-snug text-ink-secondary">
+                <input
+                  type="checkbox"
+                  checked={adConsent}
+                  onChange={(e) => setAdConsent(e.target.checked)}
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-accent"
+                />
+                <span>
+                  Optional (Art. 6(1)(a) GDPR): allow measuring this search-ad
+                  click (Ad Personalization stays Denied; zero cookies).
+                </span>
+              </label>
             )}
 
             {emailError && (
