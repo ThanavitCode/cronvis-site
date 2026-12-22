@@ -223,13 +223,13 @@ export default function AboutPage() {
 
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-rule-subtle pt-4 font-mono text-[11px] text-ink-secondary">
             <Link
-              href="/legal/?tab=imprint"
+              href="/legal/#imprint"
               className="hover:text-accent hover:underline"
             >
               Imprint &amp; Legal Terms
             </Link>
             <Link
-              href="/legal/?tab=privacy"
+              href="/legal/#privacy"
               className="hover:text-accent hover:underline"
             >
               Privacy &amp; GDPR Overview
