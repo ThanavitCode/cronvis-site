@@ -84,7 +84,7 @@ export default function PpwrPackPage() {
               ·
             </span>
             <Link
-              href="/legal/?tab=privacy"
+              href="/legal/#privacy"
               className="inline-flex items-center gap-1 font-medium text-accent transition-colors hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
             >
               <span>Privacy &amp; GDPR</span>
