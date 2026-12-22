@@ -82,6 +82,7 @@ export default function PpwrArticle16GuidePage() {
 
   return (
     <div className="bg-paper text-ink">
+      <div className="cv-reading-progress no-print" aria-hidden="true" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: articleJsonLd }}
@@ -127,7 +128,7 @@ export default function PpwrArticle16GuidePage() {
             alt="Structured workflow diagram mapping PPWR Article 16 supplier intake, PFAS and heavy-metal checks, and unsigned Annex VIII EU Declaration of Conformity drafts"
             width={1200}
             height={630}
-            loading="lazy"
+            fetchPriority="high"
             decoding="async"
             className="h-auto w-full object-cover"
           />
@@ -168,21 +169,26 @@ export default function PpwrArticle16GuidePage() {
             your supplier intake form prevents unusable paperwork on day one.
           </p>
 
-          <div className="mt-5 overflow-x-auto rounded-sm border border-rule bg-sheet">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="PPWR Article 15 own-brand versus Article 16 upstream supplier comparison"
+            className="cv-table-scroll mt-5 rounded-sm border border-rule bg-sheet"
+          >
             <table className="min-w-[640px] w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-rule bg-recessed/70 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-secondary">
-                  <th className="px-4 py-3 font-semibold">Requirement</th>
-                  <th className="px-4 py-3 font-semibold">Own-Brand Manufacturer (Art. 15)</th>
-                  <th className="px-4 py-3 font-semibold">Upstream / OEM Supplier (Art. 16)</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Requirement</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Own-Brand Manufacturer (Art. 15)</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Upstream / OEM Supplier (Art. 16)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule-subtle align-top">
                 {ROLE_COMPARISON.map((row) => (
                   <tr key={row.dimension} className="hover:bg-paper/60">
-                    <td className="px-4 py-3.5 font-semibold text-ink">
+                    <th scope="row" className="px-4 py-3.5 text-left font-semibold text-ink">
                       {row.dimension}
-                    </td>
+                    </th>
                     <td className="px-4 py-3.5 leading-relaxed text-ink-secondary">
                       {row.art15}
                     </td>
@@ -196,7 +202,7 @@ export default function PpwrArticle16GuidePage() {
           </div>
         </section>
 
-        <section id="annex-viii" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="annex-viii" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 02 &middot; Declaration Structure &amp; Retention
           </p>
@@ -230,7 +236,7 @@ export default function PpwrArticle16GuidePage() {
           </p>
         </section>
 
-        <section id="chemical-and-artwork" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="chemical-and-artwork" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 03 &middot; August 2026 &amp; February 2027 Gates
           </p>
@@ -294,7 +300,7 @@ export default function PpwrArticle16GuidePage() {
           </div>
         </section>
 
-        <section id="eudr-overlap" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="eudr-overlap" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 04 &middot; Cross-Regulation Alert
           </p>
@@ -444,7 +450,7 @@ export default function PpwrArticle16GuidePage() {
           </div>
         </section>
 
-        <section className="mt-12 rounded-sm border border-rule bg-sheet p-6">
+        <section className="cv-deferred-section mt-12 rounded-sm border border-rule bg-sheet p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1.5">
               <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
