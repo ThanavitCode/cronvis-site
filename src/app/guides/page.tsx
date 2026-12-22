@@ -85,6 +85,7 @@ const DEEP_DIVE_GUIDES = [
 export default function GuidesPage() {
   return (
     <div className="bg-paper text-ink">
+      <div className="cv-reading-progress no-print" aria-hidden="true" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: guidesArticleJsonLd }}
@@ -158,7 +159,7 @@ export default function GuidesPage() {
                 src="/images/cronvis-guides-overview.png"
                 width={1200}
                 height={630}
-                loading="lazy"
+                fetchPriority="high"
                 decoding="async"
                 alt="Overview of Cronvis EUDR and PPWR compliance guides, 2026-2030 deadlines, and checklists"
                 className="h-auto w-full rounded-sm border border-rule bg-paper"
@@ -208,7 +209,7 @@ export default function GuidesPage() {
       {/* Ungated Checklists & Partner Brief */}
       <section
         id="checklists"
-        className="scroll-mt-20 border-y border-rule bg-sheet"
+        className="cv-deferred-section scroll-mt-20 border-y border-rule bg-sheet"
       >
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
           <div className="mb-7 max-w-2xl space-y-1.5">
@@ -289,7 +290,7 @@ export default function GuidesPage() {
                   <span>1-Page Partner Brief</span>
                 </Link>
                 <Link
-                  href="/legal/?tab=privacy"
+                  href="/legal/#privacy"
                   className="inline-flex items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-recessed motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                 >
                   <ShieldCheck
@@ -307,7 +308,7 @@ export default function GuidesPage() {
       {/* § 01 · EUDR Essentials (11 FAQs) */}
       <section
         id="eudr-faq"
-        className="scroll-mt-20 border-b border-rule bg-paper"
+        className="cv-deferred-section scroll-mt-20 border-b border-rule bg-paper"
       >
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
@@ -345,7 +346,7 @@ export default function GuidesPage() {
       {/* § 02 · PPWR Essentials (11 FAQs) */}
       <section
         id="ppwr-faq"
-        className="scroll-mt-20 border-b border-rule bg-sheet"
+        className="cv-deferred-section scroll-mt-20 border-b border-rule bg-sheet"
       >
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
@@ -384,7 +385,7 @@ export default function GuidesPage() {
       {/* Official Statutory Sources */}
       <section
         id="sources"
-        className="scroll-mt-20 border-b border-rule bg-paper"
+        className="cv-deferred-section scroll-mt-20 border-b border-rule bg-paper"
       >
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <RegulatorySourcesDrawer domain="both" />
