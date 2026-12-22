@@ -86,6 +86,7 @@ export default function SelfHostedVsSaasGuidePage() {
 
   return (
     <div className="bg-paper text-ink">
+      <div className="cv-reading-progress no-print" aria-hidden="true" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: articleJsonLd }}
@@ -131,7 +132,7 @@ export default function SelfHostedVsSaasGuidePage() {
             alt="Architecture comparison diagram showing a self-hosted browser-only EUDR and PPWR portal with 0 B vendor upload versus a multi-tenant SaaS subscription"
             width={1200}
             height={630}
-            loading="lazy"
+            fetchPriority="high"
             decoding="async"
             className="h-auto w-full object-cover"
           />
@@ -156,24 +157,29 @@ export default function SelfHostedVsSaasGuidePage() {
             single statutory audit cycle.
           </p>
 
-          <div className="mt-5 overflow-x-auto rounded-sm border border-rule bg-sheet">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Five-year total cost of ownership comparison"
+            className="cv-table-scroll mt-5 rounded-sm border border-rule bg-sheet"
+          >
             <table className="min-w-[660px] w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-rule bg-recessed/70 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-secondary">
-                  <th className="px-4 py-3 font-semibold">Deployment Option</th>
-                  <th className="px-4 py-3 font-semibold">Fee Structure</th>
-                  <th className="px-4 py-3 font-semibold">Year 1</th>
-                  <th className="px-4 py-3 font-semibold">Year 3</th>
-                  <th className="px-4 py-3 font-semibold">Year 5 (60 mo)</th>
-                  <th className="px-4 py-3 font-semibold">Operational Notes</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Deployment Option</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Fee Structure</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Year 1</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Year 3</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Year 5 (60 mo)</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Operational Notes</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule-subtle align-top tabular-nums">
                 {TCO_ROWS.map((row) => (
                   <tr key={row.option} className="hover:bg-paper/60">
-                    <td className="px-4 py-3.5 font-semibold text-ink">
+                    <th scope="row" className="px-4 py-3.5 text-left font-semibold text-ink">
                       {row.option}
-                    </td>
+                    </th>
                     <td className="px-4 py-3.5 font-mono text-[11px] text-accent">
                       {row.pricingModel}
                     </td>
@@ -201,43 +207,48 @@ export default function SelfHostedVsSaasGuidePage() {
             schema update packs over 5 years.
           </p>
 
-          <div className="mt-6 overflow-x-auto rounded-sm border border-rule bg-sheet">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Self-hosted browser portal versus multi-tenant SaaS governance matrix"
+            className="cv-table-scroll mt-6 rounded-sm border border-rule bg-sheet"
+          >
             <table className="min-w-[600px] w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-rule bg-recessed/70 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-secondary">
-                  <th className="px-4 py-3 font-semibold">Governance Criterion</th>
-                  <th className="px-4 py-3 font-semibold">Self-Hosted Browser Portal</th>
-                  <th className="px-4 py-3 font-semibold">Multi-Tenant SaaS Platform</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Governance Criterion</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Self-Hosted Browser Portal</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Multi-Tenant SaaS Platform</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule-subtle align-top">
                 <tr className="hover:bg-paper/60">
-                  <td className="px-4 py-3 font-semibold text-ink">Source code &amp; IP ownership</td>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">Source code &amp; IP ownership</th>
                   <td className="px-4 py-3 text-ink-secondary">100% handed over to your firm; any developer can inspect or maintain the codebase.</td>
                   <td className="px-4 py-3 text-ink-secondary">Vendor-owned proprietary software; access ends the day subscription billing stops.</td>
                 </tr>
                 <tr className="hover:bg-paper/60">
-                  <td className="px-4 py-3 font-semibold text-ink">File residency during intake</td>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">File residency during intake</th>
                   <td className="px-4 py-3 text-ink-secondary">0 B uploaded to vendor servers; GeoJSON and BOM parsing stays inside local browser RAM.</td>
                   <td className="px-4 py-3 text-ink-secondary">Uploaded to vendor-controlled cloud storage and regional sub-processors.</td>
                 </tr>
                 <tr className="hover:bg-paper/60">
-                  <td className="px-4 py-3 font-semibold text-ink">GDPR Art. 28 DPA overhead</td>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">GDPR Art. 28 DPA overhead</th>
                   <td className="px-4 py-3 text-ink-secondary">No vendor processor relationship on static default builds; faster DPO approval.</td>
                   <td className="px-4 py-3 text-ink-secondary">Requires DPA review, sub-processor tracking, and periodic security questionnaires.</td>
                 </tr>
                 <tr className="hover:bg-paper/60">
-                  <td className="px-4 py-3 font-semibold text-ink">Supplier onboarding friction</td>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">Supplier onboarding friction</th>
                   <td className="px-4 py-3 text-ink-secondary">Zero login walls; open link under your own domain, validate locally, return clean pack.</td>
                   <td className="px-4 py-3 text-ink-secondary">Typically requires supplier account creation, passwords, and seat invitations.</td>
                 </tr>
                 <tr className="hover:bg-paper/60">
-                  <td className="px-4 py-3 font-semibold text-ink">White-label client trust</td>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">White-label client trust</th>
                   <td className="px-4 py-3 text-ink-secondary">Hosted on portal.yourfirm.eu with your branding only; zero competitor cross-selling.</td>
                   <td className="px-4 py-3 text-ink-secondary">Shared vendor domain or visible platform footer exposing the underlying tool.</td>
                 </tr>
                 <tr className="hover:bg-paper/60">
-                  <td className="px-4 py-3 font-semibold text-ink">Regulatory schema updates</td>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">Regulatory schema updates</th>
                   <td className="px-4 py-3 text-ink-secondary">Optional flat €490 update packs on demand, or self-maintain in Git when rules shift.</td>
                   <td className="px-4 py-3 text-ink-secondary">Bundled into ongoing monthly rent whether or not you need major updates that year.</td>
                 </tr>
@@ -246,7 +257,7 @@ export default function SelfHostedVsSaasGuidePage() {
           </div>
         </section>
 
-        <section id="gdpr-nis2" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="gdpr-nis2" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 02 &middot; Privacy &amp; Security Review
           </p>
@@ -274,7 +285,7 @@ export default function SelfHostedVsSaasGuidePage() {
           </p>
         </section>
 
-        <section id="trade-secrets" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="trade-secrets" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 03 &middot; Commercial Confidentiality
           </p>
@@ -298,7 +309,7 @@ export default function SelfHostedVsSaasGuidePage() {
           </p>
         </section>
 
-        <section id="interoperability" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="interoperability" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 04 &middot; Honest Fit &amp; Interoperability
           </p>
@@ -333,7 +344,7 @@ export default function SelfHostedVsSaasGuidePage() {
           </p>
         </section>
 
-        <section className="mt-12 rounded-sm border border-rule bg-sheet p-6">
+        <section className="cv-deferred-section mt-12 rounded-sm border border-rule bg-sheet p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1.5">
               <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
