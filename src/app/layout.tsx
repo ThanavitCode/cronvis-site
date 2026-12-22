@@ -30,6 +30,9 @@ const siteTitle = "Cronvis: Self-Hosted EUDR & PPWR Compliance Portals";
 const siteDescription =
   "Custom, self-hosted EUDR GeoJSON pre-flight and PPWR Art. 16 intake portals on your domain, owned outright with zero SaaS fees or server uploads.";
 
+const GOOGLE_TAG_INIT =
+  "window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',false);try{if(localStorage.getItem('cronvis:ad-consent:v1')==='granted'){gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted'});}}catch(e){}gtag('js',new Date());gtag('config','GTM-TF7JMN9M');";
+
 export const viewport: Viewport = {
   themeColor: "#14171A",
   width: "device-width",
@@ -109,10 +112,16 @@ export default function RootLayout({
       <head>
         <meta
           httpEquiv="Content-Security-Policy"
-          content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.cronvis.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.cronvis.com"
+          content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://api.cronvis.com https://www.googletagmanager.com https://www.google.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://adservice.google.com https://*.google-analytics.com https://*.analytics.google.com; frame-src 'self' https://www.googletagmanager.com https://td.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self' https://api.cronvis.com"
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="text-scale" content="scale" />
+        <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_INIT }} />
+        {/* eslint-disable-next-line @next/next/next-script-for-ga */}
+        <script
+          defer
+          src="https://www.googletagmanager.com/gtag/js?id=GTM-TF7JMN9M"
+        />
       </head>
       <body className="flex min-h-screen flex-col bg-paper text-ink font-sans antialiased">
         <script
