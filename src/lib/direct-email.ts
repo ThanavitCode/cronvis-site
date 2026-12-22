@@ -72,8 +72,6 @@ export async function submitDirectEmail(params: {
   replyTo?: string;
   fields: Record<string, string>;
 }): Promise<DirectEmailResult> {
-  const controller = new AbortController();
-  const timeoutId = globalThis.setTimeout(() => controller.abort(), 15_000);
   try {
     const mergedFields: Record<string, string> = {
       ...params.fields,
@@ -81,7 +79,7 @@ export async function submitDirectEmail(params: {
     };
     const res = await fetch(params.endpoint, {
       method: "POST",
-      signal: controller.signal,
+      signal: AbortSignal.timeout(15_000),
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -147,7 +145,5 @@ export async function submitDirectEmail(params: {
       message:
         "Could not send directly right now. Use Open in Email App or Copy Email below.",
     };
-  } finally {
-    globalThis.clearTimeout(timeoutId);
   }
 }
