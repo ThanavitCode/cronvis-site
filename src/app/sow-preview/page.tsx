@@ -110,7 +110,7 @@ export default function SowPreviewPage() {
                 Statement of Work &amp; Staging Acceptance Checklist
               </h1>
               <p className="font-mono text-[11px] text-ink-muted">
-                Specimen Rev. 2.0 · Updated 22 Dec 2026 · Non-binding preview until countersigned
+                Specimen Rev. 2.1 · Updated 22 Dec 2026 · Non-binding preview until countersigned
               </p>
             </div>
             <PrintPageButton label="Print / Save SOW PDF" />
@@ -137,7 +137,9 @@ export default function SowPreviewPage() {
                   Client legal entity (redacted in public preview)
                 </p>
                 <p className="mt-0.5 text-ink-secondary">
-                  Registered EU/B2B address &amp; VAT ID inserted on final order form
+                  Direct EU importer / brand owner or EU compliance intermediary
+                  (consultancy, customs broker, EPR AR); address &amp; VAT ID
+                  inserted on final order form
                 </p>
                 <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
                   Target domain: portal.client-example.eu
@@ -179,12 +181,89 @@ export default function SowPreviewPage() {
                   </p>
                 </div>
               </div>
+              {/* Direction A Optional Priority & Emergency Schedule */}
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Direction A optional priority and emergency schedule"
+                className="cv-table-scroll mt-3 rounded-sm border border-rule bg-paper/40"
+              >
+                <table className="min-w-[540px] w-full border-collapse text-left text-xs print:text-[10px]">
+                  <caption className="border-b border-rule bg-recessed/50 px-3 py-1.5 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-secondary print:py-1">
+                    Direction A · Optional Priority Fast-Track &amp; 24h Emergency Schedule (EUR, excl. VAT)
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-rule bg-recessed/70 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-secondary">
+                      <th scope="col" className="px-3 py-2 font-semibold print:py-1.5">Option</th>
+                      <th scope="col" className="px-3 py-2 font-semibold print:py-1.5">Fee (excl. VAT)</th>
+                      <th scope="col" className="px-3 py-2 font-semibold print:py-1.5">Turnaround</th>
+                      <th scope="col" className="px-3 py-2 font-semibold print:py-1.5">Conditions &amp; Scope</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-rule-subtle align-top bg-sheet">
+                    <tr>
+                      <th
+                        scope="row"
+                        className="px-3 py-2 font-semibold text-ink whitespace-nowrap print:py-1.5"
+                      >
+                        Standard Portals
+                      </th>
+                      <td className="px-3 py-2 font-mono tabular-nums text-ink whitespace-nowrap print:py-1.5">
+                        €{fmt(pricing.portal)} · €{fmt(pricing.dualModule)} · €{fmt(pricing.customApp)}
+                      </td>
+                      <td className="px-3 py-2 text-ink-secondary whitespace-nowrap print:py-1.5">
+                        5 bus. d / 7–10 bus. d / 3–4 wks
+                      </td>
+                      <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
+                        Single-Module, Dual-Module static cap, or Custom Multi-Workspace; 100% source ownership &amp; 30-day warranty.
+                      </td>
+                    </tr>
+                    <tr>
+                      <th
+                        scope="row"
+                        className="px-3 py-2 font-semibold text-ink whitespace-nowrap print:py-1.5"
+                      >
+                        Priority 48–72h Fast-Track
+                      </th>
+                      <td className="px-3 py-2 font-mono tabular-nums text-accent whitespace-nowrap print:py-1.5">
+                        +€1,000 (€2,490) · +€1,200 (€4,400)
+                      </td>
+                      <td className="px-3 py-2 text-ink-secondary whitespace-nowrap print:py-1.5">
+                        48–72 hours (static only)
+                      </td>
+                      <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
+                        Single or Dual static build only (billed outside €{fmt(pricing.dualModule)} cap); subject to same-day kickoff assets &amp; cleared Wise EUR transfer.
+                      </td>
+                    </tr>
+                    <tr>
+                      <th
+                        scope="row"
+                        className="px-3 py-2 font-semibold text-ink whitespace-nowrap print:py-1.5"
+                      >
+                        24h Emergency Batch Rescue
+                      </th>
+                      <td className="px-3 py-2 font-mono tabular-nums text-accent whitespace-nowrap print:py-1.5">
+                        €950 EUDR · €1,490 PPWR
+                      </td>
+                      <td className="px-3 py-2 text-ink-secondary whitespace-nowrap print:py-1.5">
+                        24 hours (no portal)
+                      </td>
+                      <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
+                        Non-software deliverable (EUDR &lt;=500 plots or PPWR &lt;=10 SKUs); technical formatting only, no legal sign-off. 100% credited toward a full branded portal SOW signed within 30 calendar days.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
               <p className="mt-2 text-[11px] leading-relaxed text-ink-secondary">
                 <strong className="font-semibold text-ink">
-                  Consultancy Multi-Client Rollout:
+                  Usage &amp; Multi-Client Rollout:
                 </strong>{" "}
-                Unlimited internal staff and unlimited client submissions on your
-                primary domain with{" "}
+                Direct EU importers and brand owners receive unlimited internal team
+                access with €0 per-DDS or per-supplier fees. Compliance consultancies,
+                customs brokers, and EPR ARs receive unlimited client submissions on
+                their primary domain with{" "}
                 <strong className="font-semibold text-ink">€0 per-client royalties</strong>.
                 Additional standalone client-branded domain deployments:{" "}
                 <strong className="font-semibold text-ink">€750–€950 per extra domain</strong>{" "}
