@@ -94,6 +94,7 @@ export default function EudrTracesGeoJsonGuidePage() {
 
   return (
     <div className="bg-paper text-ink">
+      <div className="cv-reading-progress no-print" aria-hidden="true" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: articleJsonLd }}
@@ -139,7 +140,7 @@ export default function EudrTracesGeoJsonGuidePage() {
             alt="Workflow diagram showing EUDR TRACES NT GeoJSON validation, 6-decimal truncation checks, polygon repair, and 18 MiB child-DDS splitting"
             width={1200}
             height={630}
-            loading="lazy"
+            fetchPriority="high"
             decoding="async"
             className="h-auto w-full object-cover"
           />
@@ -181,23 +182,28 @@ export default function EudrTracesGeoJsonGuidePage() {
             to the supplier.
           </p>
 
-          <div className="mt-5 overflow-x-auto rounded-sm border border-rule bg-sheet">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="EUDR TRACES NT GeoJSON error-to-fix matrix"
+            className="cv-table-scroll mt-5 rounded-sm border border-rule bg-sheet"
+          >
             <table className="min-w-[680px] w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-rule bg-recessed/70 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-secondary">
-                  <th className="px-4 py-3 font-semibold">Defect Code</th>
-                  <th className="px-4 py-3 font-semibold">Observed Symptom</th>
-                  <th className="px-4 py-3 font-semibold">Why TRACES NT / Law Flags It</th>
-                  <th className="px-4 py-3 font-semibold">Recommended Engineering Fix</th>
-                  <th className="px-4 py-3 font-semibold">Action</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Defect Code</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Observed Symptom</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Why TRACES NT / Law Flags It</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Recommended Engineering Fix</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule-subtle align-top">
                 {ERROR_MATRIX.map((row) => (
                   <tr key={row.code} className="hover:bg-paper/60">
-                    <td className="px-4 py-3.5 font-mono text-[11px] font-semibold text-ink">
+                    <th scope="row" className="px-4 py-3.5 text-left font-mono text-[11px] font-semibold text-ink">
                       {row.code}
-                    </td>
+                    </th>
                     <td className="px-4 py-3.5 leading-relaxed text-ink-secondary">
                       {row.symptom}
                     </td>
@@ -227,7 +233,7 @@ export default function EudrTracesGeoJsonGuidePage() {
           </div>
         </section>
 
-        <section id="precision-and-liability" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="precision-and-liability" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 02 &middot; Precision Integrity
           </p>
@@ -264,7 +270,7 @@ export default function EudrTracesGeoJsonGuidePage() {
           </p>
         </section>
 
-        <section id="geometry-rules" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="geometry-rules" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 03 &middot; Perimeter Rules &amp; Topology
           </p>
@@ -296,7 +302,7 @@ export default function EudrTracesGeoJsonGuidePage() {
           </p>
         </section>
 
-        <section id="splitting-and-risk" className="mt-12 scroll-mt-20 space-y-4">
+        <section id="splitting-and-risk" className="cv-deferred-section mt-12 scroll-mt-20 space-y-4">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             &sect; 04 &middot; Batching &amp; Risk Benchmarking
           </p>
@@ -394,7 +400,7 @@ export default function EudrTracesGeoJsonGuidePage() {
           </div>
         </section>
 
-        <section className="mt-12 rounded-sm border border-rule bg-sheet p-6">
+        <section className="cv-deferred-section mt-12 rounded-sm border border-rule bg-sheet p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1.5">
               <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
