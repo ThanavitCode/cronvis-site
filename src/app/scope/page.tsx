@@ -47,7 +47,7 @@ export default function ScopePage() {
               ·
             </span>
             <Link
-              href="/legal/?tab=privacy"
+              href="/legal/#privacy"
               className="text-accent underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent-hover hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper motion-reduce:transition-none"
             >
               Privacy &amp; GDPR
