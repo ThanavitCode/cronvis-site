@@ -167,6 +167,16 @@ export async function submitDirectEmail(params: {
     }
 
     if (res.ok && data.ok === true) {
+      if (typeof window !== "undefined" && typeof window.gtag === "function") {
+        if (params.adUserDataConsent === "Granted") {
+          window.gtag("consent", "update", { ad_user_data: "granted" });
+        }
+        window.gtag("event", "conversion", {
+          send_to: "AW-18645960562/VsBcCKTGutAdEPKOi7tF",
+          value: 1.0,
+          currency: "THB",
+        });
+      }
       const messageId =
         typeof data.messageId === "string" && data.messageId.trim().length > 0
           ? data.messageId.trim()
