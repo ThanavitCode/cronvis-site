@@ -58,7 +58,7 @@ const BUYER_TYPES = [
   { id: "consultancy", label: "Boutique EUDR / PPWR Consultancy" },
   { id: "broker", label: "Customs Broker / Freight Forwarder" },
   { id: "ar", label: "EU EPR Authorised Representative" },
-  { id: "importer", label: "EU Importer / Commodity Trader" },
+  { id: "importer", label: "Direct EU Importer / Brand Owner" },
 ] as const;
 
 type BuyerId = (typeof BUYER_TYPES)[number]["id"];
@@ -99,9 +99,9 @@ const INTEGRATIONS = [
     id: "byoc",
     price: 900,
     label:
-      "Direct TRACES NT Acceptance connection (using your firm’s credentials)",
+      "Direct TRACES NT Acceptance connection (using your company or firm’s credentials)",
     lineLabel:
-      "Direct TRACES NT Acceptance connection (using your firm’s credentials)",
+      "Direct TRACES NT Acceptance connection (using your company or firm’s credentials)",
     hint: null as string | null,
     badge: "Requires your private EU server (beyond static hosting)",
   },
@@ -116,6 +116,10 @@ const OPTIONAL_LANGUAGES = [
 type OptionalLangId = (typeof OPTIONAL_LANGUAGES)[number]["id"];
 type DeployId = "static" | "eu-db";
 type WindowId = "jan" | "feb" | "q1q2";
+type DeliverySpeedId = "standard" | "express";
+
+const RUSH_FEE_SINGLE = 1000;
+const RUSH_FEE_DUAL = 1200;
 
 const DEPLOYMENTS: { id: DeployId; label: string; detail: string }[] = [
   {
@@ -187,6 +191,10 @@ export function ScopeEstimator() {
     if (raw === "q1q2" || raw === "q1") return "q1q2";
     return "jan";
   });
+
+  const [deliverySpeed, setDeliverySpeed] = useState<DeliverySpeedId>(() =>
+    searchParams.get("rush") === "express" ? "express" : "standard",
+  );
 
   const storedWhiteLabelRaw = useSyncExternalStore(
     subscribeStoredWhiteLabel,
@@ -300,6 +308,7 @@ export function ScopeEstimator() {
     setSelectedIntegrations([]);
     setDeploymentId("static");
     setTimeline("jan");
+    setDeliverySpeed("standard");
     setFirmOverride("");
     writeStoredWhiteLabel("", parsedWhiteLabel.color);
     setWorkEmail("");
@@ -325,8 +334,15 @@ export function ScopeEstimator() {
       : timeline === "q1q2"
         ? "Q1-Q2 2027"
         : "Jan 2027 (Urgent)";
+  const isImporter = buyerId === "importer";
   const isMultiWorkspace = deploymentId === "eu-db";
   const hasModules = selectedModules.length > 0;
+  const canUseExpress = !isMultiWorkspace && hasModules;
+  const effectiveDeliverySpeed: DeliverySpeedId = canUseExpress
+    ? deliverySpeed
+    : "standard";
+  const activeRushFee =
+    selectedModules.length === 2 ? RUSH_FEE_DUAL : RUSH_FEE_SINGLE;
   const effectiveIntegrations = useMemo(
     () => (hasModules ? selectedIntegrations : []),
     [hasModules, selectedIntegrations],
@@ -366,6 +382,7 @@ export function ScopeEstimator() {
     preset: "single" | "dual" | "app" | "review",
   ): void {
     setSendStatus(null);
+    setDeliverySpeed("standard");
     if (preset === "single") {
       setDeploymentId("static");
       setSelectedModules(["eudr"]);
@@ -390,14 +407,16 @@ export function ScopeEstimator() {
       ? "app"
       : selectedModules.length === 0
         ? "review"
-        : selectedModules.length === 1 && effectiveIntegrations.length === 0
-          ? "single"
-          : selectedModules.length === 2 &&
-              effectiveIntegrations.length === 2 &&
-              effectiveIntegrations.includes("shp") &&
-              effectiveIntegrations.includes("csv")
-            ? "dual"
-            : null;
+        : effectiveDeliverySpeed !== "standard"
+          ? null
+          : selectedModules.length === 1 && effectiveIntegrations.length === 0
+            ? "single"
+            : selectedModules.length === 2 &&
+                effectiveIntegrations.length === 2 &&
+                effectiveIntegrations.includes("shp") &&
+                effectiveIntegrations.includes("csv")
+              ? "dual"
+              : null;
 
   const estimate = useMemo(() => {
     const { pricing } = siteConfig;
@@ -406,8 +425,10 @@ export function ScopeEstimator() {
     let uncappedSubtotal = 0;
     let total = 0;
     let bundleSavings = 0;
+    let rushFee = 0;
     let tierName = "";
     let turnaround = "";
+    let deliverySpeedLabel = "";
     let rationale = "";
 
     if (isMultiWorkspace) {
@@ -434,8 +455,9 @@ export function ScopeEstimator() {
         }
       }
       turnaround = "3–4 weeks";
+      deliverySpeedLabel = "Standard (3–4 week custom schedule)";
       rationale =
-        "Multi-client accounts and persistent EU storage run strictly on your firm’s private EU server or cloud under your governance.";
+        "Multi-workspace accounts and persistent EU storage run strictly on your company or firm’s private EU server or cloud under your governance. Multi-Workspace builds stay on a custom 3–4 week schedule.";
     } else if (!hasModules) {
       tierName = "Free 15-Min Sample-File Review (€0)";
       uncappedSubtotal = 0;
@@ -446,6 +468,7 @@ export function ScopeEstimator() {
         amount: 0,
       });
       turnaround = "15-min call or 3-min walkthrough video";
+      deliverySpeedLabel = "N/A (Free 15-Min Sample-File Review)";
       rationale =
         "Share one anonymized supplier file (.geojson, .kml, .csv, .shp.zip, or a PPWR SKU spec) for a Free 15-Min Sample-File Review, or select at least 1 core module above to scope a fixed-price self-hosted portal.";
     } else {
@@ -477,10 +500,24 @@ export function ScopeEstimator() {
       }
 
       const byocTotal = hasByoc ? 900 : 0;
-      uncappedSubtotal = staticSubtotal + byocTotal;
+      const isExpress = effectiveDeliverySpeed === "express";
+      rushFee = isExpress
+        ? selectedModules.length === 2
+          ? RUSH_FEE_DUAL
+          : RUSH_FEE_SINGLE
+        : 0;
+      if (rushFee > 0) {
+        lineItems.push({
+          label:
+            "Priority 48–72h Fast-Track surcharge (billed outside standard static cap)",
+          amount: rushFee,
+        });
+      }
+
+      uncappedSubtotal = staticSubtotal + byocTotal + rushFee;
       const cappedStatic = Math.min(staticSubtotal, pricing.dualModule);
       bundleSavings = staticSubtotal - cappedStatic;
-      total = cappedStatic + byocTotal;
+      total = cappedStatic + byocTotal + rushFee;
 
       if (bundleSavings > 0 && hasByoc) {
         tierName = "Dual-Module Sovereign Portal + Direct TRACES Connection";
@@ -500,12 +537,21 @@ export function ScopeEstimator() {
         tierName = "Single-Module Portal";
       }
 
-      turnaround =
-        selectedModules.length === 2 || effectiveIntegrations.length > 0
+      if (isExpress) {
+        tierName = `${tierName} · Priority Fast-Track`;
+      }
+
+      turnaround = isExpress
+        ? "48–72 hours (Priority Fast-Track)"
+        : selectedModules.length === 2 || effectiveIntegrations.length > 0
           ? "7–10 business days"
           : "5 business days";
 
-      rationale =
+      deliverySpeedLabel = isExpress
+        ? `Priority 48–72h Fast-Track (+€${fmt(rushFee)})`
+        : `Standard (${turnaround})`;
+
+      const baseRationale =
         bundleSavings > 0 && hasByoc
           ? `Your static modules & format add-ons hit the €${fmt(pricing.dualModule)} bundle cap (saving €${fmt(bundleSavings)}), plus €${fmt(byocTotal)} for the direct TRACES NT Acceptance connection billed separately.`
           : bundleSavings > 0
@@ -514,11 +560,17 @@ export function ScopeEstimator() {
               ? `Single-tenant portal with the +€${fmt(byocTotal)} direct TRACES NT Acceptance connection billed outside the €${fmt(pricing.dualModule)} static cap (requires your private EU server).`
               : selectedModules.length === 2 &&
                   effectiveIntegrations.length === 0
-                ? `Dual-Module Base (€${fmt(total)} before format add-ons; full Dual-Module Sovereign Bundle caps at €${fmt(pricing.dualModule)} with Shapefile/KMZ + Custom CSV/JSON mapping).`
+                ? `Dual-Module Base (€${fmt(cappedStatic)} before format add-ons; full Dual-Module Sovereign Bundle caps at €${fmt(pricing.dualModule)} with Shapefile/KMZ + Custom CSV/JSON mapping).`
                 : selectedModules.length === 1 &&
                     effectiveIntegrations.length === 0
                   ? "One browser-only module deployed on your domain with zero database or ongoing license fees."
                   : "Itemized single-tenant portal priced transparently by module and integration.";
+
+      rationale = isExpress
+        ? hasByoc
+          ? `${baseRationale} Priority 48–72h Fast-Track (+€${fmt(rushFee)}) covers portal build & staging with same-day kickoff assets and cleared Wise EUR transfer; direct TRACES NT connection timing depends on EU server credential readiness.`
+          : `${baseRationale} Priority 48–72h Fast-Track (+€${fmt(rushFee)}) is billed outside the €${fmt(pricing.dualModule)} standard static cap, subject to same-day kickoff assets and cleared Wise EUR transfer.`
+        : baseRationale;
     }
 
     const isFullBuild = hasModules || isMultiWorkspace;
@@ -533,6 +585,15 @@ export function ScopeEstimator() {
           "Share 1 Anon File",
           "15-Min Live Review",
           "Fixed SOW (Optional)",
+        ],
+      };
+    } else if (rushFee > 0) {
+      paymentSchedule = {
+        label: `Single 100% upfront EUR invoice via Wise bank transfer only (€${fmt(total)}, same-day kickoff assets required for 48–72h staging; includes 30-calendar-day bug-fix window)`,
+        barSteps: [
+          `Upfront Wise (€${fmt(total)})`,
+          "48–72h Staging",
+          "Ownership + 30d",
         ],
       };
     } else {
@@ -558,11 +619,11 @@ export function ScopeEstimator() {
 
     const briefLines = [
       "Cronvis Portal Scope Brief (Excl. VAT)",
-      `Firm profile: ${buyerLabel}`,
-      firmName.trim() ? `Firm name: ${firmName.trim()}` : null,
+      `Company / firm profile: ${buyerLabel}`,
+      firmName.trim() ? `Company / firm name: ${firmName.trim()}` : null,
       workEmail.trim() ? `Work email: ${workEmail.trim()}` : null,
       firmWebsite.trim() ? `Website / domain: ${firmWebsite.trim()}` : null,
-      `Client UI languages: ${clientLanguagesLabel}`,
+      `UI languages: ${clientLanguagesLabel}`,
       `Modules: ${
         hasModules
           ? selectedModules.join(" + ").toUpperCase()
@@ -579,12 +640,16 @@ export function ScopeEstimator() {
       }`,
       `Deployment: ${deploymentObj.label}`,
       `Target window: ${timelineLabel}`,
+      `Delivery speed: ${deliverySpeedLabel}`,
       preferredSlotLabel
         ? `Preferred 15-min review slot: ${preferredSlotLabel}`
         : null,
       isFullBuild ? `Itemized subtotal: €${fmt(uncappedSubtotal)}` : null,
       bundleSavings > 0
         ? `Static bundle cap applied: €${fmt(pricing.dualModule)} (saved €${fmt(bundleSavings)})`
+        : null,
+      rushFee > 0
+        ? `Priority 48–72h Fast-Track surcharge: +€${fmt(rushFee)} (outside €${fmt(pricing.dualModule)} standard static cap)`
         : null,
       isFullBuild
         ? `Estimated total: €${fmt(total)} excl. VAT · ${tierName} (${turnaround})`
@@ -615,6 +680,8 @@ export function ScopeEstimator() {
       uncappedSubtotal,
       total,
       bundleSavings,
+      rushFee,
+      deliverySpeedLabel,
       isFullBuild,
       bugWindowDays,
       paymentSchedule,
@@ -628,6 +695,7 @@ export function ScopeEstimator() {
     buyerLabel,
     clientLanguagesLabel,
     deploymentObj.label,
+    effectiveDeliverySpeed,
     effectiveIntegrations,
     emailIsPlaceholder,
     firmName,
@@ -693,6 +761,9 @@ export function ScopeEstimator() {
     if (timeline !== "jan") {
       params.set("win", timeline);
     }
+    if (effectiveDeliverySpeed === "express") {
+      params.set("rush", "express");
+    }
     const cleanFirm = firmName.trim().slice(0, 40);
     if (cleanFirm) {
       params.set("firm", cleanFirm);
@@ -701,6 +772,7 @@ export function ScopeEstimator() {
   }, [
     buyerId,
     deploymentId,
+    effectiveDeliverySpeed,
     effectiveIntegrations,
     firmName,
     origin,
@@ -774,10 +846,11 @@ export function ScopeEstimator() {
         replyTo: trimmedEmail,
         adUserDataConsent: adConsent ? "Granted" : "Denied",
         fields: {
-          firm_name: firmName.trim() || "Not provided",
+          company_or_firm_name: firmName.trim() || "Not provided",
           work_email: trimmedEmail,
           buyer_profile: buyerLabel,
           tier: estimate.tierName,
+          delivery_speed: estimate.deliverySpeedLabel,
           estimated_total_eur: estimate.isFullBuild
             ? `€${fmt(estimate.total)} excl. VAT`
             : "€0 (Free 15-Min Sample-File Review)",
@@ -820,14 +893,14 @@ export function ScopeEstimator() {
   const showQuickEmailField = !workEmail.trim() || usedQuickEmail;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12 lg:items-start print:block">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start print:block">
       {/* Compact Inline Mobile Summary Pill (never fixed at bottom, zero CookieNotice overlap) */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-sm border border-obsidian-rule bg-obsidian px-4 py-2.5 text-obsidian-ink lg:hidden">
-        <div className="min-w-0">
-          <p className="truncate font-mono text-[10px] uppercase tracking-wider text-brass-light">
+      <div className="no-print flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2 overflow-hidden rounded-sm border border-obsidian-rule bg-obsidian px-4 py-2.5 text-obsidian-ink lg:hidden">
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[10px] uppercase leading-snug tracking-wider text-brass-light break-words">
             {estimate.tierName}
           </p>
-          <p className="font-mono text-sm font-semibold tabular-nums text-obsidian-ink">
+          <p className="font-mono text-sm font-semibold tabular-nums text-obsidian-ink break-words">
             €{fmt(estimate.total)}{" "}
             <span className="text-[11px] font-normal text-obsidian-muted">
               excl. VAT · {estimate.turnaround}
@@ -843,12 +916,13 @@ export function ScopeEstimator() {
         </a>
       </div>
 
-      {/* Left Interactive Builder */}
-      <div className="no-print min-w-0 overflow-hidden rounded-md border border-rule bg-sheet lg:col-span-7">
+      {/* Left Interactive Builder + Emergency Rescue Callout */}
+      <div className="no-print min-w-0 max-w-full space-y-5 lg:col-span-7">
+        <div className="min-w-0 max-w-full overflow-hidden rounded-md border border-rule bg-sheet">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper px-5 py-3.5 sm:px-7">
-          <div className="inline-flex items-center gap-2 rounded-sm border border-rule bg-sheet px-2.5 py-1 font-mono text-[11px] font-medium text-ink-secondary">
-            <Lock className="h-3 w-3 text-accent" aria-hidden="true" />
-            <span>Prepared locally until you click Send</span>
+          <div className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-sm border border-rule bg-sheet px-2.5 py-1 font-mono text-[11px] font-medium text-ink-secondary">
+            <Lock className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+            <span className="min-w-0 break-words">Prepared locally until you click Send</span>
           </div>
           <div className="flex items-center gap-3">
             <Link
@@ -911,16 +985,16 @@ export function ScopeEstimator() {
         </div>
 
         <div className="divide-y divide-rule px-5 sm:px-7">
-          {/* Step 01: Firm profile */}
+          {/* Step 01: Company / firm profile */}
           <div className="py-7 first:pt-6 sm:py-8">
-            <fieldset className="m-0 border-0 p-0">
+            <fieldset className="m-0 min-w-0 max-w-full border-0 p-0">
               <legend className="mb-4 flex w-full flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm font-semibold text-ink">
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-brass">
                   01
                 </span>
-                <span>Firm profile</span>
+                <span>Company / firm profile</span>
               </legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {BUYER_TYPES.map((item) => {
                   const active = buyerId === item.id;
                   return (
@@ -940,12 +1014,17 @@ export function ScopeEstimator() {
                   );
                 })}
               </div>
+              <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
+                {isImporter
+                  ? "Direct importer / brand build: pre-screen supplier GeoJSON before Dec 30 C716 customs checks and assemble PPWR Art. 16 / Annex VIII packs on your own domain, with zero per-DDS or per-supplier SaaS fees."
+                  : "Advisory / intermediary build: unlimited internal staff and client submissions on your primary domain with €0 per-client royalties (extra standalone client domains €750–€950 each)."}
+              </p>
             </fieldset>
           </div>
 
           {/* Step 02: Core modules */}
           <div className="py-7 first:pt-6 sm:py-8">
-            <fieldset className="m-0 border-0 p-0">
+            <fieldset className="m-0 min-w-0 max-w-full border-0 p-0">
               <legend className="mb-4 flex w-full flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm font-semibold text-ink">
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-brass">
                   02
@@ -981,8 +1060,14 @@ export function ScopeEstimator() {
                 })}
               </div>
               <p className="mt-2.5 text-xs text-ink-muted">
-                Includes custom client branding + optional EN / DE / FR / NL
-                client-facing UI at no extra cost.
+                Includes custom brand styling + optional EN / DE / FR / NL
+                supplier- or client-facing UI at no extra cost.{" "}
+                <a
+                  href="#emergency-rescue"
+                  className="font-medium text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover"
+                >
+                  Only need 1 urgent file rescued in 24h?
+                </a>
               </p>
               {!hasModules && !isMultiWorkspace && (
                 <div className="mt-3 rounded-sm border border-rule-strong bg-paper px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
@@ -996,7 +1081,7 @@ export function ScopeEstimator() {
 
           {/* Step 03: Optional formats & integrations */}
           <div className="py-7 first:pt-6 sm:py-8">
-            <fieldset className="m-0 border-0 p-0">
+            <fieldset className="m-0 min-w-0 max-w-full border-0 p-0">
               <legend className="mb-4 flex w-full flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm font-semibold text-ink">
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-brass">
                   03
@@ -1025,28 +1110,28 @@ export function ScopeEstimator() {
                             : "cursor-pointer border-rule bg-sheet text-ink-secondary hover:bg-paper"
                       }`}
                     >
-                      <span className="flex items-start gap-3">
+                      <span className="flex min-w-0 flex-1 items-start gap-3">
                         <input
                           type="checkbox"
                           checked={checked}
                           disabled={disabled}
                           onChange={() => toggleIntegration(item.id)}
-                          className="mt-0.5 h-4 w-4 accent-accent disabled:opacity-50"
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-accent disabled:opacity-50"
                         />
-                        <span className="space-y-1">
-                          <span className="block">{item.label}</span>
+                        <span className="min-w-0 flex-1 space-y-1">
+                          <span className="block break-words">{item.label}</span>
                           {item.hint && (
                             <span className="block text-[11px] font-normal text-ink-muted">
                               {item.hint}
                             </span>
                           )}
                           {item.badge && (
-                            <span className="inline-flex items-center gap-1 rounded-sm border border-status-fix-border bg-status-fix-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-status-fix">
+                            <span className="inline-flex max-w-full items-start gap-1 rounded-sm border border-status-fix-border bg-status-fix-bg px-2 py-0.5 font-mono text-[10px] font-semibold leading-snug text-status-fix">
                               <AlertTriangle
-                                className="h-3 w-3"
+                                className="mt-0.5 h-3 w-3 shrink-0"
                                 aria-hidden="true"
                               />
-                              {item.badge}
+                              <span className="min-w-0 break-words">{item.badge}</span>
                             </span>
                           )}
                         </span>
@@ -1063,7 +1148,7 @@ export function ScopeEstimator() {
 
           {/* Step 04: Deployment model */}
           <div className="py-7 first:pt-6 sm:py-8">
-            <fieldset className="m-0 border-0 p-0">
+            <fieldset className="m-0 min-w-0 max-w-full border-0 p-0">
               <legend className="mb-4 flex w-full flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm font-semibold text-ink">
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-brass">
                   04
@@ -1098,16 +1183,16 @@ export function ScopeEstimator() {
             </fieldset>
           </div>
 
-          {/* Step 05: Target launch window */}
-          <div className="py-7 first:pt-6 sm:py-8">
-            <fieldset className="m-0 border-0 p-0">
+          {/* Step 05: Target launch window & delivery speed */}
+          <div className="py-7 first:pt-6 sm:py-8 space-y-6">
+            <fieldset className="m-0 min-w-0 max-w-full border-0 p-0">
               <legend className="mb-4 flex w-full flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm font-semibold text-ink">
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-brass">
                   05
                 </span>
-                <span>Target launch window</span>
+                <span>Target launch window &amp; delivery speed</span>
               </legend>
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {[
                   { id: "jan" as WindowId, label: "Jan 2027 (Urgent)" },
                   { id: "feb" as WindowId, label: "Feb 2027" },
@@ -1132,17 +1217,103 @@ export function ScopeEstimator() {
                 })}
               </div>
             </fieldset>
+
+            <fieldset
+              className="m-0 min-w-0 max-w-full border-0 border-t border-rule-subtle p-0 pt-5"
+              aria-describedby="delivery-speed-note"
+            >
+              <legend className="mb-3 flex w-full flex-wrap items-baseline justify-between gap-2 text-xs font-semibold text-ink">
+                <span>Delivery speed (Direction A)</span>
+                <span className="font-mono text-[10px] font-normal uppercase tracking-wider text-ink-muted">
+                  Static builds only
+                </span>
+              </legend>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <label
+                  className={`flex min-h-12 cursor-pointer items-start gap-2.5 rounded-sm border p-3 text-xs transition-colors motion-reduce:transition-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${
+                    effectiveDeliverySpeed === "standard"
+                      ? "border-ink bg-accent-soft/55 text-ink"
+                      : "border-rule bg-sheet text-ink-secondary hover:bg-paper"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="delivery-speed"
+                    value="standard"
+                    checked={effectiveDeliverySpeed === "standard"}
+                    onChange={() => setDeliverySpeed("standard")}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 font-semibold text-ink">
+                      <span>Standard Cadence</span>
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-secondary">
+                        +€0
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
+                      {isMultiWorkspace
+                        ? "3–4 weeks custom EU web app schedule"
+                        : "5 business days single · 7–10 business days dual"}
+                    </span>
+                  </span>
+                </label>
+
+                <label
+                  className={`flex min-h-12 items-start gap-2.5 rounded-sm border p-3 text-xs transition-colors motion-reduce:transition-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${
+                    !canUseExpress
+                      ? "cursor-not-allowed border-rule-subtle bg-paper text-ink-muted opacity-70"
+                      : effectiveDeliverySpeed === "express"
+                        ? "cursor-pointer border-ink bg-accent-soft/55 text-ink"
+                        : "cursor-pointer border-rule bg-sheet text-ink-secondary hover:bg-paper"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="delivery-speed"
+                    value="express"
+                    disabled={!canUseExpress}
+                    checked={effectiveDeliverySpeed === "express"}
+                    onChange={() => setDeliverySpeed("express")}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-accent disabled:opacity-50"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 font-semibold text-ink">
+                      <span>Priority 48–72h Fast-Track</span>
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-brass">
+                        +€{fmt(activeRushFee)}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
+                      {selectedModules.length === 2
+                        ? `€${fmt(siteConfig.pricing.dualModule + RUSH_FEE_DUAL)} total w/ Dual bundle cap`
+                        : "€2,490 Single base · €4,400 Dual bundle cap"}
+                    </span>
+                  </span>
+                </label>
+              </div>
+              <p
+                id="delivery-speed-note"
+                className="mt-2.5 text-[11px] leading-relaxed text-ink-muted"
+              >
+                {isMultiWorkspace
+                  ? "Multi-Workspace EU web app builds stay on their 3–4 week custom schedule (auth, database, and EU cloud provisioning). Priority 48–72h Fast-Track applies to static Single-Module and Dual-Module portals only."
+                  : !hasModules
+                    ? "Select at least 1 core module in Step 02 to enable Priority 48–72h Fast-Track."
+                    : "Billed outside the €3,200 standard static cap as a priority rush fee. Requires same-day kickoff assets and cleared Wise EUR bank transfer."}
+              </p>
+            </fieldset>
           </div>
 
-          {/* Step 06: Firm details, work email & client UI languages */}
+          {/* Step 06: Company / firm details, work email & UI languages */}
           <div className="py-7 first:pt-6 sm:py-8">
-            <fieldset className="m-0 border-0 p-0">
+            <fieldset className="m-0 min-w-0 max-w-full border-0 p-0">
               <legend className="mb-4 flex w-full flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm font-semibold text-ink">
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-brass">
                   06
                 </span>
                 <span>
-                  Firm details, work email &amp; client UI languages{" "}
+                  Company / firm details, work email &amp; UI languages{" "}
                   <span className="text-xs font-normal text-ink-muted">
                     (for 1-click brief send &amp; branded preview)
                   </span>
@@ -1150,13 +1321,13 @@ export function ScopeEstimator() {
               </legend>
 
               <div className="space-y-4">
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="scope-firm-name"
                       className="mb-1 block text-[11px] font-medium text-ink-secondary"
                     >
-                      Firm name
+                      Company / firm name
                     </label>
                     <input
                       id="scope-firm-name"
@@ -1170,7 +1341,11 @@ export function ScopeEstimator() {
                         setFirmOverride(next);
                         writeStoredWhiteLabel(next, parsedWhiteLabel.color);
                       }}
-                      placeholder="e.g. Your Firm GmbH"
+                      placeholder={
+                        isImporter
+                          ? "e.g. Your Company GmbH"
+                          : "e.g. Your Company / Firm GmbH"
+                      }
                       className="w-full rounded-sm border border-rule-strong bg-paper px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     />
                   </div>
@@ -1201,7 +1376,11 @@ export function ScopeEstimator() {
                         setUsedQuickEmail(false);
                         if (emailError) setEmailError("");
                       }}
-                      placeholder="e.g. partner@yourfirm.eu"
+                      placeholder={
+                        isImporter
+                          ? "e.g. compliance@yourcompany.eu"
+                          : "e.g. partner@yourfirm.eu"
+                      }
                       aria-invalid={emailError ? "true" : "false"}
                       aria-describedby={
                         emailError ? "scope-email-error" : undefined
@@ -1234,15 +1413,19 @@ export function ScopeEstimator() {
                     maxLength={80}
                     value={firmWebsite}
                     onChange={(e) => setFirmWebsite(e.target.value)}
-                    placeholder="e.g. portal.yourfirm.eu"
+                    placeholder={
+                      isImporter
+                        ? "e.g. eudr.yourcompany.eu"
+                        : "e.g. portal.yourfirm.eu"
+                    }
                     className="w-full rounded-sm border border-rule-strong bg-paper px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
                 </div>
 
-                {/* Client UI Languages */}
+                {/* Supplier / Client UI Languages */}
                 <div className="space-y-2">
                   <p className="text-[11px] font-medium text-ink-secondary">
-                    Client-facing UI languages{" "}
+                    Supplier- / client-facing UI languages{" "}
                     <span className="font-mono text-[10px] text-ink-muted">
                       (€0 extra · from client-reviewed copy)
                     </span>
@@ -1306,7 +1489,7 @@ export function ScopeEstimator() {
 
           {/* Step 07: Optional Built-In 15-Minute Review Slot */}
           <div className="py-7 first:pt-6 sm:py-8">
-            <fieldset className="m-0 border-0 p-0">
+            <fieldset className="m-0 min-w-0 max-w-full border-0 p-0">
               <legend className="mb-4 flex w-full flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm font-semibold text-ink">
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-brass">
                   07
@@ -1333,7 +1516,7 @@ export function ScopeEstimator() {
 
               {includeSlot && (
                 <div className="mt-4 space-y-4 rounded-sm border border-rule bg-paper/65 p-4">
-                  <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end">
                     <div>
                       <label
                         htmlFor="scope-slot-date"
@@ -1358,7 +1541,7 @@ export function ScopeEstimator() {
                       <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                         Selected Slot
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] font-semibold leading-snug tabular-nums text-accent">
+                      <p className="mt-0.5 break-words font-mono text-[11px] font-semibold leading-snug tabular-nums text-accent">
                         {slotInfo.fullLabel}
                       </p>
                     </div>
@@ -1501,8 +1684,8 @@ export function ScopeEstimator() {
                       FR / NL client UI)
                     </li>
                     <li>
-                      Your firm branding, presets &amp; deployment on your
-                      domain
+                      Your company / firm branding, presets &amp; deployment on
+                      your domain
                     </li>
                     <li>
                       Free 15-Min Sample-File Review (€0) before you commit
@@ -1531,13 +1714,71 @@ export function ScopeEstimator() {
             </details>
           </div>
         </div>
+        </div>
+
+        {/* Direction A: 24h Emergency Single-Batch File Rescue Callout */}
+        <aside
+          id="emergency-rescue"
+          aria-labelledby="emergency-rescue-heading"
+          className="min-w-0 max-w-full scroll-mt-24 rounded-md border border-brass/50 bg-sheet p-5 sm:px-7 sm:py-6"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 space-y-2">
+              <p className="inline-flex max-w-full items-start gap-1.5 font-mono text-[10px] font-semibold uppercase leading-snug tracking-[0.1em] text-brass">
+                <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 break-words">Direction A · 24h Emergency Single-Batch File Rescue</span>
+              </p>
+              <h2
+                id="emergency-rescue-heading"
+                className="font-display text-lg font-medium tracking-tight text-ink"
+              >
+                Need only 1 urgent file rescued in 24h (no portal)?
+              </h2>
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                Fixed-fee formatting and validation for a single urgent batch,
+                with no software build required:
+              </p>
+              <ul className="space-y-1 text-xs text-ink-secondary">
+                <li>
+                  <strong className="font-semibold tabular-nums text-ink">
+                    €950 EUDR
+                  </strong>{" "}
+                  (up to 500 plots: TRACES-ready &le;18 MiB child ZIPs + supplier
+                  rejection CSV &amp; fix emails)
+                </li>
+                <li>
+                  <strong className="font-semibold tabular-nums text-ink">
+                    €1,490 PPWR
+                  </strong>{" "}
+                  (up to 10 SKUs: Art. 16 supplier pack + unsigned Annex VIII
+                  draft &amp; Art. 12(9) checks)
+                </li>
+              </ul>
+              <p className="text-[11px] leading-relaxed text-ink-muted">
+                <strong className="font-semibold text-ink">
+                  100% credited
+                </strong>{" "}
+                toward a full branded portal SOW signed within 30 calendar days.
+                Technical formatting only (no legal sign-off); single upfront
+                EUR Wise bank transfer.
+              </p>
+            </div>
+            <Link
+              href="/#book"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-sm bg-ink px-4 py-2.5 text-xs font-semibold text-sheet transition-colors hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none"
+            >
+              <span>Request 24h Rescue</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </aside>
       </div>
 
       {/* Right Sticky Formatted EUR Proposal Sheet + Brief */}
-      <div className="min-w-0 space-y-5 lg:sticky lg:top-20 lg:col-span-5 lg:self-start print:static print:space-y-4">
+      <div className="min-w-0 max-w-full space-y-5 lg:sticky lg:top-20 lg:col-span-5 lg:self-start print:static print:space-y-4">
         <div
           aria-live="polite"
-          className="print-sheet overflow-hidden rounded-md border border-rule bg-sheet"
+          className="print-sheet min-w-0 max-w-full overflow-hidden rounded-md border border-rule bg-sheet"
         >
           {/* Obsidian Header Bar */}
           <div className="bg-obsidian px-5 py-4 text-obsidian-ink sm:px-6 print:border-b print:border-ink print:bg-obsidian print:px-5 print:py-4">
@@ -1551,7 +1792,7 @@ export function ScopeEstimator() {
                   : "€0 · No invoice or SOW"}
               </span>
             </div>
-            <h2 className="mt-2 font-display text-xl font-medium tracking-tight text-obsidian-ink">
+            <h2 className="mt-2 break-words font-display text-xl font-medium tracking-tight text-obsidian-ink">
               {estimate.tierName}
             </h2>
             <span className="mt-2 inline-block rounded-sm border border-obsidian-rule bg-obsidian-raised px-2 py-0.5 font-mono text-[10px] font-medium text-obsidian-ink">
@@ -1567,7 +1808,7 @@ export function ScopeEstimator() {
                   key={li.label}
                   className="flex items-start justify-between gap-3 py-2"
                 >
-                  <dt className="text-ink-secondary">{li.label}</dt>
+                  <dt className="min-w-0 break-words text-ink-secondary">{li.label}</dt>
                   <dd className="shrink-0 font-mono font-medium tabular-nums text-ink">
                     {li.amount > 0
                       ? `€${fmt(li.amount)}`
@@ -1648,8 +1889,8 @@ export function ScopeEstimator() {
                 <span>
                   <strong className="font-semibold">Hosting note:</strong>{" "}
                   {deploymentId === "eu-db"
-                    ? "Multi-workspace portals require your firm’s private EU server or cloud database (beyond static hosting)."
-                    : "A direct TRACES NT Acceptance connection requires a private EU server using your firm’s own credentials (beyond static hosting)."}
+                    ? "Multi-workspace portals require your company or firm’s private EU server or cloud database (beyond static hosting)."
+                    : "A direct TRACES NT Acceptance connection requires a private EU server using your company or firm’s own credentials (beyond static hosting)."}
                 </span>
               </div>
             )}
@@ -1751,12 +1992,25 @@ export function ScopeEstimator() {
                 </div>
                 <div className="py-1.5">
                   <dt className="font-mono text-[10px] text-ink-muted">
+                    Delivery speed
+                  </dt>
+                  <dd className="text-ink-secondary">
+                    <span className="font-semibold text-ink">
+                      {estimate.deliverySpeedLabel}
+                    </span>
+                    {estimate.rushFee > 0
+                      ? " (outside €3,200 standard static cap; requires same-day kickoff assets & cleared Wise EUR transfer)"
+                      : ""}
+                  </dd>
+                </div>
+                <div className="py-1.5">
+                  <dt className="font-mono text-[10px] text-ink-muted">
                     Privacy &amp; ISO 27001 / SOC 2
                   </dt>
                   <dd className="text-ink-secondary">
                     {isMultiWorkspace || hasByoc
-                      ? "Deploys strictly inside your EU infrastructure under your certifications; 100% source code ownership transferred to your firm (private IT/DPO NDA briefings available)."
-                      : "Zero-upload browser-only portal (no vendor DPA); 100% source code ownership transferred to your firm (private IT/DPO NDA briefings available)."}
+                      ? "Deploys strictly inside your EU infrastructure under your certifications; 100% source code ownership transferred to your company / firm (private IT/DPO NDA briefings available)."
+                      : "Zero-upload browser-only portal (no vendor DPA); 100% source code ownership transferred to your company / firm (private IT/DPO NDA briefings available)."}
                   </dd>
                 </div>
                 <div className="py-1.5">
@@ -1786,7 +2040,7 @@ export function ScopeEstimator() {
         </div>
 
         {/* Shareable Brief & 1-Click Direct Email Send */}
-        <div className="print-sheet rounded-md border border-rule bg-sheet p-5 sm:p-6">
+        <div className="print-sheet min-w-0 max-w-full rounded-md border border-rule bg-sheet p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-xs font-semibold text-ink">
               Ready-to-send scope brief
@@ -1807,7 +2061,7 @@ export function ScopeEstimator() {
             </div>
           </div>
 
-          <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-sm border border-rule bg-paper p-3 font-mono text-[11px] leading-relaxed text-ink-secondary">
+          <pre className="mt-3 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-sm border border-rule bg-paper p-3 font-mono text-[11px] leading-relaxed text-ink-secondary">
             {estimate.brief}
           </pre>
 
@@ -1848,7 +2102,11 @@ export function ScopeEstimator() {
                     setUsedQuickEmail(true);
                     if (emailError) setEmailError("");
                   }}
-                  placeholder="e.g. partner@yourfirm.eu"
+                  placeholder={
+                    isImporter
+                      ? "e.g. compliance@yourcompany.eu"
+                      : "e.g. partner@yourfirm.eu"
+                  }
                   aria-invalid={emailError ? "true" : "false"}
                   aria-describedby={
                     emailError ? "scope-email-error" : undefined
