@@ -134,6 +134,14 @@ const AUDIENCE_SEGMENTS = [
     href: "/scope/?buyer=ar&mods=ppwr",
     cta: "Scope PPWR Art. 16 portal",
   },
+  {
+    index: "04",
+    tag: "Direct · Importers & Brands",
+    title: "Direct EU Importers & Brand Owners",
+    body: "Pre-screen supplier GeoJSON batches before Dec 30 C716 customs release without stalling containers or sending supplier data to third-party clouds. Assemble PPWR Art. 16 packs, unsigned Annex VIII drafts, and Art. 12(9) checks with zero per-DDS or per-supplier SaaS rent and no vendor DPA delays.",
+    href: "/scope/?buyer=importer&mods=eudr",
+    cta: "Scope Importer EUDR / PPWR portal",
+  },
 ] as const;
 
 const SAMPLE_ARTIFACTS = [
@@ -283,26 +291,27 @@ export default function HomePage() {
           <div className="grid items-start gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
             <div className="min-w-0 space-y-6 lg:col-span-6">
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
-                EUDR (EU) 2023/1115 · PPWR (EU) 2025/40 · Self-Hosted Client
-                Portals
+                EUDR (EU) 2023/1115 · PPWR (EU) 2025/40 · For EU Importers,
+                Brands &amp; Compliance Firms
               </p>
 
               <h1 className="text-balance font-display text-4xl font-normal leading-[1.06] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.35rem]">
-                Your firm’s EUDR &amp; PPWR intake portal.{" "}
+                Your EUDR &amp; PPWR intake portal.{" "}
                 <em className="italic text-accent">Owned outright.</em> Zero data
                 uploaded.
               </h1>
 
               <p className="max-w-xl text-base leading-relaxed text-ink-secondary sm:text-[17px]">
-                Custom, browser-only intake portals deployed on your firm’s
-                domain, with full ownership, optional EN / DE / FR / NL client
-                UI, and zero vendor sub-processors. Delivered in 5 business days
-                (
+                Custom, browser-only portals for direct EU importers, brand
+                owners, compliance consultancies, customs brokers, and EPR ARs.
+                Deployed on your own domain with full source ownership, optional
+                EN / DE / FR / NL UI, and zero vendor sub-processors or DPA
+                delays. Standard build in 5 business days (
                 <span className="font-mono text-[0.94em] font-medium tabular-nums text-ink">
                   €{fmt(pricing.portal)}
                 </span>
-                ), or test your edge cases first in a Free 15-Min Sample-File
-                Review (€0).
+                ), priority 48–72h fast-track available, or start with a Free
+                15-Min Sample-File Review (€0).
               </p>
 
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -339,10 +348,10 @@ export default function HomePage() {
                 </div>
                 <div className="min-w-0">
                   <dt className="font-mono text-xs font-semibold tabular-nums text-accent sm:text-sm">
-                    100% owned by your firm
+                    100% owned outright
                   </dt>
                   <dd className="mt-0.5 text-[11px] leading-snug text-ink-muted sm:text-xs">
-                    Your web address &amp; complete code handoff
+                    Your domain &amp; complete source code handoff
                   </dd>
                 </div>
               </dl>
@@ -358,31 +367,39 @@ export default function HomePage() {
       {/* Band 2: Quiet Paper Audience Strip */}
       <section className="border-b border-rule bg-paper">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-          <div className="max-w-2xl space-y-2.5">
+          <div className="max-w-3xl space-y-2.5">
             <SectionKicker
               code="§ 01"
-              label="Built for credentialed EU intermediaries"
+              label="Built for EU importers, brands & compliance intermediaries"
             />
             <h2 className="font-display text-2xl font-normal leading-tight tracking-[-0.015em] text-ink sm:text-3xl lg:text-[2.125rem]">
-              You own the client trust and compliance judgment. We build the
-              tooling.
+              You own the supplier relationships and compliance judgment. We
+              build the tooling.
             </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+              Whether you are a direct EU importer or brand clearing your own
+              shipments, or an advisory practice serving multiple clients, every
+              portal runs strictly in browser memory on your own domain with
+              zero per-DDS or per-seat SaaS rent.
+            </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-2 lg:grid-cols-4">
             {AUDIENCE_SEGMENTS.map((segment) => (
               <article
                 key={segment.index}
-                className="flex flex-col justify-between bg-sheet p-6 sm:p-7"
+                className="flex min-w-0 flex-col justify-between bg-sheet p-5 xl:p-6"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 border-b border-rule-subtle pb-3 font-mono text-[11px] uppercase tracking-[0.08em]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b border-rule-subtle pb-3 font-mono text-[10.5px] uppercase tracking-[0.07em]">
                     <span className="font-semibold text-brass">
                       {segment.index}
                     </span>
-                    <span className="text-ink-muted">{segment.tag}</span>
+                    <span className="text-right text-ink-muted">
+                      {segment.tag}
+                    </span>
                   </div>
-                  <h3 className="mt-4 font-display text-xl font-normal leading-snug text-ink">
+                  <h3 className="mt-4 font-display text-lg font-normal leading-snug text-ink xl:text-xl">
                     {segment.title}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
@@ -395,7 +412,10 @@ export default function HomePage() {
                     className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <span>{segment.cta}</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </div>
               </article>
@@ -406,7 +426,7 @@ export default function HomePage() {
             <strong className="font-semibold text-ink">
               Zero disintermediation, standalone or upstream:
             </strong>{" "}
-            {siteConfig.brandName} never co-sells around your firm. Run it
+            {siteConfig.brandName} never co-sells around your team. Run it
             standalone on your domain, or as a branded upstream intake gate
             feeding clean exports into TRACES NT, LiveEO TradeAware, Kolum,
             osapiens, IntegrityNext, or your internal ERP{" "}
@@ -895,8 +915,9 @@ export default function HomePage() {
                 <span>04 · DPO Ready</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-obsidian-muted">
-                Zero third-party trackers in delivered portals, clear software vs. advisory boundaries, and
-                private IT/DPO NDA security briefings on request.
+                Zero third-party trackers in delivered portals, clear software
+                vs. advisory boundaries, and private IT/DPO NDA security
+                briefings on request.
               </p>
             </div>
           </div>
@@ -1450,6 +1471,149 @@ export default function HomePage() {
             </div>
           </div>
 
+          {/* Urgent Deadlines: Priority 48–72h Fast-Track & 24h Emergency Batch Rescue */}
+          <div className="mt-6 overflow-hidden rounded-sm border border-rule-strong bg-sheet">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule bg-paper px-5 py-3.5">
+              <div className="space-y-0.5">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
+                  Urgent Deadlines · Dec 30 EUDR &amp; Feb 12 PPWR
+                </p>
+                <h3 className="font-display text-lg font-normal text-ink sm:text-xl">
+                  Priority 48–72h Fast-Track &amp; 24h Emergency Batch Rescue
+                </h3>
+              </div>
+              <span className="font-mono text-[11px] text-ink-muted">
+                Subject to same-day intake &amp; cleared Wise EUR transfer
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-px bg-rule lg:grid-cols-2">
+              <div className="flex min-w-0 flex-col justify-between gap-4 bg-sheet p-5">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
+                      Priority 48–72h Fast-Track Portal
+                    </p>
+                    <span className="rounded-sm border border-rule bg-paper px-2 py-0.5 font-mono text-[10.5px] font-medium text-ink-secondary">
+                      Full portal ownership
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    Need your branded portal live ahead of an imminent customs
+                    or supplier cutoff? Keep full source ownership and staging
+                    verification on a dedicated 48–72h sprint queue:
+                  </p>
+                  <ul className="divide-y divide-rule-subtle border-y border-rule-subtle text-xs">
+                    <li className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                      <span className="font-medium text-ink">
+                        Single-Module Fast-Track
+                      </span>
+                      <span className="font-mono tabular-nums text-ink">
+                        <strong className="font-semibold">€2,490</strong>{" "}
+                        <span className="text-ink-muted">
+                          (€{fmt(pricing.portal)} + €1,000 rush)
+                        </span>
+                      </span>
+                    </li>
+                    <li className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                      <span className="font-medium text-ink">
+                        Dual-Module Fast-Track
+                      </span>
+                      <span className="font-mono tabular-nums text-ink">
+                        <strong className="font-semibold">€4,400</strong>{" "}
+                        <span className="text-ink-muted">
+                          (€{fmt(pricing.dualModule)} + €1,200 rush)
+                        </span>
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    href="/scope/?tier=portal&rush=express"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-ink px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-ink-hover motion-reduce:transition-none"
+                  >
+                    <span>Fast-Track Single (€2,490)</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/scope/?tier=dual&rush=express"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-rule-strong bg-paper px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-recessed motion-reduce:transition-none"
+                  >
+                    <span>Fast-Track Dual (€4,400)</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="flex min-w-0 flex-col justify-between gap-4 bg-sheet p-5">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-brass">
+                      24h Emergency Single-Batch File Rescue
+                    </p>
+                    <span className="rounded-sm border border-status-pass-border bg-status-pass-bg px-2 py-0.5 font-mono text-[10.5px] font-semibold text-status-pass">
+                      100% credited (30d)
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    One stalled shipment or SKU pack due tomorrow with no time
+                    for a portal rollout? Non-portal technical file formatting,
+                    <strong className="font-semibold text-ink">
+                      {" "}
+                      100% credited
+                    </strong>{" "}
+                    toward a full branded portal build within 30 calendar days:
+                  </p>
+                  <ul className="divide-y divide-rule-subtle border-y border-rule-subtle text-xs">
+                    <li className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                      <span className="font-medium text-ink">
+                        EUDR Rescue (up to 500 plots)
+                      </span>
+                      <span className="font-mono tabular-nums text-ink">
+                        <strong className="font-semibold">€950</strong>{" "}
+                        <span className="text-ink-muted">
+                          ≤18 MiB ZIPs + rejection CSV/emails
+                        </span>
+                      </span>
+                    </li>
+                    <li className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                      <span className="font-medium text-ink">
+                        PPWR Rescue (up to 10 SKUs)
+                      </span>
+                      <span className="font-mono tabular-nums text-ink">
+                        <strong className="font-semibold">€1,490</strong>{" "}
+                        <span className="text-ink-muted">
+                          Art. 16 pack + Annex VIII &amp; Art. 12(9)
+                        </span>
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/#book"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-accent px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-hover motion-reduce:transition-none"
+                  >
+                    <span>Book 24h Emergency Rescue</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <span className="font-mono text-[10.5px] text-ink-muted">
+                    Select &ldquo;24h Emergency Batch Rescue&rdquo; below
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p className="border-t border-rule bg-paper px-5 py-2.5 font-mono text-[11px] leading-relaxed text-ink-muted">
+              Same commercial terms apply: single upfront EUR invoice via Wise
+              EUR bank transfer only · technical formatting and validation only
+              (zero legal sign-off or Annex VIII compliance verdicts) · rush
+              fees are billed outside the standard €{fmt(pricing.dualModule)}{" "}
+              static cap.
+            </p>
+          </div>
+
           {/* Staging-First Proof, Consultancy Multi-Client Rollout & SOW Preview */}
           <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="flex flex-col justify-between gap-3 rounded-sm border border-rule bg-sheet p-5">
@@ -1523,8 +1687,9 @@ export default function HomePage() {
             <p className="text-ink-secondary">
               One 100% upfront EUR invoice per signed SOW (5 business days
               single / 7–10 business days dual / 3–4 weeks multi-workspace from
-              SOW, cleared Wise EUR transfer, and intake assets) · 30-day
-              bug-fix window · on-time staging refund safeguard · optional €
+              SOW, cleared Wise EUR transfer, and intake assets; priority 48–72h
+              fast-track &amp; 24h rescue options above) · 30-day bug-fix window
+              · on-time staging refund safeguard · optional €
               {fmt(pricing.maintenancePerUpdate)}/update or €
               {fmt(pricing.maintenanceHourly)}/hr blocks.
             </p>
