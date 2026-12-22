@@ -1,23 +1,41 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import {
+  COMPETITOR_COMPARISONS,
+  EUDR_ERRORS_DATA,
+  TARIC_CODES_DATA,
+} from "@/data/bofu-seo";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteConfig.domain.replace(/\/$/, "");
-  const dec19 = new Date("2026-12-19T00:00:00Z");
+  const updated = new Date("2026-12-22T00:00:00Z");
 
-  return [
-    { url: `${base}/`, lastModified: dec19 },
-    { url: `${base}/demos/eudr-preflight/`, lastModified: dec19 },
-    { url: `${base}/demos/ppwr-pack/`, lastModified: dec19 },
-    { url: `${base}/guides/`, lastModified: dec19 },
-    { url: `${base}/guides/eudr-traces-nt-geojson-errors/`, lastModified: dec19 },
-    { url: `${base}/guides/ppwr-article-16-annex-viii-guide/`, lastModified: dec19 },
-    { url: `${base}/guides/self-hosted-vs-saas-eudr-ppwr/`, lastModified: dec19 },
-    { url: `${base}/about/`, lastModified: dec19 },
-    { url: `${base}/brief/`, lastModified: dec19 },
-    { url: `${base}/scope/`, lastModified: dec19 },
-    { url: `${base}/legal/`, lastModified: dec19 },
+  const coreRoutes = [
+    "/",
+    "/demos/eudr-preflight/",
+    "/demos/ppwr-pack/",
+    "/guides/",
+    "/guides/eudr-traces-nt-geojson-errors/",
+    "/guides/ppwr-article-16-annex-viii-guide/",
+    "/guides/self-hosted-vs-saas-eudr-ppwr/",
+    "/about/",
+    "/brief/",
+    "/scope/",
+    "/legal/",
   ];
+
+  const bofuRoutes = [
+    "/eudr/taric-checker/",
+    ...TARIC_CODES_DATA.map((item) => `/eudr/taric/${item.code}/`),
+    ...EUDR_ERRORS_DATA.map((item) => `/eudr/errors/${item.slug}/`),
+    ...COMPETITOR_COMPARISONS.map((item) => `/compare/${item.slug}/`),
+    "/sow-preview/",
+  ];
+
+  return [...coreRoutes, ...bofuRoutes].map((route) => ({
+    url: `${base}${route}`,
+    lastModified: updated,
+  }));
 }
