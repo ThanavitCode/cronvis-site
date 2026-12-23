@@ -250,10 +250,14 @@ export function SiteFooter() {
                   <a
                     href={url}
                     target="_blank"
-                    rel="noopener noreferrer"
-                    className="capitalize transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                    rel="noopener noreferrer me"
+                    className={
+                      network === "linkedin"
+                        ? "transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                        : "capitalize transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                    }
                   >
-                    {network}
+                    {network === "linkedin" ? "Founder on LinkedIn" : network}
                   </a>
                 </li>
               ))}

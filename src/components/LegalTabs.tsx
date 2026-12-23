@@ -840,8 +840,25 @@ export function LegalTabs() {
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                     Provider / Legal Entity
                   </dt>
-                  <dd className="font-medium text-ink sm:col-span-2">
-                    {maskPlaceholder(siteConfig.legalEntity)}
+                  <dd className="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium text-ink sm:col-span-2">
+                    <span>{maskPlaceholder(siteConfig.legalEntity)}</span>
+                    {siteConfig.socials.linkedin && (
+                      <a
+                        href={siteConfig.socials.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer me"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover hover:decoration-accent"
+                      >
+                        <span>Verify founder on LinkedIn</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                    <a
+                      href="/about/"
+                      className="font-mono text-[11px] font-medium text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover hover:decoration-accent"
+                    >
+                      About &amp; Studio Profile
+                    </a>
                   </dd>
                 </div>
                 <div className="grid gap-1 py-3 sm:grid-cols-3">
