@@ -148,8 +148,9 @@ export default function GuidesPage() {
             <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
               Plain-English statutory answers, a downloadable 2026–2030
               enforcement calendar, and ungated supplier intake templates built
-              for EU compliance consultancies, customs brokers, and EPR
-              Authorised Representatives.
+              for direct EU importers and brand owners, as well as compliance
+              consultancies, customs brokers, and EPR Authorised
+              Representatives.
             </p>
           </div>
 
@@ -322,8 +323,8 @@ export default function GuidesPage() {
                 ))}
               </ul>
               <p className="mt-4 border-t border-rule-subtle pt-3 text-[11px] text-ink-muted">
-                Independent comparison pages; no affiliation, sponsorship, or
-                endorsement implied with listed vendors.
+                Vendor &amp; architecture comparisons; no affiliation,
+                sponsorship, or endorsement implied with listed vendors.
               </p>
             </div>
           </div>
