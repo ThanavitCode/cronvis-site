@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Compass, Globe, Mail, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  Globe,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { siteConfig } from "@/config/site";
 import { buildPageMetadata, serializeJsonLd } from "@/lib/seo";
@@ -22,15 +29,18 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function AboutPage() {
+  const linkedinUrl = (siteConfig.socials.linkedin ?? "").trim();
+
   const aboutJsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     name: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     url: `${siteConfig.domain}${PAGE_PATH}`,
-    mainEntity: {
-      "@id": `${siteConfig.domain}/#organization`,
-    },
+    mainEntity: [
+      { "@id": `${siteConfig.domain}/#organization` },
+      { "@id": `${siteConfig.domain}/#founder` },
+    ],
   };
 
   return (
@@ -58,13 +68,65 @@ export default function AboutPage() {
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-secondary">
             Cronvis is a focused software engineering studio building custom,
-            self-hosted EUDR and PPWR client intake portals for EU compliance
-            consultancies, customs brokers, and EPR Authorised Representatives.
-            Instead of locking firms into recurring multi-tenant SaaS rent, we
-            deliver clean browser-only tools deployed directly on your domain
-            that your organization owns outright.
+            self-hosted EUDR and PPWR intake portals for direct EU importers,
+            brand owners, compliance consultancies, customs brokers, and EPR
+            Authorised Representatives. Instead of locking organizations into
+            recurring multi-tenant SaaS rent, we deliver clean browser-only
+            tools deployed directly on your domain that you own outright.
           </p>
         </header>
+
+        <section
+          aria-labelledby="founder-heading"
+          className="mt-8 rounded-sm border border-rule bg-sheet p-6"
+        >
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/founder-thanavit.webp"
+              alt="Thanavit Thongsodsaeng, Founder and Software Engineer at Cronvis in Kuopio, Finland"
+              width={640}
+              height={640}
+              decoding="async"
+              className="h-24 w-24 shrink-0 rounded-sm border border-rule object-cover sm:h-28 sm:w-28"
+            />
+            <div className="min-w-0 space-y-2">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
+                Founder &amp; Accountable Engineer
+              </p>
+              <h2
+                id="founder-heading"
+                className="font-display text-2xl font-medium leading-tight text-ink"
+              >
+                {siteConfig.founderName}
+              </h2>
+              <p className="font-mono text-xs text-ink-muted">
+                Founder &amp; Software Engineer · Kuopio, {siteConfig.country}
+              </p>
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                Architects and ships Cronvis&apos;s TypeScript and Next.js
+                static portal builds, focusing on deterministic RFC 7946
+                GIS/GeoJSON geometry validation, browser Web Crypto SHA-256
+                audit verification, and zero-upload EU compliance software.
+                Direct engineering accountability from initial file review
+                through staging handoff.
+              </p>
+              {linkedinUrl && (
+                <p className="pt-1">
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent underline decoration-rule-strong underline-offset-4 hover:text-accent-hover hover:decoration-accent"
+                  >
+                    <span>Verify founder on LinkedIn</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
 
         <figure className="mt-8 overflow-hidden rounded-sm border border-rule bg-sheet">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -124,8 +186,8 @@ export default function AboutPage() {
               <span className="font-mono text-[0.9em] font-semibold text-ink">
                 DRAFT INPUT PACK: NOT A COMPLIANCE VERDICT
               </span>{" "}
-              so your firm keeps full regulatory judgment, client relationships,
-              and statutory sign-off authority.
+              so your organization keeps full regulatory judgment, client
+              relationships, and statutory sign-off authority.
             </p>
           </div>
         </section>
@@ -137,7 +199,7 @@ export default function AboutPage() {
           <h2 className="mt-2 font-display text-2xl font-medium tracking-tight text-ink">
             Fixed-scope delivery and single Wise EUR billing
           </h2>
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="rounded-sm border border-rule-subtle bg-paper/70 p-4">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
                 Single Module
@@ -146,8 +208,10 @@ export default function AboutPage() {
                 €{siteConfig.pricing.portal.toLocaleString("en-IE")}
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-                5 business days delivery for either EUDR Pre-Flight or PPWR Art.
-                16 Supplier Pack, branded and deployed on your domain.
+                Introductory rate (standard{" "}
+                {siteConfig.pricing.portalStandardRange}). 5 business days for
+                either EUDR Pre-Flight or PPWR Art. 16 Supplier Pack on your
+                domain.
               </p>
             </div>
             <div className="rounded-sm border border-rule-subtle bg-paper/70 p-4">
@@ -158,8 +222,49 @@ export default function AboutPage() {
                 €{siteConfig.pricing.dualModule.toLocaleString("en-IE")}
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-                7 to 10 business days delivery covering both EUDR and PPWR
-                modules, shapefile/KMZ import, and custom CSV/JSON mappers.
+                Static bundle cap. 7–10 business days covering both EUDR and
+                PPWR modules, shapefile/KMZ import, and custom CSV/JSON mappers.
+              </p>
+            </div>
+            <div className="rounded-sm border border-rule-subtle bg-paper/70 p-4">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                Priority 48–72h Fast-Track
+              </p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-ink">
+                €2,490 / €4,400
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                Expedited queue (+€1,000 Single / +€1,200 Dual rush outside the
+                static cap) with same-day kickoff assets &amp; cleared Wise EUR
+                transfer.
+              </p>
+            </div>
+            <div className="rounded-sm border border-rule-subtle bg-paper/70 p-4">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brass">
+                24h Emergency Rescue
+              </p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-ink">
+                €950 / €1,490
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                Non-portal batch formatting: EUDR €950 (≤500 plots) or PPWR
+                €1,490 (≤10 SKUs). Credited within 30 days toward Dual (€3,200),
+                Fast-Track (€2,490 / €4,400), Standard Single (€2,400–€2,800),
+                or Custom (€9,500); capped at €950 toward €1,490 Intro Single
+                (€540 min fee).
+              </p>
+            </div>
+            <div className="rounded-sm border border-rule-subtle bg-paper/70 p-4">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                Custom Tier 3
+              </p>
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-ink">
+                €{siteConfig.pricing.customApp.toLocaleString("en-IE")}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                3–4 weeks multi-workspace web app deployed strictly on your own
+                EU infrastructure with logins, audit logs, and direct
+                integrations.
               </p>
             </div>
             <div className="rounded-sm border border-rule-subtle bg-paper/70 p-4">
@@ -170,9 +275,9 @@ export default function AboutPage() {
                 30 Days
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-                Every build includes a 30-calendar-day bug-fix window. Payment
-                is a single 100% upfront B2B invoice via Wise EUR bank transfer
-                per signed SOW (excl. VAT).
+                Single 100% upfront Wise EUR bank transfer per signed SOW (excl.
+                VAT), pre-IP-transfer 5-business-day cure with 100% refund gate
+                for uncured AC-01–AC-05 defects, plus 30-day bug-fix window.
               </p>
             </div>
           </div>
@@ -222,6 +327,15 @@ export default function AboutPage() {
           </div>
 
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-rule-subtle pt-4 font-mono text-[11px] text-ink-secondary">
+            <Link href="/trust/" className="hover:text-accent hover:underline">
+              Trust &amp; Zero-Egress Hub
+            </Link>
+            <Link
+              href="/sow-preview/"
+              className="hover:text-accent hover:underline"
+            >
+              Redacted SOW Preview
+            </Link>
             <Link
               href="/legal/#imprint"
               className="hover:text-accent hover:underline"
