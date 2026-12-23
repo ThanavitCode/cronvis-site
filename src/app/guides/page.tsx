@@ -254,8 +254,15 @@ export default function GuidesPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/eudr/taric-checker/"
+                href="/ppwr/art-12-9-checker/"
                 className="inline-flex items-center gap-1.5 rounded-sm bg-ink px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-ink-hover"
+              >
+                <span>PPWR Art. 12(9) &amp; QR Checker</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/eudr/taric-checker/"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-recessed"
               >
                 <span>Open TARIC Code Checker</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -268,6 +275,30 @@ export default function GuidesPage() {
               </Link>
             </div>
           </div>
+
+          <article className="flex flex-col justify-between gap-4 rounded-sm border border-accent/35 bg-accent-soft/45 p-5 sm:flex-row sm:items-center">
+            <div className="max-w-2xl space-y-1">
+              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-accent">
+                Free Browser Utility · PPWR Feb 12, 2027 Cliff
+              </p>
+              <h3 className="font-display text-lg font-medium text-ink">
+                PPWR Art. 12(9) Conflict &amp; GS1 QR Checker
+              </h3>
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                Check standalone voluntary EPR marks (such as Green Dot) against
+                mandatory DE, FR Triman/Info-tri, IT CONAI, and ES packaging
+                rules, then generate a pure-SVG GS1 Digital Link QR in browser
+                memory (0 cookies by default, 0 B uploaded).
+              </p>
+            </div>
+            <Link
+              href="/ppwr/art-12-9-checker/"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-ink px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-ink-hover"
+            >
+              <span>Run Art. 12(9) Checker</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </article>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div className="rounded-sm border border-rule bg-sheet p-5">
