@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -71,6 +70,16 @@ export default function PpwrPackPage() {
           </p>
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
             <Link
+              href="/ppwr/art-12-9-checker/"
+              className="inline-flex items-center gap-1 font-medium text-accent transition-colors hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+            >
+              <span>Art. 12(9) Conflict &amp; QR Checker</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+            <span aria-hidden="true" className="text-rule-strong">
+              ·
+            </span>
+            <Link
               href="/sow-preview/"
               className="inline-flex items-center gap-1 font-medium text-accent transition-colors hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
             >
@@ -98,18 +107,14 @@ export default function PpwrPackPage() {
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </Link>
           </p>
+          <p className="rounded-sm border border-rule bg-recessed/60 px-3 py-1.5 font-mono text-[10.5px] text-ink-secondary">
+            Statutory references verified against EUR-Lex: 23 Dec 2026 ·
+            Software engineering utility only, not legal advice.
+          </p>
         </header>
 
         <div className="mt-4 print:mt-0">
-          <Suspense
-            fallback={
-              <div className="rounded-md border border-rule bg-sheet p-8 font-mono text-xs text-ink-muted">
-                Loading PPWR Art. 16 exporter...
-              </div>
-            }
-          >
-            <PpwrPackApp />
-          </Suspense>
+          <PpwrPackApp />
         </div>
 
         <section
@@ -252,8 +257,9 @@ export default function PpwrPackPage() {
                     €1,490
                   </p>
                   <p className="mt-1 text-[11px] leading-snug text-ink-muted">
-                    Up to 10 SKUs packaged cleanly; 100% credited to a portal
-                    build within 30 days.
+                    Up to 10 SKUs packaged cleanly; 100% credited to
+                    Dual/Fast-Track/Std within 30 days (capped at €950 on €1,490
+                    Intro Single).
                   </p>
                 </Link>
               </li>
