@@ -188,31 +188,35 @@ export default function SowPreviewPage() {
                 aria-label="Optional priority fast-track and emergency schedule"
                 className="cv-table-scroll mt-3 rounded-sm border border-rule bg-paper/40"
               >
-                <table className="min-w-[540px] w-full border-collapse text-left text-xs print:text-[10px]">
+                <table className="min-w-[540px] w-full sm:table-fixed border-collapse text-left text-xs print:table-fixed print:text-[10px]">
                   <caption className="border-b border-rule bg-recessed/50 px-3 py-1.5 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-secondary print:py-1">
                     Optional Priority Fast-Track &amp; 24h Emergency Schedule (EUR, excl. VAT)
                   </caption>
                   <thead>
                     <tr className="border-b border-rule bg-recessed/70 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-secondary">
-                      <th scope="col" className="px-3 py-2 font-semibold print:py-1.5">Option</th>
-                      <th scope="col" className="px-3 py-2 font-semibold print:py-1.5">Fee (excl. VAT)</th>
-                      <th scope="col" className="px-3 py-2 font-semibold print:py-1.5">Turnaround</th>
-                      <th scope="col" className="px-3 py-2 font-semibold print:py-1.5">Conditions &amp; Scope</th>
+                      <th scope="col" className="w-[19%] px-3 py-2 font-semibold print:py-1.5">Option</th>
+                      <th scope="col" className="w-[21%] px-3 py-2 font-semibold print:py-1.5">Fee (excl. VAT)</th>
+                      <th scope="col" className="w-[17%] px-3 py-2 font-semibold print:py-1.5">Turnaround</th>
+                      <th scope="col" className="w-[43%] min-w-[260px] px-3 py-2 font-semibold print:py-1.5">Conditions &amp; Scope</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-rule-subtle align-top bg-sheet">
                     <tr>
                       <th
                         scope="row"
-                        className="px-3 py-2 font-semibold text-ink whitespace-nowrap print:py-1.5"
+                        className="px-3 py-2 font-semibold leading-snug text-ink print:py-1.5"
                       >
                         Standard Portals
                       </th>
-                      <td className="px-3 py-2 font-mono tabular-nums text-ink whitespace-nowrap print:py-1.5">
-                        €{fmt(pricing.portal)} · €{fmt(pricing.dualModule)} · €{fmt(pricing.customApp)}
+                      <td className="px-3 py-2 font-mono leading-snug tabular-nums text-ink print:py-1.5">
+                        €{fmt(pricing.portal)} · €{fmt(pricing.dualModule)}
+                        <br />
+                        €{fmt(pricing.customApp)}
                       </td>
-                      <td className="px-3 py-2 text-ink-secondary whitespace-nowrap print:py-1.5">
-                        5 bus. d / 7–10 bus. d / 3–4 wks
+                      <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
+                        5 bus. d / 7–10 bus. d
+                        <br />
+                        3–4 wks
                       </td>
                       <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
                         Single-Module, Dual-Module static cap, or Custom Multi-Workspace; 100% source ownership &amp; 30-day warranty.
@@ -221,15 +225,19 @@ export default function SowPreviewPage() {
                     <tr>
                       <th
                         scope="row"
-                        className="px-3 py-2 font-semibold text-ink whitespace-nowrap print:py-1.5"
+                        className="px-3 py-2 font-semibold leading-snug text-ink print:py-1.5"
                       >
                         Priority 48–72h Fast-Track
                       </th>
-                      <td className="px-3 py-2 font-mono tabular-nums text-accent whitespace-nowrap print:py-1.5">
-                        +€1,000 (€2,490) · +€1,200 (€4,400)
+                      <td className="px-3 py-2 font-mono leading-snug tabular-nums text-accent print:py-1.5">
+                        +€1,000 (€2,490)
+                        <br />
+                        +€1,200 (€4,400)
                       </td>
-                      <td className="px-3 py-2 text-ink-secondary whitespace-nowrap print:py-1.5">
-                        48–72 hours (static only)
+                      <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
+                        48–72 hours
+                        <br />
+                        (static only)
                       </td>
                       <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
                         Single or Dual static build only (billed outside €{fmt(pricing.dualModule)} cap); subject to same-day kickoff assets &amp; cleared Wise EUR transfer.
@@ -238,18 +246,22 @@ export default function SowPreviewPage() {
                     <tr>
                       <th
                         scope="row"
-                        className="px-3 py-2 font-semibold text-ink whitespace-nowrap print:py-1.5"
+                        className="px-3 py-2 font-semibold leading-snug text-ink print:py-1.5"
                       >
                         24h Emergency Batch Rescue
                       </th>
-                      <td className="px-3 py-2 font-mono tabular-nums text-accent whitespace-nowrap print:py-1.5">
-                        €950 EUDR · €1,490 PPWR
-                      </td>
-                      <td className="px-3 py-2 text-ink-secondary whitespace-nowrap print:py-1.5">
-                        24 hours (no portal)
+                      <td className="px-3 py-2 font-mono leading-snug tabular-nums text-accent print:py-1.5">
+                        €950 EUDR
+                        <br />
+                        €1,490 PPWR
                       </td>
                       <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
-                        Non-software deliverable (EUDR &lt;=500 plots or PPWR &lt;=10 SKUs); technical formatting only, no legal sign-off. 100% credited toward a full branded portal SOW signed within 30 calendar days.
+                        24 hours
+                        <br />
+                        (no portal)
+                      </td>
+                      <td className="px-3 py-2 leading-snug text-ink-secondary print:py-1.5">
+                        Non-software deliverable (EUDR &lt;=500 plots or PPWR &lt;=10 SKUs); technical formatting only, no legal sign-off. Non-PII anonymized intake required (replace personal names/phones with opaque IDs before emailing). 30-day credit: 100% toward Dual-Module (€3,200), Priority Fast-Track (€2,490 / €4,400), Standard Single (€2,400–€2,800), or Custom (€9,500) SOWs; capped at €950 toward an €1,490 Introductory Single-Module build (€540 minimum branding, configuration &amp; repository-handoff fee).
                       </td>
                     </tr>
                   </tbody>
@@ -284,7 +296,10 @@ export default function SowPreviewPage() {
                   <dd className="mt-0.5 leading-relaxed text-ink-secondary">
                     Optional pre-invoice preview spins up on a temporary staging
                     path with your logo and 1 anonymized test fixture so you see
-                    the working intake flow prior to payment. {paymentNote}
+                    the working intake flow prior to payment. Sample files sent
+                    for teardowns or 24h Rescue must be pre-anonymized (no
+                    personal names, phone numbers, or personal IDs).{" "}
+                    {paymentNote}
                   </dd>
                 </div>
                 <div className="border-l-2 border-accent pl-3">
