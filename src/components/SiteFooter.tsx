@@ -32,9 +32,10 @@ export function SiteFooter() {
               Reg. (EU) 2023/1115 · Reg. (EU) 2025/40
             </p>
             <p className="max-w-sm text-sm leading-relaxed text-obsidian-muted">
-              We build custom, self-hosted EUDR &amp; PPWR client portals for EU
-              compliance consultancies, customs brokers, and EPR Authorised
-              Representatives, deployed on your domain with full ownership.
+              We build custom, self-hosted EUDR &amp; PPWR portals for direct EU
+              importers, brand owners, compliance consultancies, customs brokers,
+              and EPR Authorised Representatives, deployed on your domain with
+              full ownership.
             </p>
             <p className="font-mono text-xs text-obsidian-muted">
               {siteConfig.timezoneLabel}
