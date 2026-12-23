@@ -19,7 +19,7 @@ import {
 const PAGE_PATH = "/eudr/taric-checker/";
 const PAGE_TITLE = "EUDR TARIC Document Code Checker (C716-Y196)";
 const PAGE_DESCRIPTION =
-  "Interactive decision tree (0 cookies by default) covering all 11 EU EUDR TARIC document codes (C716, C717, Y129, Y132, Y133, Y141, Y142, Y188, Y190, Y191, Y196).";
+  "Interactive EUDR TARIC checker (0 cookies by default) for all 11 EU customs codes: C716, C717, Y129, Y132, Y133, Y141, Y142, Y188, Y190, Y191 & Y196.";
 
 export const metadata: Metadata = buildPageMetadata({
   title: PAGE_TITLE,
@@ -106,6 +106,10 @@ export default function TaricCheckerPage() {
             code (C716, C717, or Y129 through Y196) likely applies to your
             customs declaration. Runs entirely in your browser with 0 cookies by
             default and zero server uploads.
+          </p>
+          <p className="mt-4 rounded-sm border border-rule bg-recessed/60 px-3 py-1.5 font-mono text-[10.5px] text-ink-secondary">
+            Statutory references verified against EUR-Lex: 23 Dec 2026 ·
+            Software engineering utility only, not legal advice.
           </p>
         </header>
 
@@ -201,7 +205,10 @@ export default function TaricCheckerPage() {
               </h2>
               <p className="text-xs leading-relaxed text-ink-secondary">
                 Drop any GeoJSON file into our zero-upload browser workbench (0 B
-                sent to servers) or browse our 10 supplier error fix checklists.
+                sent to servers), book a 24h EUDR Emergency Batch Rescue (€950,
+                up to 500 anonymized plots; 100% credited to Dual/Fast-Track/Std
+                within 30 days, capped at €950 on €1,490 Intro Single), or
+                browse our 10 supplier error fix checklists.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -210,6 +217,13 @@ export default function TaricCheckerPage() {
                 className="inline-flex items-center gap-1.5 rounded-sm bg-ink px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-ink-hover"
               >
                 <span>Open EUDR Pre-Flight Demo</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/#book"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-accent/40 bg-accent-soft px-4 py-2.5 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-sheet"
+              >
+                <span>24h EUDR Rescue (€950)</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
