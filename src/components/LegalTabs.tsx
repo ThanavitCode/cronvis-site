@@ -203,9 +203,10 @@ export function LegalTabs() {
                     </strong>{" "}
                     prospective B2B buyers can test the live browser-only EUDR
                     &amp; PPWR workbenches in their firm&apos;s palette and
-                    request an optional 15-minute review on one anonymized
-                    supplier file (live screenshare or 3-minute walkthrough
-                    video) prior to signing any SOW.
+                    request an optional 15-minute review on one anonymized,
+                    non-PII supplier file (strip personal names, phone numbers,
+                    emails, and personal IDs before sending; live screenshare or
+                    3-minute walkthrough video) prior to signing any SOW.
                   </li>
                   <li>
                     <strong className="font-semibold text-ink">
@@ -240,9 +241,26 @@ export function LegalTabs() {
                     </strong>{" "}
                     standalone non-software technical formatting deliverable
                     only (zero legal sign-off or compliance verdict), billed
-                    100% upfront via Wise EUR bank transfer. 100% of the rescue
-                    fee is credited toward a full branded portal SOW signed and
-                    cleared within 30 calendar days.
+                    100% upfront via Wise EUR bank transfer.{" "}
+                    <strong className="font-semibold text-ink">
+                      Non-PII intake requirement:
+                    </strong>{" "}
+                    clients must anonymize sample or rescue files before
+                    emailing them (strip personal names, phone numbers, emails,
+                    and personal IDs; replace with opaque supplier/plot codes).{" "}
+                    <strong className="font-semibold text-ink">
+                      30-day upgrade credit rule:
+                    </strong>{" "}
+                    100% of the rescue fee credits toward a Dual-Module (€
+                    {pricing.dualModule.toLocaleString("en-IE")}), Priority
+                    Fast-Track (€2,490 / €4,400), Standard Single (
+                    {pricing.portalStandardRange}), or Custom (€
+                    {pricing.customApp.toLocaleString("en-IE")}) portal SOW
+                    signed and cleared within 30 calendar days. Toward a €
+                    {pricing.portal.toLocaleString("en-IE")} Introductory
+                    Single-Module cohort build, credit caps at €950 (preserving
+                    a €540 minimum branding, configuration &amp;
+                    repository-handoff fee).
                   </li>
                   <li>
                     <strong className="font-semibold text-ink">
