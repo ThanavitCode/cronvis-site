@@ -110,13 +110,13 @@ export default function SelfHostedVsSaasGuidePage() {
             Self-Hosted vs. SaaS EUDR &amp; PPWR Portals: 5-Year Decision Guide
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-secondary">
-            EU compliance consultancies, customs brokers, and EPR Authorised
-            Representatives face a clear architectural choice before collecting
-            supplier GeoJSON boundaries and packaging BOMs at scale: rent a
-            multi-tenant SaaS subscription every month, or own a zero-upload
-            browser portal deployed on your firm&apos;s own domain. Here is how
-            the five-year economics, GDPR obligations, and supplier friction
-            compare.
+            Direct EU importers, brand owners, compliance consultancies, customs
+            brokers, and EPR Authorised Representatives face a clear
+            architectural choice before collecting supplier GeoJSON boundaries
+            and packaging BOMs at scale: rent a multi-tenant SaaS subscription
+            every month, or own a zero-upload browser portal deployed on your
+            organization&apos;s own domain. Here is how the five-year economics,
+            GDPR obligations, and supplier friction compare.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] text-ink-muted">
             <span>Reading time: ~6 min</span>
@@ -207,6 +207,51 @@ export default function SelfHostedVsSaasGuidePage() {
             schema update packs over 5 years.
           </p>
 
+          <div className="mt-4 rounded-sm border border-rule bg-sheet p-4 text-xs leading-relaxed text-ink-secondary">
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-brass">
+              Standard Tiers, Priority Fast-Track &amp; 24h Emergency Rescue
+            </p>
+            <p className="mt-1.5">
+              Standard one-time builds:{" "}
+              <strong className="font-semibold text-ink tabular-nums">
+                €1,490
+              </strong>{" "}
+              Single-Module,{" "}
+              <strong className="font-semibold text-ink tabular-nums">
+                €3,200
+              </strong>{" "}
+              Dual EUDR + PPWR, or{" "}
+              <strong className="font-semibold text-ink tabular-nums">
+                €9,500
+              </strong>{" "}
+              Custom Multi-Workspace (excl. VAT). Need urgent delivery?{" "}
+              <Link
+                href="/scope/?tier=portal&rush=express"
+                className="font-semibold text-accent underline decoration-rule-strong underline-offset-2 hover:decoration-accent"
+              >
+                Priority 48–72h Fast-Track
+              </Link>{" "}
+              is{" "}
+              <span className="font-mono tabular-nums text-ink">€2,490</span>{" "}
+              Single /{" "}
+              <span className="font-mono tabular-nums text-ink">€4,400</span>{" "}
+              Dual (same-day assets &amp; cleared Wise EUR transfer). For an
+              immediate filing crunch, our{" "}
+              <Link
+                href="/#book"
+                className="font-semibold text-accent underline decoration-rule-strong underline-offset-2 hover:decoration-accent"
+              >
+                24h Emergency Batch Rescue
+              </Link>{" "}
+              formats 1 batch at{" "}
+              <span className="font-mono tabular-nums text-ink">€950</span> EUDR
+              (up to 500 plots) or{" "}
+              <span className="font-mono tabular-nums text-ink">€1,490</span>{" "}
+              PPWR (up to 10 SKUs), with 100% credited toward a full branded
+              portal SOW signed within 30 calendar days.
+            </p>
+          </div>
+
           <div
             tabIndex={0}
             role="region"
@@ -224,7 +269,7 @@ export default function SelfHostedVsSaasGuidePage() {
               <tbody className="divide-y divide-rule-subtle align-top">
                 <tr className="hover:bg-paper/60">
                   <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">Source code &amp; IP ownership</th>
-                  <td className="px-4 py-3 text-ink-secondary">100% handed over to your firm; any developer can inspect or maintain the codebase.</td>
+                  <td className="px-4 py-3 text-ink-secondary">100% handed over to your organization; any developer can inspect or maintain the codebase.</td>
                   <td className="px-4 py-3 text-ink-secondary">Vendor-owned proprietary software; access ends the day subscription billing stops.</td>
                 </tr>
                 <tr className="hover:bg-paper/60">
@@ -273,8 +318,8 @@ export default function SelfHostedVsSaasGuidePage() {
             questionnaires before a single file can be tested.
           </p>
           <p className="text-sm leading-relaxed text-ink-secondary">
-            On a default Cronvis static portal hosted on your firm&apos;s own
-            domain, processing happens strictly in browser memory with{" "}
+            On a default Cronvis static portal hosted on your organization&apos;s
+            own domain, processing happens strictly in browser memory with{" "}
             <strong className="font-semibold text-ink">
               0 B uploaded to vendor servers
             </strong>
@@ -304,8 +349,8 @@ export default function SelfHostedVsSaasGuidePage() {
             A white-label portal under your own domain removes both barriers at
             once: suppliers open a clean link with zero login walls, validate or
             assemble their draft pack locally, and send only the verified file
-            back through the channel your firm already trusts (encrypted email,
-            SFTP, or your existing client DMS).
+            back through the channel your organization already trusts (encrypted
+            email, SFTP, or your existing client DMS).
           </p>
         </section>
 
@@ -329,8 +374,8 @@ export default function SelfHostedVsSaasGuidePage() {
           <div className="rounded-sm border border-rule border-l-2 border-l-accent bg-sheet p-4 text-xs leading-relaxed text-ink-secondary">
             <p className="font-semibold text-ink">When to rent SaaS instead</p>
             <p className="mt-1">
-              We recommend renting a full SaaS platform if your firm needs
-              automated email chasing campaigns across hundreds of non-EU
+              We recommend renting a full SaaS platform if your organization
+              needs automated email chasing campaigns across hundreds of non-EU
               suppliers, continuous satellite deforestation monitoring, or a
               hosted multi-entity database without managing any internal domain
               or static hosting. Our portals shine as the owned, branded intake
