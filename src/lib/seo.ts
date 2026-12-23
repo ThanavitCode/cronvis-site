@@ -77,6 +77,25 @@ export function buildRootJsonLd(): string {
     .map((u) => u.trim())
     .filter((u) => u.length > 0 && !isPlaceholderUrl(u));
 
+  const linkedinUrl = (siteConfig.socials.linkedin ?? "").trim();
+  const hasLinkedin = linkedinUrl.length > 0 && !isPlaceholderUrl(linkedinUrl);
+
+  const founder: Record<string, unknown> = {
+    "@type": "Person",
+    "@id": `${BASE_URL}/#founder`,
+    name: siteConfig.founderName,
+    url: `${BASE_URL}/about/`,
+    jobTitle: "Founder & Software Engineer",
+    image: `${BASE_URL}/images/founder-thanavit.webp`,
+    worksFor: {
+      "@id": `${BASE_URL}/#organization`,
+    },
+  };
+
+  if (hasLinkedin) {
+    founder.sameAs = [linkedinUrl];
+  }
+
   const organization: Record<string, unknown> = {
     "@type": "Organization",
     "@id": `${BASE_URL}/#organization`,
@@ -90,10 +109,7 @@ export function buildRootJsonLd(): string {
       height: 512,
     },
     email: siteConfig.email,
-    founder: {
-      "@type": "Person",
-      name: siteConfig.founderName,
-    },
+    founder,
     address: {
       "@type": "PostalAddress",
       streetAddress: "Inkilänmäenkatu 23 D 41",
@@ -271,6 +287,11 @@ export interface ArticleSchemaInput {
 }
 
 export function buildArticleJsonLd(input: ArticleSchemaInput): string {
+  const linkedinUrl = (siteConfig.socials.linkedin ?? "").trim();
+  const hasLinkedin =
+    linkedinUrl.length > 0 &&
+    !/yourdomain\.com|your-handle|\[YOUR\s+/i.test(linkedinUrl);
+
   return serializeJsonLd({
     "@context": "https://schema.org",
     "@type": input.type ?? "TechArticle",
@@ -284,9 +305,11 @@ export function buildArticleJsonLd(input: ArticleSchemaInput): string {
     datePublished: input.datePublished,
     dateModified: input.dateModified,
     author: {
-      "@type": "Organization",
-      name: siteConfig.brandName,
+      "@type": "Person",
+      "@id": `${BASE_URL}/#founder`,
+      name: siteConfig.founderName,
       url: `${BASE_URL}/about/`,
+      ...(hasLinkedin ? { sameAs: [linkedinUrl] } : {}),
     },
     publisher: {
       "@id": `${BASE_URL}/#organization`,
