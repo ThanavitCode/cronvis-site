@@ -6,7 +6,7 @@ import { LegalTabs } from "@/components/LegalTabs";
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms, Privacy & Imprint",
   description:
-    "Engineering-only scope boundaries, liability cap, regulatory disclaimer, consent-first GDPR privacy disclosure (0 cookies by default), and Kuopio, Finland § 5 DDG imprint.",
+    "Engineering-only terms, disclaimer, GDPR privacy (0 cookies by default, Consent Mode v2), and Kuopio, Finland § 5 DDG imprint.",
   path: "/legal/",
 });
 
