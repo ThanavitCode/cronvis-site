@@ -306,7 +306,7 @@ export function CalendarBookingWidget() {
     <div className="min-w-0 rounded-sm border border-obsidian-rule bg-obsidian-raised p-5 text-obsidian-ink sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-obsidian-rule pb-3.5">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-brass-light">
-          Zero-Cookie Request · Reply in 1 Business Day
+          0 Cookies by Default · Reply in 1 Business Day
         </p>
         <span className="font-mono text-[11px] text-obsidian-muted">
           EU CET/CEST (Finland &amp; Thailand team)
@@ -495,7 +495,7 @@ export function CalendarBookingWidget() {
             />
             <span>
               Optional (Art. 6(1)(a) GDPR): allow measuring this search-ad click
-              (Ad Personalization stays Denied; zero cookies).
+              (Ad Personalization stays Denied; 0 cookies by default).
             </span>
           </label>
         )}
@@ -609,7 +609,7 @@ export function CalendarBookingWidget() {
       )}
 
       <p className="mt-3 text-[11px] leading-relaxed text-obsidian-muted">
-        Zero cookies: only the contact fields you click Send on are transmitted
+        0 cookies by default: only the fields you Send are transmitted
         to{" "}
         <span className="font-mono text-obsidian-ink">{siteConfig.email}</span>.
         Never paste confidential farmer coordinates or BOMs here.
