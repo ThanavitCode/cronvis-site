@@ -4,7 +4,7 @@ import { ArrowRight, Check, FileCheck2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PrintPageButton } from "@/components/PrintPageButton";
 import { siteConfig } from "@/config/site";
-import { BOFU_DATE_MODIFIED, BOFU_DATE_PUBLISHED } from "@/data/bofu-seo";
+import { BOFU_DATE_PUBLISHED } from "@/data/bofu-seo";
 import { buildArticleJsonLd, buildPageMetadata } from "@/lib/seo";
 
 const PAGE_PATH = "/sow-preview/";
@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
   path: PAGE_PATH,
   ogType: "article",
   publishedTime: BOFU_DATE_PUBLISHED,
-  modifiedTime: BOFU_DATE_MODIFIED,
+  modifiedTime: "2026-12-23",
 });
 
 const fmt = (n: number) => n.toLocaleString("en-IE");
@@ -35,7 +35,7 @@ export default function SowPreviewPage() {
     path: PAGE_PATH,
     image: `${baseUrl}/opengraph-image.png`,
     datePublished: BOFU_DATE_PUBLISHED,
-    dateModified: BOFU_DATE_MODIFIED,
+    dateModified: "2026-12-23",
     about: [
       "Statement of Work",
       "Software Acceptance Checklist",
@@ -110,7 +110,7 @@ export default function SowPreviewPage() {
                 Statement of Work &amp; Staging Acceptance Checklist
               </h1>
               <p className="font-mono text-[11px] text-ink-muted">
-                Specimen Rev. 2.1 · Updated 22 Dec 2026 · Non-binding preview until countersigned
+                Specimen Rev. 2.2 · Updated 23 Dec 2026 · Non-binding preview until countersigned
               </p>
             </div>
             <PrintPageButton label="Print / Save SOW PDF" />
@@ -291,27 +291,39 @@ export default function SowPreviewPage() {
               <dl className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-2.5 text-xs sm:grid-cols-2 print:grid-cols-2">
                 <div className="border-l-2 border-accent pl-3">
                   <dt className="font-semibold text-ink">
-                    Staging-First Proof Before Invoice
+                    Pre-Invoice Branded Preview &amp; SOW Proof (€0)
                   </dt>
                   <dd className="mt-0.5 leading-relaxed text-ink-secondary">
-                    Optional pre-invoice preview spins up on a temporary staging
-                    path with your logo and 1 anonymized test fixture so you see
-                    the working intake flow prior to payment. Sample files sent
-                    for teardowns or 24h Rescue must be pre-anonymized (no
-                    personal names, phone numbers, or personal IDs).{" "}
-                    {paymentNote}
+                    Verify €0 proof before signing any paid invoice: live{" "}
+                    <code className="font-mono text-[10.5px] text-ink">?brand=</code>{" "}
+                    preview in your palette, public{" "}
+                    <Link
+                      href="/trust/"
+                      className="text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover"
+                    >
+                      /trust/ zero-egress self-test
+                    </Link>
+                    , CycloneDX SBOM &amp; offline SHA-256 specimen ZIP, plus an
+                    optional 3-minute teardown on 1 anonymized non-PII file.
+                    Paid build SOWs bill 100% upfront before the sprint clock
+                    starts. {paymentNote}
                   </dd>
                 </div>
                 <div className="border-l-2 border-accent pl-3">
                   <dt className="font-semibold text-ink">
-                    5-Business-Day Cure &amp; On-Time Refund Clause
+                    5-Business-Day Cure, Pre-IP Refund &amp; On-Time Clause
                   </dt>
                   <dd className="mt-0.5 leading-relaxed text-ink-secondary">
-                    Documented material defects against this checklist carry a
-                    5-business-day cure period. If we miss the agreed staging date
-                    after receiving signed SOW, cleared payment, and all intake
-                    assets, client may cancel prior to staging delivery for a
-                    refund of unstarted or undelivered work.
+                    Documented material non-conformances against AC-01 through
+                    AC-05 carry a 5-business-day cure period. If a verified
+                    material defect remains uncured after 5 business days{" "}
+                    <em>prior to private GitHub repository &amp; IP transfer</em>
+                    , client may cancel before handover for a{" "}
+                    <strong className="font-semibold text-ink">100% refund</strong>.
+                    If we miss the agreed staging date after signed SOW, cleared
+                    payment, and intake assets, client may cancel prior to
+                    staging delivery for a refund of unstarted or undelivered
+                    work.
                   </dd>
                 </div>
                 <div className="border-l-2 border-brass pl-3">
@@ -337,6 +349,23 @@ export default function SowPreviewPage() {
                   </dd>
                 </div>
               </dl>
+              <div className="mt-3 rounded-sm border border-accent/40 bg-paper/70 p-3.5 text-xs leading-relaxed text-ink-secondary print:p-2.5">
+                <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-accent">
+                  SEPA VoP (EU 2024/886) Pre-Wire Clarity &amp; 5-Step Payment Safety
+                </p>
+                <p className="mt-1">
+                  Every invoice supplies exact Wise legal payee name details and
+                  a Wise Account Ownership PDF before wire so your finance desk
+                  can confirm an exact Verification of Payee (SEPA VoP) match:
+                </p>
+                <ol className="mt-1.5 list-decimal space-y-0.5 pl-4 text-[11px] print:text-[10px]">
+                  <li>Verify €0 proof first (live preview, teardown &amp; public <Link href="/trust/" className="text-accent underline-offset-2 hover:underline">/trust/</Link> self-test).</li>
+                  <li>Inspect CycloneDX SBOM &amp; offline <a href="/trust/cronvis-synthetic-audit-specimen.zip" download className="text-accent underline-offset-2 hover:underline">SHA-256 Specimen ZIP</a>.</li>
+                  <li>Countersign fixed-fee SOW locking criteria AC-01 through AC-05.</li>
+                  <li>Confirm exact legal payee name via SEPA VoP + Wise Account Ownership PDF before wiring EUR.</li>
+                  <li>Verify staging against AC-01 to AC-05 (5-day cure or 100% pre-IP refund) before private GitHub repo transfer.</li>
+                </ol>
+              </div>
             </section>
 
             {/* Staging Acceptance Checklist */}
