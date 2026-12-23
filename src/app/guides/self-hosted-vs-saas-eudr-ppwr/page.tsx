@@ -247,8 +247,12 @@ export default function SelfHostedVsSaasGuidePage() {
               <span className="font-mono tabular-nums text-ink">€950</span> EUDR
               (up to 500 plots) or{" "}
               <span className="font-mono tabular-nums text-ink">€1,490</span>{" "}
-              PPWR (up to 10 SKUs), with 100% credited toward a full branded
-              portal SOW signed within 30 calendar days.
+              PPWR (up to 10 SKUs). Within 30 calendar days, 100% credits
+              toward Dual-Module (€3,200), Priority Fast-Track (€2,490 /
+              €4,400), Standard Single (€2,400–€2,800), or Custom (€9,500)
+              builds; toward an €1,490 Introductory Single-Module build, credit
+              caps at €950 (preserving a €540 minimum branding, configuration
+              &amp; repository-handoff fee).
             </p>
           </div>
 
