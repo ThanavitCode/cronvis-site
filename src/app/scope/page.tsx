@@ -138,7 +138,10 @@ export default function ScopePage() {
                 </p>
                 <p>
                   Technical formatting only (no legal sign-off); 100% credited
-                  toward a full branded portal SOW signed within 30 calendar days.
+                  toward Dual-Module (€3,200), Fast-Track (€2,490 / €4,400),
+                  Standard Single (€2,400–€2,800), or Custom (€9,500) SOWs
+                  within 30 calendar days. Capped at €950 toward the €1,490
+                  Intro Single tier (€540 minimum branded handover fee).
                 </p>
               </dd>
             </div>
