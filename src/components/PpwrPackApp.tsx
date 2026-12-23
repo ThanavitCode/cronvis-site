@@ -2,6 +2,8 @@
 
 import {
   type KeyboardEvent,
+  Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -41,6 +43,7 @@ import { siteConfig } from "@/config/site";
 import { WhiteLabelBar } from "@/components/WhiteLabelBar";
 import { DemoLockedRegion, DemoWatermarkOverlay } from "@/components/DemoGating";
 import { DemoTeardownDrawer } from "@/components/DemoTeardownDrawer";
+import { SpecimenAndPreviewBar } from "@/components/SpecimenAndPreviewBar";
 import { PpwrAnnexPreview } from "@/components/PpwrAnnexPreview";
 import { RegulatorySourcesDrawer } from "@/components/RegulatorySourcesDrawer";
 import { PPWR_PRESETS } from "@/lib/ppwr/presets";
@@ -102,8 +105,45 @@ function isRealValue(val: string): boolean {
   return true;
 }
 
-export function PpwrPackApp() {
+interface PpwrUrlParamsState {
+  brand: string;
+  color: string;
+  cleanPreview: boolean;
+  tab: string;
+}
+
+const EMPTY_PPWR_URL_PARAMS: PpwrUrlParamsState = {
+  brand: "",
+  color: "",
+  cleanPreview: false,
+  tab: "",
+};
+
+function PpwrUrlParamSync({
+  onSync,
+}: {
+  onSync: (params: PpwrUrlParamsState) => void;
+}) {
   const searchParams = useSearchParams();
+  const brand = sanitizeBrandName(searchParams.get("brand"));
+  const color =
+    sanitizeHexColor(searchParams.get("color")) ||
+    parseLegacyPresetColor(searchParams.get("preset"));
+  const cleanPreview = searchParams.get("preview") === "clean";
+  const tab = (searchParams.get("tab") ?? "").trim().toLowerCase();
+
+  useEffect(() => {
+    onSync({ brand, color, cleanPreview, tab });
+  }, [brand, color, cleanPreview, tab, onSync]);
+
+  return null;
+}
+
+export function PpwrPackApp() {
+  const [urlParams, setUrlParams] = useState<PpwrUrlParamsState>(
+    EMPTY_PPWR_URL_PARAMS,
+  );
+  const appliedTabRef = useRef<string>("");
   const storedWhiteLabelRaw = useSyncExternalStore(
     subscribeStoredWhiteLabel,
     getStoredWhiteLabelRaw,
@@ -113,11 +153,9 @@ export function PpwrPackApp() {
     () => parseStoredWhiteLabel(storedWhiteLabelRaw),
     [storedWhiteLabelRaw],
   );
-  const urlBrand = sanitizeBrandName(searchParams.get("brand"));
-  const urlColor =
-    sanitizeHexColor(searchParams.get("color")) ||
-    parseLegacyPresetColor(searchParams.get("preset"));
-  const cleanPreview = searchParams.get("preview") === "clean";
+  const urlBrand = urlParams.brand;
+  const urlColor = urlParams.color;
+  const cleanPreview = urlParams.cleanPreview;
   const [brandOverride, setBrandOverride] = useState<string | null>(null);
   const [colorOverride, setColorOverride] = useState<string | null>(null);
   const customBrand =
@@ -145,12 +183,27 @@ export function PpwrPackApp() {
   const [form, setForm] = useState<PpwrFormState>(PPWR_PRESETS[0].state);
   const [activePresetId, setActivePresetId] = useState<string>(PPWR_PRESETS[0].id);
   const [isModified, setIsModified] = useState<boolean>(false);
-  const [rightTab, setRightTab] = useState<RightTab>(() => {
-    const t = searchParams.get("tab");
-    return t === "draft" || t === "export" ? t : "checks";
-  });
+  const [rightTab, setRightTab] = useState<RightTab>("checks");
   const [toastMessage, setToastMessage] = useState<string>("");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleUrlSync = useCallback((next: PpwrUrlParamsState) => {
+    setUrlParams((prev) =>
+      prev.brand === next.brand &&
+      prev.color === next.color &&
+      prev.cleanPreview === next.cleanPreview &&
+      prev.tab === next.tab
+        ? prev
+        : next,
+    );
+    if (
+      (next.tab === "draft" || next.tab === "export" || next.tab === "checks") &&
+      next.tab !== appliedTabRef.current
+    ) {
+      appliedTabRef.current = next.tab;
+      setRightTab(next.tab);
+    }
+  }, []);
 
   const displayBrand = customBrand.trim() || DEFAULT_WHITE_LABEL.brandName;
   const displayDomain = deriveBrandDomain(
@@ -599,6 +652,15 @@ export function PpwrPackApp() {
 
   return (
     <div className="space-y-6 print:space-y-0">
+      <Suspense fallback={null}>
+        <PpwrUrlParamSync onSync={handleUrlSync} />
+      </Suspense>
+      <SpecimenAndPreviewBar
+        module="ppwr"
+        defaultBrand={customBrand}
+        defaultColor={customColor}
+      />
+
       {/* Docked White-Label Bar + Portal Frame */}
       <div>
         <div className="no-print [&>*:first-child]:rounded-t-md [&>*:first-child]:rounded-b-none [&>*:first-child]:border-b-0 [&>*:first-child]:shadow-none">
@@ -727,6 +789,61 @@ export function PpwrPackApp() {
               </p>
             </div>
           )}
+
+          {/* I1 <10 min Readiness Scorecard Banner */}
+          <div className="no-print flex flex-col gap-3 border-b border-rule bg-accent-soft/45 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-0.5 text-xs">
+              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.09em] text-accent">
+                PPWR Readiness Scorecard · 12 Feb 2027 Cliff
+              </p>
+              <p className="text-ink">
+                <strong className="font-semibold">
+                  Art. 12(9):{" "}
+                  {form.hasPrintedGreenDot
+                    ? "Action Due (Green Dot)"
+                    : "Clear"}
+                </strong>{" "}
+                ·{" "}
+                <strong className="font-semibold">
+                  PFAS Art. 5(5):{" "}
+                  {form.contactCategory === "food-contact"
+                    ? "Cap Active"
+                    : "N/A"}
+                </strong>{" "}
+                ·{" "}
+                <strong className="font-semibold tabular-nums">
+                  Annex VIII: {derived.completedCount}/{derived.totalChecks} (
+                  {derived.completionPct}%)
+                </strong>
+              </p>
+              <p className="text-[11px] text-ink-muted">
+                24h PPWR Rescue (€1,490, up to 10 SKUs) credits 100% toward
+                Dual/Fast-Track/Std within 30d (capped at €950 on €1,490 Intro
+                Single).
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <Link
+                href="/ppwr/art-12-9-checker/"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-accent/45 bg-sheet px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-sheet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <span>Art. 12(9) &amp; QR Checker</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/#book"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-ink px-3 py-1.5 text-xs font-semibold text-sheet transition-colors hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <span>24h PPWR Rescue (€1,490)</span>
+              </Link>
+              <Link
+                href={`/scope/?mods=ppwr${scopeFirmSuffix}`}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-recessed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <span>5-Day Portal (€1,490)</span>
+              </Link>
+            </div>
+          </div>
 
           <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:items-start lg:gap-8 print:block print:p-0">
             {/* Left Form: Hairline 01–04 Left-Gutter Sections (Hidden on Print) */}
@@ -1991,6 +2108,12 @@ export function PpwrPackApp() {
                             digital carrier (Art. 12(5)); Green Dot/DigiDot
                             requires a valid PRO license.
                           </p>
+                          <Link
+                            href="/ppwr/art-12-9-checker/"
+                            className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-status-fix underline decoration-status-fix/45 underline-offset-4 hover:decoration-status-fix"
+                          >
+                            Run Art. 12(9) Conflict &amp; GS1 QR Checker →
+                          </Link>
                         </div>
                       </div>
                     )}
@@ -2014,13 +2137,13 @@ export function PpwrPackApp() {
                     <DemoLockedRegion
                       compact
                       title="Country-Specific Rule Matrix"
-                      description="Member-State language mandates and 2027-2030 roadmap controls unlock on your deployed portal."
+                      description="Member-State language mandates and traceability workflows unlock on your deployed portal."
                       ctaHref="#demo-teardown"
                       ctaLabel="Free 3-Min Teardown"
                     >
                       <div className="space-y-1.5 border-t border-rule pt-3 text-ink-secondary">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-ink">
-                          Language, Traceability &amp; 2030 Roadmap
+                          Language, Traceability &amp; Corrective Action
                         </p>
                         <p className="leading-relaxed text-ink">
                           {derived.languageRule}
@@ -2035,20 +2158,6 @@ export function PpwrPackApp() {
                         </p>
                         <p className="text-[11px] leading-relaxed">
                           <strong className="font-semibold text-ink">
-                            2027–2030 Milestones:
-                          </strong>{" "}
-                          12 Feb 2027 (Art. 68 penalties &amp; Art. 12(9) artwork);
-                          1 Jan 2028 (Art. 6 recyclability design acts due); Art.
-                          12(1) harmonized sorting labels (24 mo post-act or 12 Aug
-                          2028 latest); Art. 10(2) double-wall/false-bottom rules
-                          apply 1 Jan 2030 (per OJ C/2026/3084); Art. 6 A/B/C
-                          grades apply 1 Jan 2030 or 24 mo post-act (latest); Art.
-                          7(1) plastic PCR (30% PET / 10% non-PET contact-sens. /
-                          30% SUP / 35% other) applies 1 Jan 2030 or 3 yrs post-act
-                          (latest).
-                        </p>
-                        <p className="text-[11px] leading-relaxed">
-                          <strong className="font-semibold text-ink">
                             Art. 15(8) Corrective Action:
                           </strong>{" "}
                           If packaging placed on the market is not in conformity
@@ -2058,6 +2167,23 @@ export function PpwrPackApp() {
                         </p>
                       </div>
                     </DemoLockedRegion>
+
+                    <div className="space-y-1.5 rounded-sm border border-rule bg-paper/70 px-3 py-2.5 text-[11px] leading-relaxed text-ink-secondary">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-brass">
+                        Public Statutory Milestones (2027-2030 · Reg. (EU) 2025/40)
+                      </p>
+                      <p>
+                        12 Feb 2027 (Art. 68 penalties &amp; Art. 12(9) artwork);
+                        1 Jan 2028 (Art. 6 recyclability design acts due); Art.
+                        12(1) harmonized sorting labels (24 mo post-act or 12 Aug
+                        2028 latest); Art. 10(2) double-wall/false-bottom rules
+                        apply 1 Jan 2030 (per OJ C/2026/3084); Art. 6 A/B/C
+                        grades apply 1 Jan 2030 or 24 mo post-act (latest); Art.
+                        7(1) plastic PCR (30% PET / 10% non-PET contact-sens. /
+                        30% SUP / 35% other) applies 1 Jan 2030 or 3 yrs post-act
+                        (latest).
+                      </p>
+                    </div>
                   </div>
                 </div>
 
