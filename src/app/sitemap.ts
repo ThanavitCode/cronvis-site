@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/guides/eudr-traces-nt-geojson-errors/",
     "/guides/ppwr-article-16-annex-viii-guide/",
     "/guides/self-hosted-vs-saas-eudr-ppwr/",
+    "/trust/",
     "/about/",
     "/brief/",
     "/scope/",

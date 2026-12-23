@@ -29,7 +29,7 @@ const FAQS: FaqItem[] = [
     question:
       "Why won’t your EUDR tool auto-pad 4-decimal GPS pins or convert >4 ha Points into polygons?",
     answer:
-      "Because zero-padding 4-decimal coordinates (≈11.1 m) to 6 decimals (≈0.11 m) or fabricating a polygon around a >4 ha Point falsifies EUDR Art. 9 / Art. 2(28) accuracy and creates severe statutory and criminal exposure under Directive (EU) 2024/1203. Instead, our tool flags them as BLOCKED and generates a supplier rejection CSV and plain-language fix-request email, while strictly preserving already-measured trailing zeros from raw text.",
+      "Because zero-padding 4-decimal coordinates (≈11.1 m) to 6 decimals (≈0.11 m) or fabricating a polygon around a >4 ha Point corrupts measured precision and audit traceability, producing unreliable TRACES NT inputs. This software provides deterministic technical validation only, not legal advice: our tool flags those records as BLOCKED and generates a supplier rejection CSV and plain-language fix-request email, while strictly preserving already-measured trailing zeros from raw text.",
   },
   {
     question:
@@ -39,7 +39,7 @@ const FAQS: FaqItem[] = [
   },
   {
     question: "Can you connect the portal directly to TRACES NT?",
-    answer: `Yes, as an optional +€900 add-on to any portal or Dual-Module build (outside the €${fmt(pricing.dualModule)} static cap, or included in the €${fmt(pricing.customApp)} multi-workspace scope) using your firm’s own EU EORI and Acceptance credentials. Because direct TRACES NT submission requires a private EU server rather than browser-only static hosting, we confirm exact interface requirements during scoping before starting. Detailed technical security briefings are shared privately with your firm’s IT team or DPO during scoping or under NDA.`,
+    answer: `Yes, as an optional +€900 add-on to any portal or Dual-Module build (outside the €${fmt(pricing.dualModule)} static cap, or included in the €${fmt(pricing.customApp)} multi-workspace scope) using your organization’s own EU EORI and Acceptance credentials. Because direct TRACES NT submission requires a private EU server rather than browser-only static hosting, we confirm exact interface requirements during scoping before starting. You can inspect our zero-egress architecture, CycloneDX SBOM, and 25-question DPO specification publicly at /trust/.`,
   },
   {
     question:
@@ -48,12 +48,12 @@ const FAQS: FaqItem[] = [
   },
   {
     question: "Do you hold ISO 27001 or SOC 2 certifications?",
-    answer: `No. On static browser-only portals, zero supplier files, coordinates, or packaging BOMs ever reach our servers, enforced directly by browser security controls. On the €${fmt(pricing.customApp)} EU-database multi-workspace tier, the application deploys strictly inside your firm’s own EU infrastructure under your existing certifications and governance. Detailed technical security briefings are shared privately with your firm’s IT team or DPO during scoping or under NDA, and every build transfers the full source code for independent review.`,
+    answer: `No. Cronvis does not hold ISO 27001 or SOC 2 certifications because we deliver self-hosted, client-side static portals rather than operating a multi-tenant cloud SaaS. On static builds, zero supplier files, coordinates, or packaging BOMs ever reach our servers, enforced directly by browser security controls. On the €${fmt(pricing.customApp)} EU-database multi-workspace tier, the application deploys strictly inside your organization’s own EU infrastructure under your existing certifications and governance. Inspect our public Zero-Egress Verification Hub (/trust/), downloadable CycloneDX SBOM, offline SHA-256 Specimen ZIP, and full 25-question DPO specification without signing an NDA.`,
   },
   {
     question:
       "Why 100% upfront, and how are we protected before ownership handoff?",
-    answer: `Three concrete safeguards back every build, billed via a single Wise EUR bank transfer per signed SOW from our EU-registered studio operating across Finland and Thailand: (1) test both live branded workbenches for €0 and book a Free 15-Min Sample-File Review (€0) on one anonymized supplier file before signing; (2) verify every deliverable on a private preview link with a 5-business-day material-defect cure period before full ownership handoff, followed by a 30-calendar-day bug-fix window on all full builds; and (3) our on-time staging commitment lets you cancel prior to staging delivery for a refund of unstarted or undelivered work if we miss the agreed date after receiving the signed SOW, cleared Wise EUR transfer, and required intake assets.`,
+    answer: `Three concrete safeguards back every build, billed via a single Wise EUR bank transfer per signed SOW from our Finland-based engineering studio (Kuopio, Finland & Thailand): (1) test both live branded workbenches for €0 and book a Free 15-Min Sample-File Review (€0) on one anonymized supplier file before signing; (2) verify every deliverable on a private HTTPS staging link with a pre-IP-transfer 5-business-day material-defect cure period before repository handoff, followed by a 30-calendar-day bug-fix window on all full builds; and (3) our on-time staging commitment lets you cancel prior to staging delivery for a 100% refund of unstarted or undelivered work if we miss the agreed date after receiving the signed SOW, cleared Wise EUR transfer, and required intake assets.`,
   },
 ];
 
@@ -246,10 +246,6 @@ export default function HomePage() {
   const principalSocials = (["linkedin", "github"] as const)
     .map((key) => ({ key, url: (siteConfig.socials[key] ?? "").trim() }))
     .filter((entry) => entry.url.length > 0);
-
-  const showProofBand =
-    siteConfig.testimonials.length > 0 ||
-    /^https?:\/\//i.test(siteConfig.walkthroughVideoUrl.trim());
 
   return (
     <div>
@@ -810,6 +806,24 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule bg-recessed/70 px-4 py-2.5 text-xs text-ink-secondary">
+              <span>
+                Prefer inspecting real synthetic outputs offline? Download the
+                unblurred SHA-256 specimen ZIP, cut Wi-Fi, and open{" "}
+                <code className="font-mono text-[11px] text-ink">
+                  VERIFY_AUDIT_PACK.html
+                </code>
+                .
+              </span>
+              <a
+                href="/trust/cronvis-synthetic-audit-specimen.zip"
+                download
+                className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold text-accent underline decoration-rule-strong underline-offset-4 hover:text-accent-hover hover:decoration-accent"
+              >
+                <span>Download Specimen ZIP</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           {/* Dual-Module Reference Capability Strip */}
@@ -916,8 +930,15 @@ export default function HomePage() {
               </div>
               <p className="mt-2 text-xs leading-relaxed text-obsidian-muted">
                 Zero third-party trackers in delivered portals, clear software
-                vs. advisory boundaries, and private IT/DPO NDA security
-                briefings on request.
+                vs. advisory boundaries, plus our public{" "}
+                <Link
+                  href="/trust/"
+                  className="text-obsidian-link underline decoration-obsidian-rule underline-offset-2 hover:text-obsidian-ink"
+                >
+                  /trust/ hub
+                </Link>
+                , downloadable CycloneDX SBOM, and 25-question DPO spec (no NDA
+                required).
               </p>
             </div>
           </div>
@@ -1624,12 +1645,12 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Staging-First Proof, Consultancy Multi-Client Rollout & SOW Preview */}
+          {/* Pre-Invoice Branded Preview, Consultancy Multi-Client Rollout & SOW Preview */}
           <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="flex flex-col justify-between gap-3 rounded-sm border border-rule bg-sheet p-5">
               <div className="space-y-1.5">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-status-pass">
-                  Staging-First Proof Before Invoice · €0
+                  Pre-Invoice Branded Preview &amp; SOW Proof (€0)
                 </p>
                 <p className="font-sans text-sm font-semibold text-ink">
                   Verify our work on your real edge cases before any invoice is
@@ -1638,9 +1659,9 @@ export default function HomePage() {
                 <p className="text-xs leading-relaxed text-ink-secondary">
                   Test both live branded workbenches now and request a Free
                   3-Min File Teardown (no call required) on one anonymized file
-                  at €0. Fixed SOW builds verify every checklist item on private
-                  staging with a 5-business-day cure period before repository
-                  handoff.
+                  at €0. Every paid SOW includes HTTPS staging verification with
+                  a pre-IP-transfer 5-business-day cure period and 100% refund
+                  gate on undelivered work if we miss the agreed date.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -1729,6 +1750,12 @@ export default function HomePage() {
                 managing partner?
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1 font-mono text-xs">
+                <Link
+                  href="/trust/"
+                  className="text-accent underline decoration-rule-strong underline-offset-4 hover:decoration-accent"
+                >
+                  Trust &amp; DPO Hub
+                </Link>
                 <Link
                   href="/legal/#terms"
                   className="text-accent underline decoration-rule-strong underline-offset-4 hover:decoration-accent"
@@ -1860,7 +1887,7 @@ export default function HomePage() {
 
       {/* Band 8: Full-Bleed Obsidian Closing Band (Final Band Above Footer) */}
       <div className="bg-obsidian text-obsidian-ink">
-        {showProofBand && <ProofAndWalkthrough variant="dark" />}
+        <ProofAndWalkthrough variant="dark" />
 
         <section
           id="book"
@@ -1880,6 +1907,19 @@ export default function HomePage() {
                   3-minute branded video teardown, or switch tabs to pick a live
                   15-minute CET review call. Every full build includes staging
                   verification prior to full ownership handoff.
+                </p>
+                <p className="border-l-2 border-brass-light pl-3 text-xs leading-relaxed text-obsidian-ink/90">
+                  Async teardown delivers a screen recording on your anonymized
+                  file in your brand palette within 1 business day by our
+                  Finland/Thailand engineers. Strip supplier or farmer PII
+                  locally first with the{" "}
+                  <Link
+                    href="/trust/#pii-shield"
+                    className="font-mono text-obsidian-link underline decoration-obsidian-rule underline-offset-2 hover:text-obsidian-ink"
+                  >
+                    Browser PII Anonymizer
+                  </Link>
+                  .
                 </p>
                 <p className="font-mono text-xs text-obsidian-muted">
                   1-business-day reply SLA · {siteConfig.timezoneLabel}
