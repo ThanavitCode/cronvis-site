@@ -19,7 +19,7 @@ import {
 const PAGE_PATH = "/eudr/taric-checker/";
 const PAGE_TITLE = "EUDR TARIC Document Code Checker (C716-Y196)";
 const PAGE_DESCRIPTION =
-  "Zero-cookie interactive decision tree covering all 11 EU EUDR TARIC document codes (C716, C717, Y129, Y132, Y133, Y141, Y142, Y188, Y190, Y191, Y196).";
+  "Interactive decision tree (0 cookies by default) covering all 11 EU EUDR TARIC document codes (C716, C717, Y129, Y132, Y133, Y141, Y142, Y188, Y190, Y191, Y196).";
 
 export const metadata: Metadata = buildPageMetadata({
   title: PAGE_TITLE,
@@ -59,7 +59,7 @@ export default function TaricCheckerPage() {
     url: `${baseUrl}${PAGE_PATH}`,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Any (Web Browser)",
-    browserRequirements: "JavaScript enabled; runs 100% locally with 0 cookies",
+    browserRequirements: "JavaScript enabled; runs 100% locally with 0 cookies by default",
     offers: {
       "@type": "Offer",
       price: "0",
@@ -100,11 +100,12 @@ export default function TaricCheckerPage() {
             EUDR TARIC Document Code Checker
           </h1>
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-secondary">
-            Step through movement direction, Annex I HS scope, exemption rules,
-            and operator size to identify which EU EUDR TARIC document code
-            (C716, C717, or Y129 through Y196) likely applies to your customs
-            declaration. Runs entirely in your browser with zero cookies and
-            zero server uploads.
+            Built for direct EU importers, customs brokers, and compliance
+            teams. Step through movement direction, Annex I HS scope, exemption
+            rules, and operator size to identify which EU EUDR TARIC document
+            code (C716, C717, or Y129 through Y196) likely applies to your
+            customs declaration. Runs entirely in your browser with 0 cookies by
+            default and zero server uploads.
           </p>
         </header>
 
