@@ -502,7 +502,7 @@ export function DemoTeardownDrawer({
             />
             <span>
               Optional (Art. 6(1)(a) GDPR): allow measuring this search-ad click
-              (Ad Personalization stays Denied; zero cookies).
+              (Ad Personalization stays Denied; 0 cookies by default).
             </span>
           </label>
         )}
