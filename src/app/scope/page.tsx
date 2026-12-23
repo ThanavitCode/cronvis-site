@@ -28,13 +28,15 @@ export default function ScopePage() {
             Browser-Only Estimator · Wise EUR Fixed Pricing
           </p>
           <h1 className="font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-            Scope Your Self-Hosted Client Portal
+            Scope Your Self-Hosted Compliance Portal
           </h1>
           <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
-            Select your workflows, optional EN / DE / FR / NL client UI, and
-            target timeline. Generate an itemized EUR estimate, optionally pick
-            a 15-minute review slot, and email your scope brief to the Cronvis
-            team in one click.
+            Built for direct EU importers, brand owners, compliance consultancies,
+            customs brokers, and EPR Authorised Representatives. Select your
+            workflows, optional EN / DE / FR / NL supplier- or client-facing UI,
+            and delivery speed to generate an itemized EUR estimate, optionally
+            pick a 15-minute review slot, and email your brief to our team in one
+            click.
           </p>
           <div className="max-w-3xl flex flex-wrap gap-4 pt-1 font-mono text-xs">
             <Link
@@ -66,6 +68,100 @@ export default function ScopePage() {
             <ScopeEstimator />
           </Suspense>
         </div>
+
+        <section
+          aria-labelledby="scope-pricing-overview-heading"
+          className="no-print mt-10 rounded-md border border-rule bg-sheet p-6 sm:p-8"
+        >
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
+            Fixed Pricing &amp; Delivery Summary (EUR, Excl. VAT)
+          </p>
+          <h2
+            id="scope-pricing-overview-heading"
+            className="mt-1.5 font-display text-2xl font-medium tracking-tight text-ink"
+          >
+            Transparent Self-Hosted Builds &amp; Urgent File Rescue
+          </h2>
+          <p className="mt-2 max-w-3xl text-xs leading-relaxed text-ink-secondary sm:text-sm">
+            Every portal deploys on your own domain with 100% source-code ownership,
+            zero per-seat or per-DDS SaaS fees, and browser-only processing for
+            static builds (0 B of supplier files leave local browser memory).
+            Applies equally to direct EU importers and brand owners as well as EU
+            compliance consultancies, customs brokers, and EPR Authorised
+            Representatives.
+          </p>
+          <dl className="mt-5 grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-sm border border-rule bg-paper/60 p-4">
+              <dt className="font-semibold text-ink">Standard Portal Builds</dt>
+              <dd className="mt-1.5 space-y-1 leading-relaxed text-ink-secondary">
+                <p>
+                  <strong className="font-mono tabular-nums text-ink">€1,490</strong>{" "}
+                  Single-Module (EUDR or PPWR, 5 business days).
+                </p>
+                <p>
+                  <strong className="font-mono tabular-nums text-ink">€3,200</strong>{" "}
+                  Dual-Module static bundle cap (7–10 business days).
+                </p>
+                <p>
+                  <strong className="font-mono tabular-nums text-ink">€9,500</strong>{" "}
+                  Custom Multi-Workspace EU web app (3–4 weeks).
+                </p>
+              </dd>
+            </div>
+            <div className="rounded-sm border border-rule bg-paper/60 p-4">
+              <dt className="font-semibold text-ink">
+                Priority 48–72h Fast-Track
+              </dt>
+              <dd className="mt-1.5 space-y-1 leading-relaxed text-ink-secondary">
+                <p>
+                  <strong className="font-mono tabular-nums text-ink">€2,490</strong>{" "}
+                  Single-Module (+€1,000 rush) or{" "}
+                  <strong className="font-mono tabular-nums text-ink">€4,400</strong>{" "}
+                  Dual-Module (+€1,200 rush).
+                </p>
+                <p>
+                  Billed outside the €3,200 standard static cap; requires same-day
+                  kickoff assets and cleared Wise EUR bank transfer.
+                </p>
+              </dd>
+            </div>
+            <div className="rounded-sm border border-brass/50 bg-paper/60 p-4 sm:col-span-2 lg:col-span-1">
+              <dt className="font-semibold text-ink">
+                24h Emergency Batch Rescue
+              </dt>
+              <dd className="mt-1.5 space-y-1 leading-relaxed text-ink-secondary">
+                <p>
+                  <strong className="font-mono tabular-nums text-ink">€950</strong>{" "}
+                  EUDR (up to 500 plots) or{" "}
+                  <strong className="font-mono tabular-nums text-ink">€1,490</strong>{" "}
+                  PPWR (up to 10 SKUs).
+                </p>
+                <p>
+                  Technical formatting only (no legal sign-off); 100% credited
+                  toward a full branded portal SOW signed within 30 calendar days.
+                </p>
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
+            <span>
+              Single 100% upfront EUR invoice via Wise bank transfer only; 30-day
+              bug-fix warranty on portal builds.
+            </span>
+            <Link
+              href="/sow-preview/"
+              className="font-mono text-[11px] font-semibold text-accent underline decoration-rule-strong underline-offset-4 hover:text-accent-hover"
+            >
+              Preview Redacted SOW
+            </Link>
+            <Link
+              href="/#book"
+              className="font-mono text-[11px] font-semibold text-accent underline decoration-rule-strong underline-offset-4 hover:text-accent-hover"
+            >
+              Book 24h Rescue or Review
+            </Link>
+          </p>
+        </section>
       </div>
     </div>
   );
