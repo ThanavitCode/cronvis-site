@@ -1010,6 +1010,45 @@ export default function TrustPage() {
             ))}
           </ol>
 
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-sm border border-rule bg-sheet px-4 py-3 text-xs leading-relaxed text-ink-secondary">
+            <strong className="font-semibold text-ink">
+              Verify Legal Payee &amp; Founder Identity:
+            </strong>
+            <span>
+              Payee{" "}
+              <span className="font-medium text-ink">
+                {siteConfig.founderName}
+              </span>
+            </span>
+            {siteConfig.socials.linkedin && (
+              <>
+                <span aria-hidden="true" className="text-rule-strong">
+                  ·
+                </span>
+                <a
+                  href={siteConfig.socials.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  className="inline-flex items-center gap-1 font-medium text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover hover:decoration-accent"
+                >
+                  <span>LinkedIn Profile</span>
+                  <span aria-hidden="true" className="font-mono text-[11px]">
+                    ↗
+                  </span>
+                </a>
+              </>
+            )}
+            <span aria-hidden="true" className="text-rule-strong">
+              ·
+            </span>
+            <Link
+              href="/about/"
+              className="font-medium text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover hover:decoration-accent"
+            >
+              About &amp; Studio Profile
+            </Link>
+          </p>
+
           <div className="flex flex-wrap items-center gap-3 rounded-sm border border-accent/35 bg-accent-soft/45 p-5">
             <div className="min-w-0 flex-1 space-y-1">
               <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-accent">
