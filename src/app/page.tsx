@@ -1921,6 +1921,36 @@ export default function HomePage() {
                   </Link>
                   .
                 </p>
+                <div className="flex items-start gap-3 rounded-sm border border-obsidian-rule bg-obsidian-raised/70 p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/founder-thanavit.webp"
+                    alt="Thanavit Thongsodsaeng, Founder of Cronvis"
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-10 w-10 shrink-0 rounded-full border border-rule object-cover"
+                  />
+                  <p className="min-w-0 text-xs leading-relaxed text-obsidian-ink/90">
+                    Reviewed within 1 business day by{" "}
+                    <strong className="font-semibold text-obsidian-ink">
+                      {siteConfig.founderName}
+                    </strong>{" "}
+                    (optional 15-min Teams or Google Meet engineer verification
+                    call available on request before any invoice).{" "}
+                    {siteConfig.socials.linkedin && (
+                      <a
+                        href={siteConfig.socials.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer me"
+                        className="font-mono text-obsidian-link underline decoration-obsidian-rule underline-offset-2 hover:text-obsidian-ink"
+                      >
+                        LinkedIn
+                      </a>
+                    )}
+                  </p>
+                </div>
                 <p className="font-mono text-xs text-obsidian-muted">
                   1-business-day reply SLA · {siteConfig.timezoneLabel}
                 </p>
