@@ -12,7 +12,6 @@ import {
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { siteConfig } from "@/config/site";
 import {
-  BOFU_DATE_MODIFIED,
   BOFU_DATE_PUBLISHED,
   TARIC_CODES_DATA,
   TARIC_CODES_MAP,
@@ -42,7 +41,7 @@ export async function generateMetadata({
     ogImageAlt: `${entry.displayCode} EUDR TARIC document code reference guide`,
     ogType: "article",
     publishedTime: BOFU_DATE_PUBLISHED,
-    modifiedTime: BOFU_DATE_MODIFIED,
+    modifiedTime: "2026-12-23",
   });
 }
 
@@ -64,7 +63,7 @@ export default async function TaricCodePage({
     path: pagePath,
     image: `${baseUrl}/images/eudr-traces-nt-preflight.png`,
     datePublished: BOFU_DATE_PUBLISHED,
-    dateModified: BOFU_DATE_MODIFIED,
+    dateModified: "2026-12-23",
     about: [
       `TARIC ${entry.displayCode}`,
       "Regulation (EU) 2023/1115",
@@ -105,6 +104,24 @@ export default async function TaricCodePage({
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-secondary">
             {entry.officialSummary}
+          </p>
+          <p className="mt-4 rounded-sm border border-rule bg-recessed/60 px-3 py-1.5 font-mono text-[10.5px] text-ink-secondary">
+            Last verified against EUR-Lex: 23 Dec 2026
+            {entry.eurLexLinks[0] && (
+              <>
+                {" ("}
+                <a
+                  href={entry.eurLexLinks[0].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover"
+                >
+                  {entry.eurLexLinks[0].label}
+                </a>
+                {")"}
+              </>
+            )}{" "}
+            · Software engineering utility only, not legal advice.
           </p>
         </header>
 
