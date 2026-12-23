@@ -9,8 +9,8 @@ import {
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = siteConfig.domain.replace(/\/$/, "");
-  const updated = new Date("2026-12-22T00:00:00Z");
+  const base = siteConfig.domain.replace(//$/, "");
+  const updated = new Date("2026-12-23T00:00:00.000Z");
 
   const coreRoutes = [
     "/",
