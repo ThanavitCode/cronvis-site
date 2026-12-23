@@ -79,6 +79,7 @@ export function DemoLockedRegion({
         disabled
         aria-disabled="true"
         inert
+        data-nosnippet=""
         className="m-0 min-w-0 w-full border-0 p-0 pointer-events-none select-none opacity-40 blur-[2.5px] grayscale-[15%]"
       >
         {children}
