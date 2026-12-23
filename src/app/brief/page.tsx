@@ -46,6 +46,7 @@ export default function ExecutiveBriefPage() {
   const referenceLinks = [
     { label: "Live EUDR Workbench", href: "/demos/eudr-preflight/" },
     { label: "Live PPWR Workbench", href: "/demos/ppwr-pack/" },
+    { label: "Trust & DPO Verification", href: "/trust/" },
     { label: "Sample SOW & Acceptance", href: "/sow-preview/" },
     { label: "Privacy & GDPR", href: "/legal/#privacy" },
     { label: "Scope Estimator", href: "/scope/" },
@@ -80,7 +81,7 @@ export default function ExecutiveBriefPage() {
               <p className="font-mono text-[11px] text-ink-muted">
                 Built for direct EU importers, brand owners, compliance
                 consultancies, customs brokers, and EPR Authorised
-                Representatives · Effective 18 Dec 2026
+                Representatives · Effective 23 Dec 2026
               </p>
             </div>
             <PrintPageButton label="Print / Save A4 PDF" />
@@ -221,8 +222,23 @@ export default function ExecutiveBriefPage() {
                     packaging BOMs never leave the user&apos;s computer: no
                     vendor sub-processors, no external map-tile calls leaking
                     GPS plots, and private on-device map previews throughout.
-                    Detailed architecture diagrams and security documentation
-                    are shared privately with your IT team or DPO under NDA.
+                    Detailed architecture specs, 25-Q DPO sheet, CycloneDX
+                    SBOM, and offline{" "}
+                    <a
+                      href="/trust/cronvis-synthetic-audit-specimen.zip"
+                      download
+                      className="text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover"
+                    >
+                      SHA-256 Specimen ZIP
+                    </a>{" "}
+                    are openly published at{" "}
+                    <Link
+                      href="/trust/"
+                      className="text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover"
+                    >
+                      cronvis.com/trust/
+                    </Link>{" "}
+                    (no NDA required).
                   </p>
                 </div>
                 <div className="rounded-sm border border-rule bg-paper/50 p-3.5 print:p-2.5">
@@ -253,19 +269,20 @@ export default function ExecutiveBriefPage() {
                   <dd className="mt-0.5 leading-relaxed text-ink-secondary">
                     Verify your live staging portal before ownership transfer
                     (14-calendar-day deemed acceptance; 5-business-day defect
-                    cure). If we miss the agreed staging date after intake,
-                    cancel prior to staging delivery for a refund of unstarted
-                    or undelivered work.
+                    cure). Uncured verified AC-01 to AC-05 defects prior to
+                    GitHub IP transfer qualify for a 100% refund; missed staging
+                    dates prior to delivery also qualify for a refund.
                   </dd>
                 </div>
                 <div className="border-l-2 border-accent pl-3">
                   <dt className="font-semibold text-ink">
-                    Single EUR Invoice via Wise Transfer Only
+                    Single EUR Invoice via Wise (SEPA VoP Ready)
                   </dt>
                   <dd className="mt-0.5 leading-relaxed text-ink-secondary">
-                    One 100% upfront EUR B2B invoice paid via Wise EUR bank
-                    transfer per signed SOW, with zero per-seat renewals or
-                    multi-invoice procurement churn.
+                    One 100% upfront EUR B2B invoice via Wise EUR bank transfer
+                    only, paired with exact legal payee verification under SEPA
+                    VoP (EU 2024/886) and a Wise Account Ownership PDF before
+                    wire.
                   </dd>
                 </div>
                 <div className="border-l-2 border-brass pl-3">
@@ -291,6 +308,16 @@ export default function ExecutiveBriefPage() {
                   </dd>
                 </div>
               </dl>
+              <div className="rounded-sm border border-accent/40 bg-paper/70 px-3.5 py-2.5 text-[11px] leading-relaxed text-ink-secondary print:py-2 print:text-[9.5px]">
+                <strong className="font-semibold text-ink">
+                  5-Step Payment-Safety Flow (SEPA VoP EU 2024/886):
+                </strong>{" "}
+                1. Test €0 live preview &amp;{" "}
+                <Link href="/trust/" className="text-accent underline-offset-2 hover:underline">/trust/</Link>{" "}
+                zero-egress self-test &rarr; 2. Download CycloneDX SBOM &amp;{" "}
+                <a href="/trust/cronvis-synthetic-audit-specimen.zip" download className="text-accent underline-offset-2 hover:underline">SHA-256 Specimen ZIP</a>{" "}
+                &rarr; 3. Countersign SOW (AC-01 to AC-05) &rarr; 4. Confirm exact Wise legal payee name via SEPA VoP + Account Ownership PDF &rarr; 5. Approve staging (or 100% refund on uncured defects) before private GitHub repo transfer.
+              </div>
             </section>
 
             {/* Bottom Reference & Verification Strip */}
