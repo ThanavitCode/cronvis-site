@@ -1557,17 +1557,23 @@ export default function HomePage() {
                       24h Emergency Single-Batch File Rescue
                     </p>
                     <span className="rounded-sm border border-status-pass-border bg-status-pass-bg px-2 py-0.5 font-mono text-[10.5px] font-semibold text-status-pass">
-                      100% credited (30d)
+                      30d upgrade credit
                     </span>
                   </div>
                   <p className="text-xs leading-relaxed text-ink-secondary">
                     One stalled shipment or SKU pack due tomorrow with no time
-                    for a portal rollout? Non-portal technical file formatting,
-                    <strong className="font-semibold text-ink">
-                      {" "}
-                      100% credited
-                    </strong>{" "}
-                    toward a full branded portal build within 30 calendar days:
+                    for a portal rollout? Non-portal technical file formatting.
+                    Within 30 calendar days,{" "}
+                    <strong className="font-semibold text-ink">100%</strong>{" "}
+                    credits toward Dual-Module (€{fmt(pricing.dualModule)}),
+                    Priority Fast-Track (€2,490 / €4,400), Standard Single (
+                    {pricing.portalStandardRange}), or Custom (€
+                    {fmt(pricing.customApp)}) builds; toward an €
+                    {fmt(pricing.portal)} Introductory Single-Module build,
+                    credit caps at{" "}
+                    <strong className="font-semibold text-ink">€950</strong>{" "}
+                    (preserving a €540 minimum branding, configuration &amp;
+                    repository-handoff fee):
                   </p>
                   <ul className="divide-y divide-rule-subtle border-y border-rule-subtle text-xs">
                     <li className="flex flex-wrap items-baseline justify-between gap-2 py-2">
@@ -1830,6 +1836,12 @@ export default function HomePage() {
               className="text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent motion-reduce:transition-none"
             >
               PPWR Art. 16 &amp; Annex VIII
+            </Link>
+            <Link
+              href="/ppwr/art-12-9-checker/"
+              className="text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent motion-reduce:transition-none"
+            >
+              PPWR Art. 12(9) Checker
             </Link>
             <Link
               href="/guides/self-hosted-vs-saas-eudr-ppwr/"
