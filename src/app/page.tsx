@@ -1156,7 +1156,7 @@ export default function HomePage() {
                 {
                   step: "03",
                   title: `5-Day Production Build (€${fmt(pricing.portal)})`,
-                  body: "Built in your firm’s brand colors, domain config, and target schema, verified on a private preview link before handoff. Deployed to your EU static host, Cloudflare Pages, Vercel Pro, or EU server.",
+                  body: "Built in your brand colors, domain config, and target schema, verified on a private preview link before handoff. Deployed to your EU static host, Cloudflare Pages, Vercel Pro, or EU server.",
                 },
                 {
                   step: "04",
@@ -1298,8 +1298,9 @@ export default function HomePage() {
                   </span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                  One complete browser-only portal deployed on your firm&apos;s
-                  domain with zero server upload and full source ownership.
+                  One complete browser-only portal deployed on your
+                  organization&apos;s domain with zero server upload and full
+                  source ownership.
                 </p>
                 <ul className="mt-5 space-y-2.5 border-t border-rule-subtle pt-5 text-sm text-ink-secondary">
                   <li className="flex items-start gap-2">
@@ -1393,7 +1394,8 @@ export default function HomePage() {
                     />
                     <span>
                       Optional +€900 direct TRACES NT Acceptance connection or
-                      webhook using your firm’s own credentials after interface
+                      webhook using your organization’s own credentials after
+                      interface
                       review (billed outside static cap)
                     </span>
                   </li>
@@ -1426,7 +1428,8 @@ export default function HomePage() {
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-ink-muted">
                   Bespoke multi-tenant compliance platform deployed strictly on
-                  your firm&apos;s EU cloud under your own security governance.
+                  your organization&apos;s EU cloud under your own security
+                  governance.
                 </p>
                 <ul className="mt-5 space-y-2.5 border-t border-rule-subtle pt-5 text-sm text-ink-secondary">
                   <li className="flex items-start gap-2">
@@ -1456,7 +1459,8 @@ export default function HomePage() {
                     />
                     <span>
                       Direct TRACES NT Acceptance connection &amp; ERP
-                      integrations using your firm’s own credentials subject to
+                      integrations using your organization’s own credentials
+                      subject to
                       SOW
                     </span>
                   </li>
