@@ -193,8 +193,12 @@ export default function ExecutiveBriefPage() {
                 <span className="tabular-nums text-accent">€950</span> EUDR (up
                 to 500 plots) /{" "}
                 <span className="tabular-nums text-accent">€1,490</span> PPWR
-                (up to 10 SKUs), 100% 30-day credit toward a full branded portal
-                SOW.
+                (up to 10 SKUs). 30-day credit: 100% toward Dual-Module
+                (€{fmt(pricing.dualModule)}), Fast-Track (€2,490 / €4,400),
+                Standard Single ({pricing.portalStandardRange}), or Custom
+                (€{fmt(pricing.customApp)}) SOWs; capped at €950 toward €
+                {fmt(pricing.portal)} Introductory Single-Module (€540 minimum
+                branding, configuration &amp; repository-handoff fee).
               </p>
             </section>
 
