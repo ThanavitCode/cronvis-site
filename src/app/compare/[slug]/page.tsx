@@ -5,7 +5,6 @@ import { ArrowRight, CheckCircle2, Scale, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { siteConfig } from "@/config/site";
 import {
-  BOFU_DATE_MODIFIED,
   BOFU_DATE_PUBLISHED,
   COMPETITOR_COMPARISONS,
   COMPETITOR_COMPARISONS_MAP,
@@ -35,7 +34,7 @@ export async function generateMetadata({
     ogImageAlt: `Vendor comparison of ${entry.vendorName} versus a self-hosted Cronvis compliance portal`,
     ogType: "article",
     publishedTime: BOFU_DATE_PUBLISHED,
-    modifiedTime: BOFU_DATE_MODIFIED,
+    modifiedTime: "2026-12-23",
   });
 }
 
@@ -60,7 +59,7 @@ export default async function CompetitorComparePage({
     path: pagePath,
     image: `${baseUrl}/images/self-hosted-vs-saas-architecture.png`,
     datePublished: BOFU_DATE_PUBLISHED,
-    dateModified: BOFU_DATE_MODIFIED,
+    dateModified: "2026-12-23",
     about: [
       entry.vendorName,
       "Self-Hosted EUDR Software",
@@ -97,6 +96,27 @@ export default async function CompetitorComparePage({
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-secondary">
             {entry.heroSummary}
+          </p>
+          <p className="mt-4 rounded-sm border border-rule bg-recessed/60 px-3 py-1.5 font-mono text-[10.5px] text-ink-secondary">
+            Last verified against EUR-Lex: 23 Dec 2026 (
+            <a
+              href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover"
+            >
+              Reg. (EU) 2023/1115
+            </a>
+            {" & "}
+            <a
+              href="https://eur-lex.europa.eu/eli/reg/2025/40/oj"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover"
+            >
+              Reg. (EU) 2025/40
+            </a>
+            ) · Software engineering utility only, not legal advice.
           </p>
         </header>
 
@@ -245,7 +265,10 @@ export default async function CompetitorComparePage({
               scope rush
             </Link>
             ) · 24h Emergency Rescue €950 EUDR (up to 500 plots) / €1,490 PPWR
-            (up to 10 SKUs), 100% 30-day credit toward a full portal (
+            (up to 10 SKUs). 30-day credit: 100% toward Dual (€3,200),
+            Fast-Track (€2,490 / €4,400), Standard Single (€2,400–€2,800), or
+            Custom (€9,500) SOWs; capped at €950 on the €1,490 Intro Single tier
+            (€540 min branded handover fee) (
             <Link
               href="/#book"
               className="text-accent underline-offset-2 hover:underline"
