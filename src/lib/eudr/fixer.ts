@@ -1,4 +1,3 @@
-import JSZip from "jszip";
 import { expandSciNotation } from "@/lib/eudr/parser";
 import type {
   ChildDdsFile,
@@ -343,6 +342,7 @@ export async function buildCleanZip(
   children: ChildDdsFile[],
   manifestJson: string,
 ): Promise<Blob> {
+  const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   for (const child of children) {
     zip.file(child.filename, child.content);
@@ -422,7 +422,7 @@ export function buildRejectionEmail(
     : "";
 
   return [
-    `${headerNotice}Subject: Action Required: EUDR TRACES NT Geolocation Corrections (${scopedPlots.length} plot${scopedPlots.length === 1 ? "" : "s"}${isInternalAll ? "" : ` | ${selectedProducer}`})`,
+    `${headerNotice}Subject: Action Required: EUDR TRACES NT Geolocation Corrections (${scopedPlots.length} plot${scopedPlots.length === 1 ? "" : "s"}${isInternalAll ? "" : ` | ${selectedProducer}`}`),
     "",
     `Hello ${isInternalAll ? "Compliance Team" : `${selectedProducer} Team`},`,
     "",
