@@ -172,43 +172,104 @@ export default function EudrPreflightPage() {
 
         <aside
           aria-label="Deploy this EUDR portal on your domain"
-          className="no-print mt-10 flex flex-col gap-4 rounded-sm border border-rule bg-sheet p-5 sm:p-6 md:flex-row md:items-center md:justify-between"
+          className="no-print mt-10 flex flex-col gap-5 rounded-sm border border-rule bg-sheet p-5 sm:p-6"
         >
-          <div className="max-w-2xl space-y-1">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
-              Self-Hosted Deployment · 5–10 Business Days
-            </p>
-            <h2 className="font-display text-xl font-normal leading-snug text-ink sm:text-2xl">
-              Deploy this branded EUDR workbench on your firm&apos;s domain.
-            </h2>
-            <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
-              Delivered in 5 business days single (€{fmt(siteConfig.pricing.portal)})
-              or 7–10 business days dual EUDR + PPWR (€
-              {fmt(siteConfig.pricing.dualModule)}) static portal (100% owned
-              outright, zero server upload, EN / DE / FR / NL client UI
-              supported).
-            </p>
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-2xl space-y-1">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
+                Self-Hosted Deployment · 5–10 Business Days
+              </p>
+              <h2 className="font-display text-xl font-normal leading-snug text-ink sm:text-2xl">
+                Deploy this branded EUDR workbench on your organization&apos;s
+                domain.
+              </h2>
+              <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                Built for direct EU importers and brand owners alongside
+                compliance consultancies, customs brokers, and EPR Authorised
+                Representatives. Delivered in 5 business days single (€
+                {fmt(siteConfig.pricing.portal)}) or 7–10 business days dual
+                EUDR + PPWR (€{fmt(siteConfig.pricing.dualModule)}) static
+                portal (100% owned outright, zero server upload, EN / DE / FR /
+                NL client UI supported).
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <Link
+                href="/scope/?mods=eudr"
+                className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-ink px-4 py-2.5 text-xs font-semibold text-sheet transition-colors hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none"
+              >
+                <span>Scope Your EUDR Portal</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/brief/"
+                className="inline-flex items-center justify-center rounded-sm border border-rule-strong bg-paper px-3.5 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-recessed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none"
+              >
+                1-Page Partner Brief
+              </Link>
+              <Link
+                href="/#book"
+                className="inline-flex items-center justify-center rounded-sm border border-rule bg-sheet px-3.5 py-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none"
+              >
+                Free 15-Min File Review
+              </Link>
+            </div>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-            <Link
-              href="/scope/?mods=eudr"
-              className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-ink px-4 py-2.5 text-xs font-semibold text-sheet transition-colors hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none"
-            >
-              <span>Scope Your EUDR Portal</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/brief/"
-              className="inline-flex items-center justify-center rounded-sm border border-rule-strong bg-paper px-3.5 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-recessed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none"
-            >
-              1-Page Partner Brief
-            </Link>
-            <Link
-              href="/#book"
-              className="inline-flex items-center justify-center rounded-sm border border-rule bg-sheet px-3.5 py-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transition-none"
-            >
-              Free 15-Min File Review
-            </Link>
+
+          <div className="border-t border-rule-subtle pt-4">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
+              Delivery &amp; Urgent Rescue Options (EUR, excl. VAT)
+            </h3>
+            <ul className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <li className="rounded-sm border border-rule bg-paper p-3">
+                <p className="text-xs font-semibold text-ink">
+                  Standard 5-Day Portal
+                </p>
+                <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-accent">
+                  €{fmt(siteConfig.pricing.portal)}
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+                  Single-module EUDR portal; Dual EUDR + PPWR €
+                  {fmt(siteConfig.pricing.dualModule)} (7–10 days).
+                </p>
+              </li>
+              <li className="rounded-sm border border-accent/40 bg-paper p-3">
+                <Link
+                  href="/scope/?tier=portal&rush=express"
+                  className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+                >
+                  <p className="flex items-center justify-between gap-1 text-xs font-semibold text-ink group-hover:text-accent">
+                    <span>Priority 48–72h Fast-Track</span>
+                    <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </p>
+                  <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-accent">
+                    €2,490
+                  </p>
+                  <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+                    Single-module rush (+€1,000); Dual €4,400. Same-day assets
+                    &amp; Wise transfer.
+                  </p>
+                </Link>
+              </li>
+              <li className="rounded-sm border border-rule bg-paper p-3">
+                <Link
+                  href="/#book"
+                  className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+                >
+                  <p className="flex items-center justify-between gap-1 text-xs font-semibold text-ink group-hover:text-accent">
+                    <span>24h EUDR Emergency Batch Rescue</span>
+                    <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </p>
+                  <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-accent">
+                    €950
+                  </p>
+                  <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+                    Up to 500 plots formatted cleanly; 100% credited to a portal
+                    build within 30 days.
+                  </p>
+                </Link>
+              </li>
+            </ul>
           </div>
         </aside>
       </div>
