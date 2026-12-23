@@ -2,12 +2,15 @@
 
 import {
   type KeyboardEvent,
+  Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -44,10 +47,7 @@ import { siteConfig } from "@/config/site";
 import { WhiteLabelBar } from "@/components/WhiteLabelBar";
 import { DemoLockedRegion, DemoWatermarkOverlay } from "@/components/DemoGating";
 import { DemoTeardownDrawer } from "@/components/DemoTeardownDrawer";
-import {
-  EudrGeometryInspector,
-  EudrThumbSvg,
-} from "@/components/EudrGeometryPreview";
+import { SpecimenAndPreviewBar } from "@/components/SpecimenAndPreviewBar";
 import { EudrSummaryPrintSheet } from "@/components/EudrSummaryPrintSheet";
 import { RegulatorySourcesDrawer } from "@/components/RegulatorySourcesDrawer";
 import { SAMPLE_EUDR_RAW_GEOJSON } from "@/lib/eudr/sample-data";
@@ -58,7 +58,7 @@ import {
   SAMPLE_EUDR_KML,
 } from "@/lib/eudr/sample-fixtures";
 import { parseRawInput } from "@/lib/eudr/parser";
-import { validatePlots, validatePlotsAsync } from "@/lib/eudr/validator";
+import { isRingClosed6Dec, validatePlots, validatePlotsAsync } from "@/lib/eudr/validator";
 import {
   applySafeFixes,
   buildRejectionEmail,
@@ -73,8 +73,483 @@ import {
 import type {
   FixOptions,
   InputFormatOverride,
+  PlotResult,
+  RawCoord,
   TypeMode,
 } from "@/lib/eudr/types";
+
+const EudrGeometryInspector = dynamic(
+  () =>
+    import("@/components/EudrGeometryPreview").then(
+      (m) => m.EudrGeometryInspector,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex min-h-[360px] items-center justify-center rounded-sm border border-rule-strong/50 bg-sheet p-5 font-mono text-xs text-ink-muted"
+      >
+        Loading SVG geometry diff inspector...
+      </div>
+    ),
+  },
+);
+
+interface EudrUrlParamsState {
+  brand: string;
+  color: string;
+  cleanPreview: boolean;
+  fixture: string;
+}
+
+const EMPTY_EUDR_URL_PARAMS: EudrUrlParamsState = {
+  brand: "",
+  color: "",
+  cleanPreview: false,
+  fixture: "",
+};
+
+const ERROR_FIXTURE_MAP: Record<
+  string,
+  { filename: string; label: string; geojson: string }
+> = {
+  "area-string-type": {
+    filename: "fixture-area-string-type.geojson",
+    label: "String Area type ('3.5' -> 3.5)",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-DEMO-01",
+              ProducerCountry: "VN",
+              ProductionPlace: "Dak Lak Lot 02",
+              Area: "3.5",
+            },
+            geometry: { type: "Point", coordinates: [108.0378, 12.6667] },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  "low-precision-4-decimals": {
+    filename: "fixture-low-precision-4-decimals.geojson",
+    label: "4-decimal low-precision GPS pin (blocked)",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-DEMO-02",
+              ProducerCountry: "ID",
+              ProductionPlace: "Village Pin 08",
+              Area: 1.8,
+            },
+            geometry: { type: "Point", coordinates: [110.3695, -7.7956] },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  "6-decimal-truncation-collapse": {
+    filename: "fixture-6-decimal-truncation-collapse.geojson",
+    label: "6-decimal truncation collapse duplicate vertices",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-DEMO-03",
+              ProducerCountry: "BR",
+              ProductionPlace: "Dense Track Lot 04",
+              Area: 8.2,
+            },
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [-46.6333081, -15.794229],
+                  [-46.6333084, -15.794229],
+                  [-46.633308, -15.791529],
+                  [-46.630738, -15.791529],
+                  [-46.630738, -15.794229],
+                  [-46.6333081, -15.794229],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  "point-over-4-hectares": {
+    filename: "fixture-point-over-4-hectares.geojson",
+    label: "Point over 4 hectares (polygon required)",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-DEMO-04",
+              ProducerCountry: "MY",
+              ProductionPlace: "Block 07",
+              Area: 12.5,
+            },
+            geometry: { type: "Point", coordinates: [116.0735, 5.9804] },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  "self-intersecting-polygon": {
+    filename: "fixture-self-intersecting-polygon.geojson",
+    label: "Self-intersecting bowtie polygon (blocked)",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-DEMO-05",
+              ProducerCountry: "ID",
+              ProductionPlace: "Blok Bowtie 05",
+              Area: 5.5,
+            },
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [98.6722, 3.5952],
+                  [98.6745, 3.5975],
+                  [98.6745, 3.5952],
+                  [98.6722, 3.5975],
+                  [98.6722, 3.5952],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  "interior-hole-doughnut": {
+    filename: "fixture-interior-hole-doughnut.geojson",
+    label: "Interior hole / doughnut polygon (review)",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-DEMO-06",
+              ProducerCountry: "GH",
+              ProductionPlace: "Compartment 06",
+              Area: 14.0,
+            },
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [-1.6244, 6.6885],
+                  [-1.6208, 6.6885],
+                  [-1.6208, 6.6921],
+                  [-1.6244, 6.6921],
+                  [-1.6244, 6.6885],
+                ],
+                [
+                  [-1.6232, 6.6897],
+                  [-1.6232, 6.6909],
+                  [-1.622, 6.6909],
+                  [-1.622, 6.6897],
+                  [-1.6232, 6.6897],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  "unclosed-polygon-ring": {
+    filename: "fixture-unclosed-polygon-ring.geojson",
+    label: "Unclosed polygon linear ring (fixable)",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-DEMO-07",
+              ProducerCountry: "BR",
+              ProductionPlace: "Talhao Open Ring",
+              Area: 8.2,
+            },
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [-46.633308, -15.794229],
+                  [-46.633308, -15.791529],
+                  [-46.630738, -15.791529],
+                  [-46.630738, -15.794229],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  "swapped-lat-lon": {
+    filename: "fixture-swapped-lat-lon.geojson",
+    label: "Swapped [lat, lon] axis order (blocked)",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-DEMO-08",
+              ProducerCountry: "TH",
+              ProductionPlace: "Swapped Pin 09",
+              Area: 2.0,
+            },
+            geometry: { type: "Point", coordinates: [13.7563, 100.5018] },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  "payload-over-18-mib": {
+    filename: "fixture-18mib-child-dds-batch.geojson",
+    label: "18 MiB multi-part child-DDS split preview",
+    geojson: SAMPLE_EUDR_RAW_GEOJSON,
+  },
+  "mixed-country-risk-batch": {
+    filename: "fixture-mixed-country-risk.geojson",
+    label: "Mixed Low / Standard risk tiers (Art. 13 alert)",
+    geojson: JSON.stringify(
+      {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-LOW-01",
+              ProducerCountry: "TH",
+              ProductionPlace: "Low-Risk Lot A",
+              Area: 2.4,
+            },
+            geometry: { type: "Point", coordinates: [98.9853, 18.7883] },
+          },
+          {
+            type: "Feature",
+            properties: {
+              ProducerName: "SUP-STD-01",
+              ProducerCountry: "BR",
+              ProductionPlace: "Standard-Risk Lot B",
+              Area: 6.2,
+            },
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [-46.633308, -15.794229],
+                  [-46.630738, -15.794229],
+                  [-46.630738, -15.791529],
+                  [-46.633308, -15.791529],
+                  [-46.633308, -15.794229],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+};
+
+function PlotThumbSvg({ result }: { result: PlotResult }) {
+  const { plot, status } = result;
+  const allCoords: RawCoord[] = [
+    ...plot.points,
+    ...plot.polygons.flatMap((p) => p.flatMap((r) => r)),
+  ];
+  const colors =
+    status === "passing"
+      ? { stroke: "#145339", fill: "#E7F2EC" }
+      : status === "fixable"
+        ? { stroke: "#7C4806", fill: "#FBF1DF" }
+        : { stroke: "#991B2B", fill: "#FCEBED" };
+
+  if (allCoords.length === 0) {
+    return (
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xs border border-rule bg-paper font-mono text-[10px] text-ink-muted">
+        -
+      </div>
+    );
+  }
+
+  let minLat = allCoords[0].lat;
+  let maxLat = allCoords[0].lat;
+  let minLon = allCoords[0].lon;
+  let maxLon = allCoords[0].lon;
+  for (let i = 1; i < allCoords.length; i += 1) {
+    const c = allCoords[i];
+    if (c.lat < minLat) minLat = c.lat;
+    if (c.lat > maxLat) maxLat = c.lat;
+    if (c.lon < minLon) minLon = c.lon;
+    if (c.lon > maxLon) maxLon = c.lon;
+  }
+
+  const innerW = 30;
+  const innerH = 30;
+  const pad = 7;
+  const midLat = (minLat + maxLat) / 2;
+  const cosLat = Math.max(0.2, Math.cos((midLat * Math.PI) / 180));
+  const minX = minLon * cosLat;
+  const spanX = maxLon * cosLat - minX;
+  const spanY = maxLat - minLat;
+
+  const mapPoint = (c: RawCoord) => {
+    if (spanX === 0 && spanY === 0) return { x: 22, y: 22 };
+    const scale = Math.min(
+      spanX > 0 ? innerW / spanX : innerW,
+      spanY > 0 ? innerH / spanY : innerH,
+    );
+    const offsetX = pad + (innerW - spanX * scale) / 2;
+    const offsetYBottom = pad + (innerH - spanY * scale) / 2;
+    return {
+      x: offsetX + (c.lon * cosLat - minX) * scale,
+      y: 44 - (offsetYBottom + (c.lat - minLat) * scale),
+    };
+  };
+
+  return (
+    <svg
+      width={44}
+      height={44}
+      viewBox="0 0 44 44"
+      className="shrink-0 rounded-xs border border-rule bg-paper"
+      aria-hidden="true"
+    >
+      <line x1="22" y1="2" x2="22" y2="42" stroke="#E5E0D5" strokeWidth="0.75" />
+      <line x1="2" y1="22" x2="42" y2="22" stroke="#E5E0D5" strokeWidth="0.75" />
+      {plot.polygons.map((poly, pi) =>
+        poly.map((ring, ri) => {
+          const pts = ring
+            .map((c) => {
+              const p = mapPoint(c);
+              return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+            })
+            .join(" ");
+          const ringFill = ri === 0 ? colors.fill : "#FCFBF8";
+          if (!isRingClosed6Dec(ring)) {
+            return (
+              <g key={`${pi}-${ri}`}>
+                <polygon points={pts} fill={ringFill} stroke="none" />
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke={colors.stroke}
+                  strokeWidth={1.6}
+                  strokeDasharray={ri > 0 ? "2 2" : undefined}
+                />
+                {ring.length >= 2 && (
+                  <line
+                    x1={mapPoint(ring[0]).x}
+                    y1={mapPoint(ring[0]).y}
+                    x2={mapPoint(ring[ring.length - 1]).x}
+                    y2={mapPoint(ring[ring.length - 1]).y}
+                    stroke="#991B2B"
+                    strokeWidth={1.6}
+                    strokeDasharray="2 2"
+                  />
+                )}
+              </g>
+            );
+          }
+          return (
+            <polygon
+              key={`${pi}-${ri}`}
+              points={pts}
+              fill={ringFill}
+              stroke={colors.stroke}
+              strokeWidth={1.6}
+              strokeDasharray={ri > 0 ? "2 2" : undefined}
+            />
+          );
+        }),
+      )}
+      {plot.points.map((pt, idx) => {
+        const p = mapPoint(pt);
+        return (
+          <circle
+            key={idx}
+            cx={p.x}
+            cy={p.y}
+            r={4}
+            fill={colors.fill}
+            stroke={colors.stroke}
+            strokeWidth={1.75}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function EudrUrlParamSync({
+  onSync,
+}: {
+  onSync: (params: EudrUrlParamsState) => void;
+}) {
+  const searchParams = useSearchParams();
+  const brand = sanitizeBrandName(searchParams.get("brand"));
+  const color =
+    sanitizeHexColor(searchParams.get("color")) ||
+    parseLegacyPresetColor(searchParams.get("preset"));
+  const cleanPreview = searchParams.get("preview") === "clean";
+  const fixture = (searchParams.get("fixture") ?? "").trim().toLowerCase();
+
+  useEffect(() => {
+    onSync({ brand, color, cleanPreview, fixture });
+  }, [brand, color, cleanPreview, fixture, onSync]);
+
+  return null;
+}
 
 type FilterTab = "all" | "blocked" | "fixable" | "passing";
 type InputTab = "upload" | "paste";
@@ -123,7 +598,10 @@ function triggerDownload(blob: Blob, filename: string) {
 }
 
 export function EudrPreflightApp() {
-  const searchParams = useSearchParams();
+  const [urlParams, setUrlParams] = useState<EudrUrlParamsState>(
+    EMPTY_EUDR_URL_PARAMS,
+  );
+  const appliedFixtureRef = useRef<string>("");
   const storedWhiteLabelRaw = useSyncExternalStore(
     subscribeStoredWhiteLabel,
     getStoredWhiteLabelRaw,
@@ -133,11 +611,9 @@ export function EudrPreflightApp() {
     () => parseStoredWhiteLabel(storedWhiteLabelRaw),
     [storedWhiteLabelRaw],
   );
-  const urlBrand = sanitizeBrandName(searchParams.get("brand"));
-  const urlColor =
-    sanitizeHexColor(searchParams.get("color")) ||
-    parseLegacyPresetColor(searchParams.get("preset"));
-  const cleanPreview = searchParams.get("preview") === "clean";
+  const urlBrand = urlParams.brand;
+  const urlColor = urlParams.color;
+  const cleanPreview = urlParams.cleanPreview;
   const [brandOverride, setBrandOverride] = useState<string | null>(null);
   const [colorOverride, setColorOverride] = useState<string | null>(null);
   const customBrand =
@@ -172,6 +648,29 @@ export function EudrPreflightApp() {
   const [uploadError, setUploadError] = useState<string>("");
   const [actionMessage, setActionMessage] = useState<string>("");
   const inputTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleUrlSync = useCallback((next: EudrUrlParamsState) => {
+    setUrlParams((prev) =>
+      prev.brand === next.brand &&
+      prev.color === next.color &&
+      prev.cleanPreview === next.cleanPreview &&
+      prev.fixture === next.fixture
+        ? prev
+        : next,
+    );
+    if (next.fixture && next.fixture !== appliedFixtureRef.current) {
+      const match = ERROR_FIXTURE_MAP[next.fixture];
+      if (match) {
+        appliedFixtureRef.current = next.fixture;
+        setUploadError("");
+        setInspectedPlotId(null);
+        setFormatOverride("auto");
+        setFileName(match.filename);
+        setRawText(match.geojson);
+        setActionMessage(`Loaded error fixture: ${match.label}.`);
+      }
+    }
+  }, []);
 
   const [fixOptions, setFixOptions] = useState<FixOptions>({
     stripIgnoredKeys: true,
@@ -671,7 +1170,26 @@ export function EudrPreflightApp() {
 
   return (
     <div className="space-y-6 print:space-y-0">
+      <Suspense fallback={null}>
+        <EudrUrlParamSync onSync={handleUrlSync} />
+      </Suspense>
       <div className="no-print space-y-6">
+        <SpecimenAndPreviewBar
+          module="eudr"
+          defaultBrand={customBrand}
+          defaultColor={customColor}
+          onLoadAnonymizedGeoJson={(geojson, name) => {
+            setUploadError("");
+            setInspectedPlotId(null);
+            setFormatOverride("auto");
+            setFileName(name);
+            setRawText(geojson);
+            setActionMessage(
+              `Loaded anonymized GeoJSON (${name}) strictly in browser RAM.`,
+            );
+          }}
+        />
+
         {/* Simulated Branded Client Portal Frame with Docked WhiteLabelBar */}
         <div className="overflow-x-clip rounded-md border border-rule bg-sheet">
           <div className="rounded-t-md border-b border-rule bg-sheet [&>*]:rounded-none [&>*]:border-0 [&>*]:shadow-none">
@@ -1196,6 +1714,58 @@ export function EudrPreflightApp() {
               </button>
             </div>
 
+            {/* I1 <10 min Readiness Scorecard Banner */}
+            <div className="flex flex-col gap-3 rounded-sm border border-accent/35 bg-accent-soft/45 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-0.5 text-xs">
+                <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.09em] text-accent">
+                  EUDR Pre-Flight Readiness Scorecard
+                </p>
+                <p className="text-ink">
+                  <strong className="font-semibold tabular-nums">
+                    {validation.summary.blockedCount.toLocaleString("en-IE")}{" "}
+                    blocked
+                  </strong>{" "}
+                  ·{" "}
+                  <strong className="font-semibold tabular-nums">
+                    {validation.summary.fixableCount.toLocaleString("en-IE")}{" "}
+                    fixable
+                  </strong>{" "}
+                  ·{" "}
+                  <strong className="font-semibold tabular-nums">
+                    {validation.summary.passingCount.toLocaleString("en-IE")}{" "}
+                    passing
+                  </strong>{" "}
+                  <span className="text-ink-secondary">
+                    {validation.summary.blockedCount > 0
+                      ? "- Resolve supplier defects before C716 DDS filing."
+                      : validation.summary.fixableCount > 0
+                        ? "- Review normalization toggles before exporting."
+                        : "- Batch formatted cleanly for <=18 MiB splitting."}
+                  </span>
+                </p>
+                <p className="text-[11px] text-ink-muted">
+                  24h Rescue (€950, up to 500 anonymized plots) credits 100%
+                  toward Dual/Fast-Track/Std within 30d (capped at €950 on
+                  €1,490 Intro Single).
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <Link
+                  href="/#book"
+                  className="inline-flex items-center gap-1.5 rounded-sm bg-ink px-3.5 py-2 text-xs font-semibold text-sheet transition-colors hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                >
+                  <span>24h EUDR Rescue (€950)</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </Link>
+                <Link
+                  href={`/scope/?mods=eudr${scopeFirmSuffix}`}
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-rule-strong bg-sheet px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-recessed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                >
+                  <span>5-Day Owned Portal (€1,490)</span>
+                </Link>
+              </div>
+            </div>
+
             {/* Regulatory & Capacity Alerts */}
             <div className="space-y-2 text-xs">
               {hasMixedLowRisk && (
@@ -1700,7 +2270,7 @@ export function EudrPreflightApp() {
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-3">
-                              <EudrThumbSvg result={res} />
+                              <PlotThumbSvg result={res} />
                               <div className="min-w-0">
                                 <p className="truncate font-mono text-xs font-semibold text-ink">
                                   {res.plot.id} · {res.plot.rawGeometryType}
@@ -1785,7 +2355,7 @@ export function EudrPreflightApp() {
                             >
                               <td className="px-4 py-3">
                                 <div className="flex items-start gap-3">
-                                  <EudrThumbSvg result={res} />
+                                  <PlotThumbSvg result={res} />
                                   <div className="space-y-1">
                                     <div className="font-mono font-semibold text-ink">
                                       {res.plot.id}
