@@ -2,11 +2,8 @@
 
 import {
   Suspense,
-  type KeyboardEvent,
   useCallback,
   useEffect,
-  useLayoutEffect,
-  useRef,
   useState,
 } from "react";
 import { useSearchParams } from "next/navigation";
@@ -17,16 +14,17 @@ import {
   siteConfig,
 } from "@/config/site";
 
-type LegalTab = "terms" | "disclaimer" | "privacy" | "imprint";
+type LegalSection = "terms" | "disclaimer" | "privacy" | "cookies" | "imprint";
 
-const TABS: { id: LegalTab; label: string }[] = [
+const SECTIONS: { id: LegalSection; label: string }[] = [
   { id: "terms", label: "Terms & Scope" },
   { id: "disclaimer", label: "Regulatory Disclaimer" },
   { id: "privacy", label: "Privacy & GDPR" },
+  { id: "cookies", label: "Cookies & Storage" },
   { id: "imprint", label: "Imprint / Legal Notice" },
 ];
 
-function parseTabParam(raw: string | null): LegalTab | null {
+function parseSectionParam(raw: string | null): LegalSection | null {
   if (raw === "security") {
     return "privacy";
   }
@@ -34,6 +32,7 @@ function parseTabParam(raw: string | null): LegalTab | null {
     raw === "terms" ||
     raw === "disclaimer" ||
     raw === "privacy" ||
+    raw === "cookies" ||
     raw === "imprint"
   ) {
     return raw;
@@ -41,26 +40,8 @@ function parseTabParam(raw: string | null): LegalTab | null {
   return null;
 }
 
-function parseHashTarget(
-  hash: string,
-): { tab: LegalTab; scrollToId?: string } | null {
-  const raw = hash.replace(/^#/, "").trim().toLowerCase();
-  if (!raw) return null;
-  if (raw === "cookies") {
-    return { tab: "privacy", scrollToId: "cookies" };
-  }
-  if (raw === "security") {
-    return { tab: "privacy" };
-  }
-  if (
-    raw === "terms" ||
-    raw === "disclaimer" ||
-    raw === "privacy" ||
-    raw === "imprint"
-  ) {
-    return { tab: raw };
-  }
-  return null;
+function parseHashTarget(hash: string): LegalSection | null {
+  return parseSectionParam(hash.replace(/^#/, "").trim().toLowerCase());
 }
 
 function maskPlaceholder(value: string): string {
@@ -69,23 +50,7 @@ function maskPlaceholder(value: string): string {
     : value;
 }
 
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-function scrollTargetIntoView(targetId: string, instant: boolean) {
-  const target = document.getElementById(targetId);
-  if (!target) return;
-  void target.offsetHeight;
-  const prefersReduced = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  target.scrollIntoView({
-    behavior: instant || prefersReduced ? "instant" : "smooth",
-    block: "start",
-  });
-}
-
-function TabQuerySync({ onSync }: { onSync: (tab: LegalTab) => void }) {
+function SectionQuerySync({ onSync }: { onSync: (sec: LegalSection) => void }) {
   const searchParams = useSearchParams();
   const raw = searchParams.get("tab");
 
@@ -96,9 +61,13 @@ function TabQuerySync({ onSync }: { onSync: (tab: LegalTab) => void }) {
     ) {
       return;
     }
-    const parsed = parseTabParam(raw);
+    const parsed = parseSectionParam(raw);
     if (parsed) {
       onSync(parsed);
+      const target = document.getElementById(parsed);
+      if (target) {
+        target.scrollIntoView({ behavior: "instant", block: "start" });
+      }
     }
   }, [raw, onSync]);
 
@@ -106,185 +75,60 @@ function TabQuerySync({ onSync }: { onSync: (tab: LegalTab) => void }) {
 }
 
 export function LegalTabs() {
-  const [activeTab, setActiveTab] = useState<LegalTab>("terms");
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const termsPanelRef = useRef<HTMLDivElement | null>(null);
-  const disclaimerPanelRef = useRef<HTMLDivElement | null>(null);
-  const privacyPanelRef = useRef<HTMLDivElement | null>(null);
-  const imprintPanelRef = useRef<HTMLDivElement | null>(null);
-  const pendingScrollRef = useRef<{ id: string; instant: boolean } | null>(
-    null,
-  );
-  const userSelectingUntilRef = useRef<number>(0);
+  const [activeSection, setActiveSection] = useState<LegalSection>("terms");
   const { pricing } = siteConfig;
   const contactIsPlaceholder = hasPlaceholderContact();
   const emailIsPlaceholder = hasPlaceholderEmail();
 
-  const getPanelEl = useCallback((id: LegalTab): HTMLDivElement | null => {
-    if (id === "terms") return termsPanelRef.current;
-    if (id === "disclaimer") return disclaimerPanelRef.current;
-    if (id === "privacy") return privacyPanelRef.current;
-    return imprintPanelRef.current;
-  }, []);
-
-  const selectTab = useCallback((next: LegalTab) => {
-    userSelectingUntilRef.current = performance.now() + 300;
-    pendingScrollRef.current = null;
-    setActiveTab(next);
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", `/legal/#${next}`);
-    }
+  const handleQuerySync = useCallback((sec: LegalSection) => {
+    setActiveSection(sec);
   }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const syncFromHash = (instant: boolean) => {
+    const syncFromHash = () => {
       const parsed = parseHashTarget(window.location.hash);
-      if (!parsed) return;
-      if (parsed.scrollToId) {
-        pendingScrollRef.current = { id: parsed.scrollToId, instant };
-      } else {
-        pendingScrollRef.current = null;
-      }
-
-      const panel = getPanelEl(parsed.tab);
-      if (panel && !panel.hasAttribute("hidden") && parsed.scrollToId) {
-        const pending = pendingScrollRef.current;
-        pendingScrollRef.current = null;
-        if (pending) {
-          window.requestAnimationFrame(() => {
-            scrollTargetIntoView(pending.id, pending.instant);
-          });
-        }
-        return;
-      }
-
-      setActiveTab(parsed.tab);
+      if (parsed) setActiveSection(parsed);
     };
 
-    const rafId = window.requestAnimationFrame(() => syncFromHash(true));
-    const onHashChange = () => syncFromHash(false);
-    window.addEventListener("hashchange", onHashChange);
+    const rafId = window.requestAnimationFrame(syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("hashchange", syncFromHash);
     };
-  }, [getPanelEl]);
-
-  useIsomorphicLayoutEffect(() => {
-    for (const tab of TABS) {
-      const panel = getPanelEl(tab.id);
-      if (!panel) continue;
-      if (activeTab === tab.id) {
-        panel.removeAttribute("hidden");
-      } else {
-        panel.setAttribute("hidden", "until-found");
-      }
-    }
-
-    const pending = pendingScrollRef.current;
-    if (!pending) return;
-    const activePanel = getPanelEl(activeTab);
-    const target = document.getElementById(pending.id);
-    if (!activePanel || !target || !activePanel.contains(target)) return;
-
-    pendingScrollRef.current = null;
-    if (pending.instant) {
-      scrollTargetIntoView(pending.id, true);
-    }
-    const rafId = window.requestAnimationFrame(() => {
-      scrollTargetIntoView(pending.id, pending.instant);
-    });
-    return () => window.cancelAnimationFrame(rafId);
-  }, [activeTab, getPanelEl]);
-
-  useEffect(() => {
-    const cleanups: Array<() => void> = [];
-    for (const tab of TABS) {
-      const panel = getPanelEl(tab.id);
-      if (!panel) continue;
-      const onBeforeMatch = () => {
-        if (performance.now() < userSelectingUntilRef.current) return;
-        setActiveTab(tab.id);
-        if (typeof window !== "undefined") {
-          const currentTarget = parseHashTarget(window.location.hash);
-          if (currentTarget?.tab !== tab.id) {
-            window.history.replaceState(null, "", `/legal/#${tab.id}`);
-          }
-        }
-      };
-      panel.addEventListener("beforematch", onBeforeMatch);
-      cleanups.push(() => {
-        panel.removeEventListener("beforematch", onBeforeMatch);
-      });
-    }
-    return () => {
-      for (const cleanup of cleanups) {
-        cleanup();
-      }
-    };
-  }, [getPanelEl]);
-
-  function handleTabKeyDown(e: KeyboardEvent<HTMLButtonElement>, idx: number) {
-    let nextIdx: number | null = null;
-    if (e.key === "ArrowRight") {
-      nextIdx = (idx + 1) % TABS.length;
-    } else if (e.key === "ArrowLeft") {
-      nextIdx = (idx - 1 + TABS.length) % TABS.length;
-    } else if (e.key === "Home") {
-      nextIdx = 0;
-    } else if (e.key === "End") {
-      nextIdx = TABS.length - 1;
-    }
-    if (nextIdx !== null) {
-      e.preventDefault();
-      const targetTab = TABS[nextIdx];
-      selectTab(targetTab.id);
-      tabRefs.current[nextIdx]?.focus();
-    }
-  }
-
-  const activeLabel = TABS.find((t) => t.id === activeTab)?.label ?? TABS[0].label;
+  }, []);
 
   return (
     <div className="space-y-6 print:space-y-0">
       <Suspense fallback={null}>
-        <TabQuerySync onSync={setActiveTab} />
+        <SectionQuerySync onSync={handleQuerySync} />
       </Suspense>
-      {/* Editorial Underline Tab Bar */}
-      <div
-        role="tablist"
+      {/* In-Page Jump Navigation (all sections stay visible in SSR HTML) */}
+      <nav
         aria-label="Legal sections"
         className="no-print flex flex-wrap gap-x-5 gap-y-1 border-b border-rule"
       >
-        {TABS.map((tab, idx) => {
-          const active = activeTab === tab.id;
+        {SECTIONS.map((sec) => {
+          const active = activeSection === sec.id;
           return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              id={`legal-tab-${tab.id}`}
-              type="button"
-              role="tab"
-              tabIndex={active ? 0 : -1}
-              aria-selected={active}
-              aria-controls={tab.id}
-              onClick={() => selectTab(tab.id)}
-              onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`-mb-px cursor-pointer border-b-2 pb-2.5 pt-1 text-xs font-medium transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
+            <a
+              key={sec.id}
+              href={`#${sec.id}`}
+              aria-current={active ? "location" : undefined}
+              onClick={() => setActiveSection(sec.id)}
+              className={`-mb-px border-b-2 pb-2.5 pt-1 text-xs font-medium transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                 active
                   ? "border-ink font-semibold text-ink"
                   : "border-transparent text-ink-muted hover:border-rule-strong hover:text-ink"
               }`}
             >
-              {tab.label}
-            </button>
+              {sec.label}
+            </a>
           );
         })}
-      </div>
+      </nav>
 
       {/* Document Sheet */}
       <div className="print-sheet min-w-0 overflow-hidden rounded-md border border-rule bg-sheet">
@@ -292,10 +136,10 @@ export function LegalTabs() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper px-6 py-4 sm:px-8 print:bg-white print:px-0">
           <div className="min-w-0 space-y-0.5">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink">
-              Terms &amp; Policies · Reference Sheet
+              Terms &amp; Policies · Full Reference Sheet
             </p>
             <p className="font-mono text-[11px] text-ink-muted">
-              Section: {activeLabel} · Rev. 2.0 · Effective 18 Dec 2026
+              All 5 sections visible · Rev. 2.1 · Effective 23 Dec 2026
             </p>
           </div>
           <button
@@ -308,15 +152,18 @@ export function LegalTabs() {
           </button>
         </div>
 
-        <div className="min-w-0 p-6 text-sm leading-relaxed text-ink-secondary sm:p-8 print:px-0 print:py-5">
-          <div
-            ref={termsPanelRef}
+        <div className="min-w-0 space-y-10 p-6 text-sm leading-relaxed text-ink-secondary sm:p-8 print:px-0 print:py-5">
+          <section
             id="terms"
-            role="tabpanel"
-            tabIndex={activeTab === "terms" ? 0 : -1}
-            aria-labelledby="legal-tab-terms"
-            className="max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+            aria-labelledby="legal-heading-terms"
+            className="scroll-mt-24 max-w-[68ch] space-y-6"
           >
+            <p
+              id="legal-heading-terms"
+              className="border-b border-rule pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass"
+            >
+              § 01 · Terms &amp; Scope
+            </p>
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
                   1. B2B Software Engineering Scope Only
@@ -375,6 +222,30 @@ export function LegalTabs() {
                   </li>
                   <li>
                     <strong className="font-semibold text-ink">
+                      Priority 48–72h Fast-Track Portal (€2,490 Single-Module,
+                      +€1,000 rush / €4,400 Dual-Module, +€1,200 rush):
+                    </strong>{" "}
+                    expedited deployment queue retaining full source ownership
+                    and staging verification, billed 100% upfront in one EUR
+                    invoice. Priority rush fees sit outside the €
+                    {pricing.dualModule.toLocaleString("en-IE")} standard static
+                    bundle cap and apply only upon same-day receipt of the
+                    signed SOW, cleared Wise EUR transfer, and all required
+                    kickoff assets.
+                  </li>
+                  <li>
+                    <strong className="font-semibold text-ink">
+                      24h Emergency Single-Batch File Rescue (€950 EUDR up to
+                      500 plots / €1,490 PPWR up to 10 SKUs):
+                    </strong>{" "}
+                    standalone non-software technical formatting deliverable
+                    only (zero legal sign-off or compliance verdict), billed
+                    100% upfront via Wise EUR bank transfer. 100% of the rescue
+                    fee is credited toward a full branded portal SOW signed and
+                    cleared within 30 calendar days.
+                  </li>
+                  <li>
+                    <strong className="font-semibold text-ink">
                       Post-Launch Optional Maintenance:
                     </strong>{" "}
                     €{pricing.maintenancePerUpdate.toLocaleString("en-IE")}
@@ -405,7 +276,8 @@ export function LegalTabs() {
                     Clock-start rule:
                   </strong>{" "}
                   all delivery timelines (5 business days single portal; 7–10
-                  business days dual-module; 3–4 weeks multi-workspace) begin
+                  business days dual-module; 48–72h priority fast-track where
+                  contracted; 3–4 weeks multi-workspace) begin
                   only once the signed SOW order form, cleared Wise EUR bank
                   transfer, and all required intake assets are received.
                 </p>
@@ -505,17 +377,19 @@ export function LegalTabs() {
                   copy.
                 </p>
               </div>
-            </div>
+            </section>
 
-          <div
-            ref={disclaimerPanelRef}
+          <section
             id="disclaimer"
-            role="tabpanel"
-            tabIndex={activeTab === "disclaimer" ? 0 : -1}
-            aria-labelledby="legal-tab-disclaimer"
-            hidden
-            className="max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+            aria-labelledby="legal-heading-disclaimer"
+            className="scroll-mt-24 max-w-[68ch] space-y-6 border-t border-rule pt-8"
           >
+            <p
+              id="legal-heading-disclaimer"
+              className="border-b border-rule pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass"
+            >
+              § 02 · Regulatory Disclaimer
+            </p>
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
                   Not Legal Advice, Auditing, or Regulatory Representation
@@ -564,17 +438,19 @@ export function LegalTabs() {
                   engineering quality.
                 </p>
               </div>
-            </div>
+            </section>
 
-          <div
-            ref={privacyPanelRef}
+          <section
             id="privacy"
-            role="tabpanel"
-            tabIndex={activeTab === "privacy" ? 0 : -1}
-            aria-labelledby="legal-tab-privacy"
-            hidden
-            className="min-w-0 max-w-[68ch] space-y-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+            aria-labelledby="legal-heading-privacy"
+            className="scroll-mt-24 min-w-0 max-w-[68ch] space-y-6 border-t border-rule pt-8"
           >
+            <p
+              id="legal-heading-privacy"
+              className="border-b border-rule pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass"
+            >
+              § 03 · Privacy &amp; GDPR
+            </p>
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
                   Zero Server Uploads &amp; Consent-First Measurement
@@ -892,17 +768,19 @@ export function LegalTabs() {
                   your 15-minute scoping review or under NDA.
                 </p>
               </div>
-            </div>
+            </section>
 
-          <div
-            ref={imprintPanelRef}
+          <section
             id="imprint"
-            role="tabpanel"
-            tabIndex={activeTab === "imprint" ? 0 : -1}
-            aria-labelledby="legal-tab-imprint"
-            hidden
-            className="max-w-[68ch] space-y-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
+            aria-labelledby="legal-heading-imprint"
+            className="scroll-mt-24 max-w-[68ch] space-y-5 border-t border-rule pt-8"
           >
+            <p
+              id="legal-heading-imprint"
+              className="border-b border-rule pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass"
+            >
+              § 04 · Imprint / Legal Notice
+            </p>
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
                   Imprint / Legal Provider Notice (Aligned with § 5 DDG
@@ -972,7 +850,7 @@ export function LegalTabs() {
                   </dd>
                 </div>
               </dl>
-            </div>
+            </section>
         </div>
       </div>
     </div>
