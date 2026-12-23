@@ -1223,7 +1223,7 @@ export function ScopeEstimator() {
               aria-describedby="delivery-speed-note"
             >
               <legend className="mb-3 flex w-full flex-wrap items-baseline justify-between gap-2 text-xs font-semibold text-ink">
-                <span>Delivery speed (Direction A)</span>
+                <span>Delivery speed</span>
                 <span className="font-mono text-[10px] font-normal uppercase tracking-wider text-ink-muted">
                   Static builds only
                 </span>
@@ -1716,7 +1716,7 @@ export function ScopeEstimator() {
         </div>
         </div>
 
-        {/* Direction A: 24h Emergency Single-Batch File Rescue Callout */}
+        {/* 24h Emergency Single-Batch File Rescue Callout */}
         <aside
           id="emergency-rescue"
           aria-labelledby="emergency-rescue-heading"
@@ -1726,7 +1726,7 @@ export function ScopeEstimator() {
             <div className="min-w-0 space-y-2">
               <p className="inline-flex max-w-full items-start gap-1.5 font-mono text-[10px] font-semibold uppercase leading-snug tracking-[0.1em] text-brass">
                 <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 break-words">Direction A · 24h Emergency Single-Batch File Rescue</span>
+                <span className="min-w-0 break-words">Urgent Deadline · 24h Emergency Single-Batch File Rescue</span>
               </p>
               <h2
                 id="emergency-rescue-heading"
@@ -2135,7 +2135,7 @@ export function ScopeEstimator() {
                 />
                 <span>
                   Optional (Art. 6(1)(a) GDPR): allow measuring this search-ad
-                  click (Ad Personalization stays Denied; zero cookies).
+                  click (Ad Personalization stays Denied; 0 cookies by default).
                 </span>
               </label>
             )}
