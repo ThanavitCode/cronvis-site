@@ -8,7 +8,7 @@ import { BOFU_DATE_MODIFIED, BOFU_DATE_PUBLISHED } from "@/data/bofu-seo";
 import { buildArticleJsonLd, buildPageMetadata } from "@/lib/seo";
 
 const PAGE_PATH = "/sow-preview/";
-const PAGE_TITLE = "Commercial SOW & Staging Acceptance Checklist (Preview)";
+const PAGE_TITLE = "Commercial SOW & Acceptance Checklist (Preview)";
 const PAGE_DESCRIPTION =
   "Printable redacted 1-page Statement of Work and staging acceptance checklist covering fixed EUR pricing, cure period, refund clause, IP transfer, and warranty.";
 
@@ -181,16 +181,16 @@ export default function SowPreviewPage() {
                   </p>
                 </div>
               </div>
-              {/* Direction A Optional Priority & Emergency Schedule */}
+              {/* Optional Priority & Emergency Schedule */}
               <div
                 tabIndex={0}
                 role="region"
-                aria-label="Direction A optional priority and emergency schedule"
+                aria-label="Optional priority fast-track and emergency schedule"
                 className="cv-table-scroll mt-3 rounded-sm border border-rule bg-paper/40"
               >
                 <table className="min-w-[540px] w-full border-collapse text-left text-xs print:text-[10px]">
                   <caption className="border-b border-rule bg-recessed/50 px-3 py-1.5 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-secondary print:py-1">
-                    Direction A · Optional Priority Fast-Track &amp; 24h Emergency Schedule (EUR, excl. VAT)
+                    Optional Priority Fast-Track &amp; 24h Emergency Schedule (EUR, excl. VAT)
                   </caption>
                   <thead>
                     <tr className="border-b border-rule bg-recessed/70 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-secondary">
