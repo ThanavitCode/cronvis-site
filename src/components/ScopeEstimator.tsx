@@ -1756,11 +1756,14 @@ export function ScopeEstimator() {
               </ul>
               <p className="text-[11px] leading-relaxed text-ink-muted">
                 <strong className="font-semibold text-ink">
-                  100% credited
+                  30-day credit rule:
                 </strong>{" "}
-                toward a full branded portal SOW signed within 30 calendar days.
-                Technical formatting only (no legal sign-off); single upfront
-                EUR Wise bank transfer.
+                100% credited toward Dual-Module (€3,200), Priority Fast-Track
+                (€2,490 / €4,400), Standard Single (€2,400–€2,800), or Custom
+                (€9,500) SOWs signed within 30 calendar days; capped at €950 on
+                the €1,490 Intro Single tier (preserving a €540 minimum branded
+                handover fee). Technical formatting only (no legal sign-off);
+                single upfront EUR Wise bank transfer.
               </p>
             </div>
             <Link
@@ -1928,7 +1931,8 @@ export function ScopeEstimator() {
                   Start with a Free 15-Min Sample-File Review (€0). Build
                   timelines start once signed SOW, cleared Wise EUR bank
                   transfer, and required intake assets are received; backed by
-                  our on-time staging refund commitment.
+                  our on-time staging and pre-IP-transfer uncured-defect refund
+                  safeguards.
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -2009,8 +2013,15 @@ export function ScopeEstimator() {
                   </dt>
                   <dd className="text-ink-secondary">
                     {isMultiWorkspace || hasByoc
-                      ? "Deploys strictly inside your EU infrastructure under your certifications; 100% source code ownership transferred to your company / firm (private IT/DPO NDA briefings available)."
-                      : "Zero-upload browser-only portal (no vendor DPA); 100% source code ownership transferred to your company / firm (private IT/DPO NDA briefings available)."}
+                      ? "Deploys strictly inside your EU infrastructure under your certifications; 100% source code ownership transferred to your company / firm ("
+                      : "Zero-upload browser-only portal (no vendor DPA); 100% source code ownership transferred to your company / firm ("}
+                    <Link
+                      href="/trust/"
+                      className="text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover hover:decoration-accent"
+                    >
+                      public DPO spec, SBOM &amp; zero-egress self-test
+                    </Link>
+                    ).
                   </dd>
                 </div>
                 <div className="py-1.5">
@@ -2020,8 +2031,9 @@ export function ScopeEstimator() {
                   <dd className="text-ink-secondary">
                     Free 15-Min Sample-File Review first (€0). Fixed builds
                     bill via a single 100% upfront EUR invoice via Wise EUR bank
-                    transfer only, backed by our on-time staging refund
-                    commitment and 5-business-day material-defect cure.
+                    transfer only, backed by our on-time staging commitment and
+                    pre-IP-transfer 100% refund safeguard if material AC-01 to
+                    AC-05 defects remain uncured after 5 business days.
                   </dd>
                 </div>
                 <div className="pt-1.5">

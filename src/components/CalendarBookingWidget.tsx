@@ -15,7 +15,7 @@ import type { DirectEmailResult } from "@/lib/direct-email";
 
 const fmt = (n: number) => n.toLocaleString("en-IE");
 const SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"] as const;
-const SERVER_DATE = "2026-12-21";
+const SERVER_DATE = "2026-12-23";
 const SERVER_MIN_DATE = "2026-12-18";
 
 const subscribeNoop = () => () => {};

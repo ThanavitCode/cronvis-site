@@ -1,7 +1,10 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Download,
   ExternalLink,
+  FileCode2,
+  FileText,
   MessageSquareQuote,
   ShieldCheck,
   Video,
@@ -13,27 +16,65 @@ export interface ProofAndWalkthroughProps {
   variant?: "dark" | "light";
 }
 
-const VERIFY_STEPS = [
+const VERIFY_CARDS = [
   {
     index: "01",
-    text: "Test both live demos directly in your browser with no signup or file upload.",
+    icon: "shield",
+    title: "Live 0-Byte Egress Self-Test & 25-Q DPO Spec",
+    body: "Run a browser resource-timing check on synthetic EUDR data and read the complete NIS2 / ISO 27001 / SIG-Lite DPO specification without signing an NDA.",
+    href: "/trust/",
+    cta: "Open Trust & DPO Hub",
+    download: false,
   },
   {
     index: "02",
-    text: "Confirm directly that supplier files never leave your computer, or request our private IT/DPO security briefing during scoping (under NDA).",
+    icon: "download",
+    title: "Offline SHA-256 Specimen ZIP (VERIFY_AUDIT_PACK.html)",
+    body: "Download the synthetic EUDR/PPWR audit bundle, cut Wi-Fi, and open VERIFY_AUDIT_PACK.html locally to see green Web Crypto SHA-256 verification offline.",
+    href: "/trust/cronvis-synthetic-audit-specimen.zip",
+    cta: "Download Specimen ZIP",
+    download: true,
   },
   {
     index: "03",
-    text: "Review our printable Privacy & GDPR sheet and Terms, including staging-gate approval and Wise transfer terms.",
+    icon: "code",
+    title: "CycloneDX SBOM & Hardened Nginx/Docker Configs",
+    body: "Inspect 474 locked components (8 direct runtime deps, 0 telemetry/AI/map SDKs) plus Dockerfile, nginx.conf, and Cloudflare Pages _headers directly.",
+    href: "/trust/#downloads",
+    cta: "Inspect SBOM & Configs",
+    download: false,
   },
   {
     index: "04",
-    text: "Start with a free 15-minute sample-file review (live review or 3-minute branded walkthrough video) before signing a single-invoice SOW.",
+    icon: "doc",
+    title: "Fixed-Fee SOW, AC-01–AC-05 & SEPA VoP Guide",
+    body: "Preview the full commercial SOW, pre-IP-transfer 5-day cure / 100% refund gate, and EU 2024/886 SEPA VoP exact-match holder verification steps.",
+    href: "/sow-preview/",
+    cta: "Preview Redacted SOW",
+    download: false,
   },
 ] as const;
 
+function ProofCardIcon({
+  name,
+  className,
+}: {
+  name: (typeof VERIFY_CARDS)[number]["icon"];
+  className: string;
+}) {
+  if (name === "download") {
+    return <Download className={className} aria-hidden="true" />;
+  }
+  if (name === "code") {
+    return <FileCode2 className={className} aria-hidden="true" />;
+  }
+  if (name === "doc") {
+    return <FileText className={className} aria-hidden="true" />;
+  }
+  return <ShieldCheck className={className} aria-hidden="true" />;
+}
+
 export function ProofAndWalkthrough({
-  layout = "grid",
   variant = "dark",
 }: ProofAndWalkthroughProps = {}) {
   const { testimonials, walkthroughVideoUrl } = siteConfig;
@@ -46,14 +87,11 @@ export function ProofAndWalkthrough({
     ? "scroll-mt-20 bg-obsidian text-obsidian-ink"
     : "scroll-mt-20 bg-paper text-ink";
   const cardClass = isDark
-    ? "rounded-sm border border-obsidian-rule bg-obsidian-raised p-6"
-    : "rounded-sm border border-rule bg-sheet p-6";
-  const secondaryBtnClass = isDark
-    ? "inline-flex items-center gap-1.5 rounded-sm border border-obsidian-rule bg-transparent px-3.5 py-2 text-xs font-semibold text-obsidian-ink transition-colors hover:border-obsidian-muted hover:bg-obsidian focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link"
-    : "inline-flex items-center gap-1.5 rounded-sm border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-recessed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+    ? "rounded-sm border border-obsidian-rule bg-obsidian-raised p-5 sm:p-6"
+    : "rounded-sm border border-rule bg-sheet p-5 sm:p-6";
   const linkClass = isDark
-    ? "font-mono text-xs text-obsidian-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link rounded-xs"
-    : "font-mono text-xs text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs";
+    ? "inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-obsidian-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link rounded-xs"
+    : "inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xs";
 
   return (
     <section id="proof" className={sectionClass}>
@@ -64,7 +102,7 @@ export function ProofAndWalkthrough({
               isDark ? "text-brass-light" : "text-brass"
             }`}
           >
-            Proof &amp; walkthrough
+            Proof &amp; verification · No NDA required
           </p>
           <h2
             className={`font-display text-2xl font-medium tracking-tight sm:text-3xl ${
@@ -73,8 +111,19 @@ export function ProofAndWalkthrough({
           >
             {hasTestimonials
               ? "Client feedback from self-hosted deployments."
-              : "Inspectable engineering: verify every claim before you commit."}
+              : "Verify every claim yourself in 60 seconds."}
           </h2>
+          {!hasTestimonials && (
+            <p
+              className={`max-w-2xl text-sm leading-relaxed ${
+                isDark ? "text-obsidian-muted" : "text-ink-secondary"
+              }`}
+            >
+              Inspect live proof artifacts directly before we ever speak. Named
+              client references are published only with written approval after
+              production handoff.
+            </p>
+          )}
         </div>
 
         {hasTestimonials ? (
@@ -141,88 +190,79 @@ export function ProofAndWalkthrough({
             />
           </div>
         ) : (
-          <div
-            className={
-              layout === "wide"
-                ? "space-y-5"
-                : "grid grid-cols-1 gap-5 lg:grid-cols-12"
-            }
-          >
-            <div
-              className={`flex min-w-0 flex-col justify-between ${cardClass} ${
-                layout === "wide" ? "" : "lg:col-span-7"
-              }`}
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck
-                    className={`h-4 w-4 shrink-0 ${
-                      isDark ? "text-obsidian-link" : "text-accent"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <h3
-                    className={`text-sm font-semibold ${
-                      isDark ? "text-obsidian-ink" : "text-ink"
-                    }`}
-                  >
-                    Verify Before You Commit
-                  </h3>
-                </div>
-
-                <ol
-                  className={`mt-4 divide-y border-y text-xs leading-relaxed ${
-                    isDark
-                      ? "divide-obsidian-rule border-obsidian-rule text-obsidian-ink/90"
-                      : "divide-rule-subtle border-rule text-ink-secondary"
-                  }`}
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {VERIFY_CARDS.map((card) => (
+                <article
+                  key={card.index}
+                  className={`flex min-w-0 flex-col justify-between gap-4 ${cardClass}`}
                 >
-                  {VERIFY_STEPS.map((step) => (
-                    <li key={step.index} className="flex items-start gap-3 py-2.5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`shrink-0 font-mono text-[11px] font-semibold tabular-nums ${
+                        className={`font-mono text-[11px] font-semibold tabular-nums ${
                           isDark ? "text-brass-light" : "text-brass"
                         }`}
                       >
-                        {step.index}
+                        {card.index}
                       </span>
-                      <span>{step.text}</span>
-                    </li>
-                  ))}
-                </ol>
-
-                <p
-                  className={`mt-3 text-xs leading-relaxed ${
-                    isDark ? "text-obsidian-muted" : "text-ink-muted"
-                  }`}
-                >
-                  Named client references are published only with written approval
-                  after production handoff.
-                </p>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-4">
-                <Link href="/#demos" className={secondaryBtnClass}>
-                  <span>Inspect both live demos</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                <Link href="/legal/#privacy" className={linkClass}>
-                  Privacy &amp; GDPR
-                </Link>
-                <Link href="/legal/#terms" className={linkClass}>
-                  Terms &amp; Scope
-                </Link>
-              </div>
+                      <ProofCardIcon
+                        name={card.icon}
+                        className={`h-4 w-4 shrink-0 ${
+                          isDark ? "text-obsidian-link" : "text-accent"
+                        }`}
+                      />
+                    </div>
+                    <h3
+                      className={`mt-3 font-sans text-sm font-semibold leading-snug sm:text-base ${
+                        isDark ? "text-obsidian-ink" : "text-ink"
+                      }`}
+                    >
+                      {card.title}
+                    </h3>
+                    <p
+                      className={`mt-2 text-xs leading-relaxed sm:text-[13px] ${
+                        isDark ? "text-obsidian-muted" : "text-ink-secondary"
+                      }`}
+                    >
+                      {card.body}
+                    </p>
+                  </div>
+                  <div
+                    className={`border-t pt-3 ${
+                      isDark ? "border-obsidian-rule" : "border-rule-subtle"
+                    }`}
+                  >
+                    {card.download ? (
+                      <a href={card.href} download className={linkClass}>
+                        <span>{card.cta}</span>
+                        <Download
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    ) : (
+                      <Link href={card.href} className={linkClass}>
+                        <span>{card.cta}</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
 
-            <div className={layout === "wide" ? "min-w-0" : "min-w-0 lg:col-span-5"}>
+            {hasVideo && (
               <WalkthroughCard
                 hasVideo={hasVideo}
                 videoUrl={trimmedVideoUrl}
-                layout={layout === "wide" ? "wide" : "stacked"}
+                layout="wide"
                 variant={variant}
               />
-            </div>
+            )}
           </div>
         )}
       </div>

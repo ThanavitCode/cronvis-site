@@ -193,7 +193,8 @@ export function LegalTabs() {
                     non-refundable booking and kickoff fee
                   </strong>{" "}
                   reserving sprint capacity and starter architecture (except as
-                  set out under our on-time staging commitment in Section 3).
+                  set out under our on-time staging commitment and
+                  pre-IP-transfer uncured-defect refund clause in Section 3).
                 </p>
                 <ul className="mt-3 list-disc space-y-2 pl-5">
                   <li>
@@ -331,18 +332,27 @@ export function LegalTabs() {
                 </p>
                 <p className="mt-2.5">
                   <strong className="font-semibold text-ink">
-                    Cure period &amp; on-time commitment:
+                    Cure period, pre-IP-transfer refund &amp; on-time commitment:
                   </strong>{" "}
                   we do not offer unconditional money-back guarantees. Instead,
                   delivered code carries a{" "}
                   <strong className="font-semibold text-ink">
                     5-business-day cure period
                   </strong>{" "}
-                  for documented material specification defects, plus an{" "}
+                  for documented material specification defects.{" "}
+                  <strong className="font-semibold text-ink">
+                    Pre-IP-transfer uncured-defect 100% refund clause:
+                  </strong>{" "}
+                  if staging exhibits a verified material non-conformance
+                  against acceptance criteria AC-01 through AC-05 that remains
+                  uncured after 5 business days <em>prior to</em> private GitHub
+                  repository and IP transfer, the client may cancel before
+                  handover for a <strong className="font-semibold text-ink">100% refund</strong>.
+                  In addition, under our{" "}
                   <strong className="font-semibold text-ink">
                     on-time staging commitment
                   </strong>
-                  : if we miss the agreed staging date after receiving all
+                  , if we miss the agreed staging date after receiving all
                   required intake assets, the client may cancel{" "}
                   <em>prior to</em> staging delivery for a refund of unstarted or
                   undelivered work.
@@ -775,15 +785,22 @@ export function LegalTabs() {
 
               <div className="border-t border-rule-subtle pt-5">
                 <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">
-                  Private Security &amp; DPIA Briefings (Under NDA)
+                  Public Security &amp; DPO Verification Hub
                 </h2>
                 <p className="mt-2">
-                  Detailed system architecture diagrams, browser-isolation
-                  header configurations, and our internal validation rule
-                  specifications are treated as proprietary engineering IP. Upon
-                  request, we share a private DPIA &amp; security briefing with
-                  your firm&apos;s IT team or Data Protection Officer during
-                  your 15-minute scoping review or under NDA.
+                  Our complete 25-question NIS2 / ISO 27001 / SIG-Lite DPO
+                  specification, live 0-byte browser egress self-test, CycloneDX
+                  SBOM, hardened Nginx/Docker configs, and offline SHA-256 audit
+                  specimen ZIP are published openly with zero login or NDA
+                  required at{" "}
+                  <a
+                    href="/trust/"
+                    className="font-medium text-accent underline decoration-rule-strong underline-offset-2 hover:text-accent-hover hover:decoration-accent"
+                  >
+                    cronvis.com/trust/
+                  </a>
+                  . Client-specific validation rule code transfers only under a
+                  signed SOW upon handover.
                 </p>
               </div>
             </section>

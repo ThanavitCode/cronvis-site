@@ -49,13 +49,29 @@ export function SiteFooter() {
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-obsidian-muted">
               Guides &amp; Studio
             </p>
-            <ul className="space-y-2 text-obsidian-ink/90">
+            <ul className="space-y-1.5 text-obsidian-ink/90">
               <li>
                 <Link
                   href="/guides/"
                   className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
                 >
                   EUDR &amp; PPWR Guides Hub
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/eudr/taric-checker/"
+                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                >
+                  EUDR TARIC Checker
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/ppwr/art-12-9-checker/"
+                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                >
+                  PPWR Art. 12(9) Checker
                 </Link>
               </li>
               <li>
@@ -113,7 +129,23 @@ export function SiteFooter() {
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-obsidian-muted">
               Tools &amp; Legal
             </p>
-            <ul className="space-y-2 text-obsidian-ink/90">
+            <ul className="space-y-1.5 text-obsidian-ink/90">
+              <li>
+                <Link
+                  href="/trust/"
+                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                >
+                  Trust &amp; DPO Pack
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/sow-preview/"
+                  className="transition-colors hover:text-obsidian-link motion-reduce:transition-none"
+                >
+                  SOW Preview
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/demos/eudr-preflight/"
