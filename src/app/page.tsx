@@ -1268,7 +1268,7 @@ export default function HomePage() {
                     key={entry.key}
                     href={entry.url}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener noreferrer me"
                     className="inline-flex items-center gap-1 rounded-sm border border-rule bg-sheet px-3 py-1.5 font-mono text-xs capitalize text-ink transition-colors hover:border-rule-strong hover:text-accent motion-reduce:transition-none"
                   >
                     <span>{entry.key}</span>
@@ -1928,9 +1928,9 @@ export default function HomePage() {
                     alt="Thanavit Thongsodsaeng, Founder of Cronvis"
                     width={40}
                     height={40}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-10 w-10 shrink-0 rounded-full border border-rule object-cover"
+                    loading="eager"
+                    decoding="sync"
+                    className="h-10 w-10 shrink-0 rounded-full border border-obsidian-rule object-cover"
                   />
                   <p className="min-w-0 text-xs leading-relaxed text-obsidian-ink/90">
                     Reviewed within 1 business day by{" "}
