@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "trust:artifacts": "node scripts/generate-trust-artifacts.mjs",
+    "prebuild": "node scripts/generate-trust-artifacts.mjs",
     "build": "next build",
     "postbuild": "node scripts/fix-win-export-segments.mjs",
     "start": "next start",
