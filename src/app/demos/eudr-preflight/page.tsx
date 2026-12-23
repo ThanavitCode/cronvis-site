@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -111,18 +110,14 @@ export default function EudrPreflightPage() {
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </Link>
           </p>
+          <p className="rounded-sm border border-rule bg-recessed/60 px-3 py-1.5 font-mono text-[10.5px] text-ink-secondary">
+            Statutory references verified against EUR-Lex: 23 Dec 2026 ·
+            Software engineering utility only, not legal advice.
+          </p>
         </header>
 
         <div className="mt-4 print:mt-0">
-          <Suspense
-            fallback={
-              <div className="rounded-md border border-rule bg-sheet p-8 font-mono text-xs text-ink-muted">
-                Loading browser pre-flight engine…
-              </div>
-            }
-          >
-            <EudrPreflightApp />
-          </Suspense>
+          <EudrPreflightApp />
         </div>
 
         <section
@@ -264,8 +259,8 @@ export default function EudrPreflightPage() {
                     €950
                   </p>
                   <p className="mt-1 text-[11px] leading-snug text-ink-muted">
-                    Up to 500 plots formatted cleanly; 100% credited to a portal
-                    build within 30 days.
+                    Up to 500 anonymized plots; 100% credited to Dual/Fast-Track/Std
+                    within 30 days (capped at €950 on €1,490 Intro Single).
                   </p>
                 </Link>
               </li>
