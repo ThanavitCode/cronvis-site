@@ -32,7 +32,7 @@ export async function generateMetadata({
     description: entry.metaDescription,
     path: `/compare/${entry.slug}/`,
     ogImage: "/images/self-hosted-vs-saas-architecture.png",
-    ogImageAlt: `Independent comparison of ${entry.vendorName} versus a self-hosted Cronvis compliance portal`,
+    ogImageAlt: `Vendor comparison of ${entry.vendorName} versus a self-hosted Cronvis compliance portal`,
     ogType: "article",
     publishedTime: BOFU_DATE_PUBLISHED,
     modifiedTime: BOFU_DATE_MODIFIED,
@@ -90,7 +90,7 @@ export default async function CompetitorComparePage({
         <header className="mt-6 border-b border-rule pb-7">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             <Scale className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Independent Comparison · {entry.vendorCategory}</span>
+            <span>Architecture &amp; TCO Comparison · {entry.vendorCategory}</span>
           </p>
           <h1 className="mt-3 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">
             {entry.title}
@@ -235,6 +235,25 @@ export default async function CompetitorComparePage({
             Consultancy multi-client rollout: €0 per-client royalties on your main
             domain; €750–€950 per extra standalone client-branded domain.
           </p>
+          <p className="mt-1.5 font-mono text-[11px] text-ink-muted">
+            Urgent deadlines: Priority 48–72h Fast-Track €2,490 Single / €4,400
+            Dual (
+            <Link
+              href="/scope/?tier=portal&rush=express"
+              className="text-accent underline-offset-2 hover:underline"
+            >
+              scope rush
+            </Link>
+            ) · 24h Emergency Rescue €950 EUDR (up to 500 plots) / €1,490 PPWR
+            (up to 10 SKUs), 100% 30-day credit toward a full portal (
+            <Link
+              href="/#book"
+              className="text-accent underline-offset-2 hover:underline"
+            >
+              request rescue
+            </Link>
+            ).
+          </p>
         </section>
 
         <section className="cv-deferred-section mt-10 rounded-sm border border-rule bg-sheet p-6">
@@ -248,7 +267,7 @@ export default async function CompetitorComparePage({
                 Inspect the live zero-upload demos and redacted SOW.
               </h2>
               <p className="text-xs leading-relaxed text-ink-secondary">
-                No signup walls, no cookies, and 0 B uploaded to external servers.
+                No signup walls, 0 cookies by default on this site, and 0 B uploaded to external servers.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
