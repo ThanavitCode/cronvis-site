@@ -78,8 +78,9 @@ export default function ExecutiveBriefPage() {
                 Self-Hosted EUDR &amp; PPWR Client Portals
               </h1>
               <p className="font-mono text-[11px] text-ink-muted">
-                Built for EU compliance consultancies, customs brokers, and EPR
-                Authorised Representatives · Effective 18 Dec 2026
+                Built for direct EU importers, brand owners, compliance
+                consultancies, customs brokers, and EPR Authorised
+                Representatives · Effective 18 Dec 2026
               </p>
             </div>
             <PrintPageButton label="Print / Save A4 PDF" />
@@ -93,7 +94,7 @@ export default function ExecutiveBriefPage() {
               </h2>
               <p className="text-sm leading-relaxed text-ink-secondary print:text-xs">
                 We build custom, browser-only pre-flight portals deployed
-                directly on your firm&apos;s own domain (for example,{" "}
+                directly on your organization&apos;s own domain (for example,{" "}
                 <span className="font-mono text-[0.92em] text-ink">
                   portal.yourfirm.eu
                 </span>
@@ -111,8 +112,8 @@ export default function ExecutiveBriefPage() {
                     <strong className="font-semibold text-ink">
                       5–10 business-day delivery:
                     </strong>{" "}
-                    100% source ownership handed over to your firm with zero
-                    per-seat recurring rent.
+                    100% source ownership handed over to your organization with
+                    zero per-seat recurring rent.
                   </span>
                 </p>
                 <p className="flex items-start gap-2">
@@ -180,6 +181,21 @@ export default function ExecutiveBriefPage() {
                 €0 ongoing royalties; deploy additional standalone client
                 domains at €750–€950 per extra domain.
               </p>
+              <p className="font-mono text-[10.5px] leading-relaxed text-ink-secondary print:text-[9.5px]">
+                <strong className="font-semibold text-ink">
+                  Urgent Deadlines:
+                </strong>{" "}
+                Priority 48–72h Fast-Track{" "}
+                <span className="tabular-nums text-accent">€2,490</span> Single
+                / <span className="tabular-nums text-accent">€4,400</span> Dual
+                (same-day assets &amp; cleared Wise transfer) · 24h Emergency
+                Batch Rescue{" "}
+                <span className="tabular-nums text-accent">€950</span> EUDR (up
+                to 500 plots) /{" "}
+                <span className="tabular-nums text-accent">€1,490</span> PPWR
+                (up to 10 SKUs), 100% 30-day credit toward a full branded portal
+                SOW.
+              </p>
             </section>
 
             {/* Section 3: Privacy & Legal Boundary */}
@@ -207,7 +223,7 @@ export default function ExecutiveBriefPage() {
                 </div>
                 <div className="rounded-sm border border-rule bg-paper/50 p-3.5 print:p-2.5">
                   <p className="font-semibold text-ink">
-                    Software Engineering Only · Your Firm Keeps Authority
+                    Software Engineering Only · Your Team Keeps Authority
                   </p>
                   <p className="mt-1.5">
                     {brandName} builds and hands over custom software tooling
