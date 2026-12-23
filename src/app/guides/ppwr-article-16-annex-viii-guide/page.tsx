@@ -110,9 +110,9 @@ export default function PpwrArticle16GuidePage() {
             structured Annex VII technical documentation and Annex VIII EU
             Declarations of Conformity for packaging placed on the EU market.
             The single biggest operational bottleneck we see across European
-            packaging consultancies and EPR Authorised Representatives is role
-            confusion between own-brand manufacturers (Article 15) and upstream
-            private-label/OEM suppliers (Article 16).
+            brands, importers, packaging advisors, and EPR Authorised
+            Representatives is role confusion between own-brand manufacturers
+            (Article 15) and upstream private-label/OEM suppliers (Article 16).
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] text-ink-muted">
             <span>Reading time: ~7 min</span>
@@ -462,7 +462,25 @@ export default function PpwrArticle16GuidePage() {
               </h2>
               <p className="text-xs leading-relaxed text-ink-secondary">
                 Preview Art. 15/16 role separation, chemical thresholds, and
-                print-ready A4 output with zero supplier data uploaded.
+                print-ready A4 output with zero supplier data uploaded. Standard
+                owned portal builds run €1,490 Single (5 business days), €3,200
+                Dual EUDR + PPWR (7–10 business days), or €9,500 Custom
+                Multi-Workspace (excl. VAT). Tight deadline?{" "}
+                <Link
+                  href="/scope/?tier=portal&rush=express"
+                  className="font-semibold text-accent underline decoration-rule-strong underline-offset-2 hover:decoration-accent"
+                >
+                  Priority 48–72h Fast-Track
+                </Link>{" "}
+                is €2,490 Single / €4,400 Dual, or book a{" "}
+                <Link
+                  href="/#book"
+                  className="font-semibold text-accent underline decoration-rule-strong underline-offset-2 hover:decoration-accent"
+                >
+                  24h PPWR Emergency Pack Rescue
+                </Link>{" "}
+                at €1,490 (&le;10 SKUs, 100% credited toward a full branded
+                portal within 30 calendar days).
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
