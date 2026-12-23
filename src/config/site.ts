@@ -38,7 +38,7 @@ export const siteConfig = {
   testimonials: [] as SiteTestimonial[],
   socials: {
     github: "",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/thanavit-thongsodsaeng",
     x: "",
   } as Record<string, string>,
   pricing: {
