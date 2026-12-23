@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const bofuRoutes = [
     "/eudr/taric-checker/",
+    "/ppwr/art-12-9-checker/",
     ...TARIC_CODES_DATA.map((item) => `/eudr/taric/${item.code}/`),
     ...EUDR_ERRORS_DATA.map((item) => `/eudr/errors/${item.slug}/`),
     ...COMPETITOR_COMPARISONS.map((item) => `/compare/${item.slug}/`),
