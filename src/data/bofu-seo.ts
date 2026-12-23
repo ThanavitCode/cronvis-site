@@ -46,7 +46,7 @@ export const TARIC_CODES_DATA: readonly TaricCodeEntry[] = [
     requiresRef: true,
     referenceFormat: "TRACES NT DDS reference number (accompanied by verification token where required by the customs system).",
     shortLabel: "Standard Due Diligence Statement (DDS)",
-    title: "TARIC Code C716: EUDR Due Diligence Statement Guide",
+    title: "TARIC C716: EUDR Due Diligence Statement Guide",
     metaDescription:
       "Official meaning, legal basis, reference-number rules, and customs checklist for EUDR TARIC document code C716 (standard Due Diligence Statement).",
     officialSummary:
@@ -220,7 +220,7 @@ export const TARIC_CODES_DATA: readonly TaricCodeEntry[] = [
     requiresRef: false,
     referenceFormat: "No reference number required (recycled / end-of-lifecycle statement).",
     shortLabel: "Waste, second-hand & 100% recycled material",
-    title: "TARIC Code Y133: Recycled & Waste Material Exemption",
+    title: "TARIC Y133: Recycled & Waste Material Exemption",
     metaDescription:
       "When to declare EUDR TARIC code Y133 for 100% recycled fiber, waste, scrap, and second-hand products under Annex I, plus mixed-content traps.",
     officialSummary:
@@ -431,7 +431,7 @@ export const TARIC_CODES_DATA: readonly TaricCodeEntry[] = [
     requiresRef: false,
     referenceFormat: "No reference number required (specific Annex I use exclusion).",
     shortLabel: "Medicinal-product inputs & correspondence",
-    title: "TARIC Code Y191: Medicinal & Correspondence Exclusion",
+    title: "TARIC Y191: Medicinal & Correspondence Exclusion",
     metaDescription:
       "Overview of EU TARIC document code Y191 for medicinal-product manufacturing inputs, items of correspondence, and accompanying accessory materials.",
     officialSummary:
@@ -473,7 +473,7 @@ export const TARIC_CODES_DATA: readonly TaricCodeEntry[] = [
     requiresRef: false,
     referenceFormat: "No new DDS reference number required on the export declaration.",
     shortLabel: "Export by non-SME downstream operator",
-    title: "TARIC Code Y196: Non-SME Downstream Operator Export",
+    title: "TARIC Y196: Non-SME Downstream Operator Export",
     metaDescription:
       "How registered non-SME downstream operators declare EU TARIC code Y196 on export declarations, eligibility rules, and audit-trail duties.",
     officialSummary:
@@ -608,7 +608,7 @@ export const EUDR_ERRORS_DATA: readonly EudrErrorEntry[] = [
     code: "COORD_TRUNC_COLLAPSE",
     severity: "Format fix",
     tone: "fix",
-    title: "TRACES NT GeoJSON Error: 6-Decimal Truncation Collapse",
+    title: "TRACES NT GeoJSON: 6-Decimal Truncation Collapse",
     shortTitle: "6-Decimal Truncation Collapse",
     metaDescription:
       "Why dense GPS polygon tracks collapse into duplicate vertices or zero-area rings at 6 decimals and how suppliers cleanly re-survey or simplify tracks.",
@@ -642,7 +642,7 @@ export const EUDR_ERRORS_DATA: readonly EudrErrorEntry[] = [
     code: "GT_4HA_POINT_GEOM",
     severity: "Hard block",
     tone: "block",
-    title: "TRACES NT GeoJSON Error: Point Used Over 4 Hectares",
+    title: "TRACES NT GeoJSON Error: Point Over 4 Hectares",
     shortTitle: "Point Over 4 Hectares",
     metaDescription:
       "Why non-cattle plots larger than 4 hectares cannot use Point coordinates under EUDR and how suppliers supply compliant closed boundary polygons.",
@@ -778,7 +778,7 @@ export const EUDR_ERRORS_DATA: readonly EudrErrorEntry[] = [
     code: "SWAPPED_LAT_LON",
     severity: "Hard block",
     tone: "block",
-    title: "TRACES NT GeoJSON Error: Swapped Latitude & Longitude",
+    title: "TRACES NT GeoJSON: Swapped Latitude & Longitude",
     shortTitle: "Swapped Lat / Lon Order",
     metaDescription:
       "Why GeoJSON requires [longitude, latitude] order instead of [latitude, longitude], how swapped plots end up in the ocean, and how suppliers verify origin.",
@@ -914,7 +914,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparisonEntry[] = [
       "Publicly listed entry tiers (Free Lite tier for downstream DDS consumption; SME/Professional tier publicly listed around €3,990/yr on annual contract; Enterprise custom quote-based). Verify current rates directly with LiveEO.",
     title: "LiveEO TradeAware vs. Self-Hosted EUDR Portal",
     metaDescription:
-      "Independent comparison of LiveEO TradeAware vs. Cronvis self-hosted EUDR portals: satellite monitoring vs. zero-upload ownership, pricing, and GDPR.",
+      "Vendor comparison of LiveEO TradeAware vs. Cronvis self-hosted EUDR portals: satellite monitoring vs. zero-upload ownership, pricing, and GDPR.",
     heroSummary:
       "LiveEO TradeAware is a satellite-monitoring-first SaaS platform designed for operators needing continuous geospatial deforestation alerts and legal review workflows. Cronvis builds owned, zero-upload browser intake portals deployed on your own domain for a one-time engineering fee.",
     trademarkDisclaimer:
@@ -1124,7 +1124,7 @@ export const COMPETITOR_COMPARISONS: readonly CompetitorComparisonEntry[] = [
     vendorCategory: "AI Trade Compliance SaaS (CBAM, EUDR, PPWR)",
     pricingSummary:
       "Custom / quote-based B2B SaaS subscription (third-party software directories cite starting estimates around €2,500/yr; no fixed public self-serve table on kolum.ai). Confirm current pricing directly with Kolum.",
-    title: "Kolum (kolum.ai) vs. Self-Hosted EUDR & PPWR Portal",
+    title: "Kolum vs. Self-Hosted EUDR & PPWR Portal",
     metaDescription:
       "Compare Kolum (kolum.ai) multi-regulation trade compliance SaaS (CBAM, EUDR, PPWR) vs. Cronvis self-hosted fixed-fee portals.",
     heroSummary:
