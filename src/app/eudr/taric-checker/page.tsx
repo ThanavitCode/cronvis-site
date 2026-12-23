@@ -5,7 +5,6 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TaricChecker } from "@/components/TaricChecker";
 import { siteConfig } from "@/config/site";
 import {
-  BOFU_DATE_MODIFIED,
   BOFU_DATE_PUBLISHED,
   EUDR_ERRORS_DATA,
   TARIC_CODES_DATA,
@@ -30,7 +29,7 @@ export const metadata: Metadata = buildPageMetadata({
     "Interactive EUDR TARIC document code checker decision tree covering C716, C717, and Y-series customs exemptions",
   ogType: "article",
   publishedTime: BOFU_DATE_PUBLISHED,
-  modifiedTime: BOFU_DATE_MODIFIED,
+  modifiedTime: "2026-12-23",
 });
 
 export default function TaricCheckerPage() {
@@ -42,7 +41,7 @@ export default function TaricCheckerPage() {
     path: PAGE_PATH,
     image: `${baseUrl}/images/eudr-traces-nt-preflight.png`,
     datePublished: BOFU_DATE_PUBLISHED,
-    dateModified: BOFU_DATE_MODIFIED,
+    dateModified: "2026-12-23",
     about: [
       "EUDR TARIC Codes",
       "Regulation (EU) 2023/1115",
@@ -94,7 +93,7 @@ export default function TaricCheckerPage() {
         <header className="mt-6 border-b border-rule pb-7">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Interactive Tool · EU EUDR Customs · Updated 22 Dec 2026</span>
+            <span>Interactive Tool · EU EUDR Customs · Updated 23 Dec 2026</span>
           </p>
           <h1 className="mt-3 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">
             EUDR TARIC Document Code Checker
