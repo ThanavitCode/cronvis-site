@@ -422,7 +422,7 @@ export function buildRejectionEmail(
     : "";
 
   return [
-    `${headerNotice}Subject: Action Required: EUDR TRACES NT Geolocation Corrections (${scopedPlots.length} plot${scopedPlots.length === 1 ? "" : "s"}${isInternalAll ? "" : ` | ${selectedProducer}`}`),
+    `${headerNotice}Subject: Action Required: EUDR TRACES NT Geolocation Corrections (${scopedPlots.length} plot${scopedPlots.length === 1 ? "" : "s"}${isInternalAll ? "" : ` | ${selectedProducer}`})`,
     "",
     `Hello ${isInternalAll ? "Compliance Team" : `${selectedProducer} Team`},`,
     "",
