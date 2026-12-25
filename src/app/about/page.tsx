@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { DeliveredPortalTour } from "@/components/DeliveredPortalTour";
 import { siteConfig } from "@/config/site";
 import { buildPageMetadata, serializeJsonLd } from "@/lib/seo";
 
@@ -288,6 +289,11 @@ export default function AboutPage() {
             or IntegrityNext.
           </p>
         </section>
+
+        <DeliveredPortalTour
+          kicker="&sect; 02 &middot; Inside a Delivered Portal"
+          className="mt-10 border-t border-rule pt-10"
+        />
 
         <section className="mt-10 rounded-sm border border-rule bg-sheet p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
