@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CopyButton } from "@/components/CopyButton";
+import { DeliveredPortalTour } from "@/components/DeliveredPortalTour";
 import { PrintPageButton } from "@/components/PrintPageButton";
 import { TrustPiiShield } from "@/components/TrustPiiShield";
 import { TrustZeroEgressSelfTest } from "@/components/TrustZeroEgressSelfTest";
@@ -509,10 +510,11 @@ export default function TrustPage() {
             {[
               { href: "#self-test", label: "01. 0-Byte Self-Test" },
               { href: "#downloads", label: "02. SBOM & Downloads" },
-              { href: "#dpo-spec", label: "03. 25-Q DPO Pack" },
-              { href: "#pii-shield", label: "04. PII Anonymizer" },
-              { href: "#qa-ledger", label: "05. 7/7 QA Ledger" },
-              { href: "#payment-safety", label: "06. Payment Safety" },
+              { href: "#deliverable-tour", label: "03. 4-Step Portal Tour" },
+              { href: "#dpo-spec", label: "04. 25-Q DPO Pack" },
+              { href: "#pii-shield", label: "05. PII Anonymizer" },
+              { href: "#qa-ledger", label: "06. 7/7 QA Ledger" },
+              { href: "#payment-safety", label: "07. Payment Safety" },
             ].map((item) => (
               <a
                 key={item.href}
@@ -652,7 +654,13 @@ export default function TrustPage() {
           </div>
         </section>
 
-        {/* Section 3: Full Printable 25-Question DPO Pack */}
+        {/* Section 3: Inside a Delivered Portal (4-Step Real Screenshot Tour) */}
+        <DeliveredPortalTour
+          kicker="Section 03 · Real Reference Deliverable"
+          className="mt-14 border-t border-rule pt-10"
+        />
+
+        {/* Section 4: Full Printable 25-Question DPO Pack */}
         <section
           id="dpo-spec"
           className="mt-14 scroll-mt-20 space-y-6 border-t border-rule pt-10"
@@ -661,7 +669,7 @@ export default function TrustPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-brass">
-                Section 03 · Printable DPO Architecture Pack
+                Section 04 · Printable DPO Architecture Pack
               </p>
               <h2
                 id="dpo-spec-heading"
@@ -850,7 +858,7 @@ export default function TrustPage() {
           </div>
         </section>
 
-        {/* Section 4: Standalone Browser PII Anonymizer */}
+        {/* Section 5: Standalone Browser PII Anonymizer */}
         <section
           id="pii-shield"
           className="mt-14 scroll-mt-20 space-y-4 border-t border-rule pt-10"
@@ -858,7 +866,7 @@ export default function TrustPage() {
         >
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-brass">
-              Section 04 · GDPR Data Minimization Before Sharing
+              Section 05 · GDPR Data Minimization Before Sharing
             </p>
             <h2
               id="pii-shield-heading"
@@ -880,7 +888,7 @@ export default function TrustPage() {
           <TrustPiiShield />
         </section>
 
-        {/* Section 5: 7/7 Deterministic QA Verification Ledger */}
+        {/* Section 6: 7/7 Deterministic QA Verification Ledger */}
         <section
           id="qa-ledger"
           className="mt-14 scroll-mt-20 space-y-5 border-t border-rule pt-10"
@@ -888,7 +896,7 @@ export default function TrustPage() {
         >
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-brass">
-              Section 05 · Reproducible Engineering Rigor
+              Section 06 · Reproducible Engineering Rigor
             </p>
             <h2
               id="qa-ledger-heading"
@@ -968,7 +976,7 @@ export default function TrustPage() {
           </div>
         </section>
 
-        {/* Section 6: SEPA VoP & 5-Step Payment-Safety Timeline */}
+        {/* Section 7: SEPA VoP & 5-Step Payment-Safety Timeline */}
         <section
           id="payment-safety"
           className="mt-14 scroll-mt-20 space-y-5 border-t border-rule pt-10"
@@ -976,7 +984,7 @@ export default function TrustPage() {
         >
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-brass">
-              Section 06 · Procurement &amp; AP Verification
+              Section 07 · Procurement &amp; AP Verification
             </p>
             <h2
               id="payment-safety-heading"
