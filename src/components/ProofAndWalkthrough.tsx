@@ -255,6 +255,19 @@ export function ProofAndWalkthrough({
               ))}
             </div>
 
+            <p className="pt-1">
+              <Link
+                href="/trust/#deliverable-tour"
+                className={`cv-cta-group ${linkClass}`}
+              >
+                <span>See 4 unredacted screenshots inside a delivered portal</span>
+                <ArrowRight
+                  className="cv-cta-arrow h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+              </Link>
+            </p>
+
             {hasVideo && (
               <WalkthroughCard
                 hasVideo={hasVideo}

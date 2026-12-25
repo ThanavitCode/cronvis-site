@@ -734,6 +734,13 @@ export function PpwrPackApp() {
                 color: headerText,
               }}
             >
+              <span
+                className="cv-live-dot shrink-0"
+                style={{
+                  backgroundColor: isLightHeader ? "#145339" : "#34D399",
+                }}
+                aria-hidden="true"
+              />
               <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Client-side only · Zero upload</span>
             </div>
@@ -1938,7 +1945,9 @@ export function PpwrPackApp() {
                   aria-labelledby="ppwr-tab-checks"
                   tabIndex={0}
                   className={
-                    rightTab === "checks" ? "block print:hidden" : "hidden"
+                    rightTab === "checks"
+                      ? "cv-panel-enter block print:hidden"
+                      : "hidden"
                   }
                 >
                   <div className="space-y-3 rounded-sm border border-rule bg-sheet p-4 text-xs">
@@ -2193,7 +2202,9 @@ export function PpwrPackApp() {
                   aria-labelledby="ppwr-tab-draft"
                   tabIndex={0}
                   className={
-                    rightTab === "draft" ? "block" : "hidden print:block"
+                    rightTab === "draft"
+                      ? "cv-panel-enter block"
+                      : "hidden print:block"
                   }
                 >
                   <PpwrAnnexPreview
@@ -2214,7 +2225,7 @@ export function PpwrPackApp() {
                   tabIndex={0}
                   className={
                     rightTab === "export"
-                      ? "block print:hidden"
+                      ? "cv-panel-enter block print:hidden"
                       : "hidden"
                   }
                 >

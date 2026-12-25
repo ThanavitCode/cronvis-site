@@ -1275,6 +1275,14 @@ export function EudrPreflightApp() {
                   color: headerText,
                 }}
               >
+                <span
+                  className="cv-live-dot shrink-0"
+                  data-busy={isValidatingLarge ? "true" : undefined}
+                  style={{
+                    backgroundColor: isLightHeader ? "#145339" : "#34D399",
+                  }}
+                  aria-hidden="true"
+                />
                 <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>Client-side only · Zero upload</span>
               </span>
@@ -1364,7 +1372,7 @@ export function EudrPreflightApp() {
                 role="tabpanel"
                 aria-labelledby={`eudr-input-tab-${inputTab}`}
                 tabIndex={0}
-                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                className="cv-panel-enter focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 {inputTab === "upload" ? (
                   <div

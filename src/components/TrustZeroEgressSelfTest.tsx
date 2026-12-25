@@ -227,6 +227,11 @@ export function TrustZeroEgressSelfTest() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
           <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-brass">
+            <span
+              className="cv-live-dot shrink-0"
+              data-busy={running ? "true" : undefined}
+              aria-hidden="true"
+            />
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Interactive Proof · Native Browser APIs Only</span>
           </p>
@@ -265,7 +270,7 @@ export function TrustZeroEgressSelfTest() {
 
       <div aria-live="polite" className="min-w-0">
         {result && (
-          <div className="space-y-4 rounded-sm border border-status-pass-border bg-status-pass-bg/45 p-4 sm:p-5">
+          <div className="cv-panel-enter space-y-4 rounded-sm border border-status-pass-border bg-status-pass-bg/45 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-status-pass">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />

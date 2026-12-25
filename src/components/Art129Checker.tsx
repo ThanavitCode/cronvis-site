@@ -200,9 +200,12 @@ export function Art129Checker() {
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
             Client-Side Artwork Matrix &amp; Offline Vector QR
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            Runs 100% locally in browser memory (0 B uploaded, 0 external QR APIs,
-            0 cookies by default).
+          <p className="mt-1 inline-flex items-center gap-2 text-xs text-ink-muted">
+            <span className="cv-live-dot shrink-0" aria-hidden="true" />
+            <span>
+              Runs 100% locally in browser memory (0 B uploaded, 0 external QR
+              APIs, 0 cookies by default).
+            </span>
           </p>
         </div>
         <button
@@ -816,8 +819,9 @@ export function Art129Checker() {
                 <p className="mt-3 text-center font-mono text-[10.5px] text-ink-muted">
                   Scan with any phone camera to verify URI before sending to print.
                 </p>
-                <p className="mt-1 text-center font-mono text-[10px] text-ink-muted">
-                  ISO/IEC 18004 ECC-M · 0 B uploaded
+                <p className="mt-1 inline-flex items-center justify-center gap-1.5 text-center font-mono text-[10px] text-ink-muted">
+                  <span className="cv-live-dot shrink-0" aria-hidden="true" />
+                  <span>ISO/IEC 18004 ECC-M · 0 B uploaded</span>
                 </p>
               </>
             ) : (
