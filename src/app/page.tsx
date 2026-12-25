@@ -256,7 +256,7 @@ export default function HomePage() {
           viewBox="0 0 640 520"
           fill="none"
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-0 h-full w-[540px] text-ink opacity-[0.07] lg:w-[680px]"
+          className="cv-contour-enter pointer-events-none absolute -right-24 top-0 h-full w-[540px] text-ink opacity-[0.07] lg:w-[680px]"
           preserveAspectRatio="xMidYMid slice"
         >
           <path
@@ -286,18 +286,18 @@ export default function HomePage() {
 
           <div className="grid items-start gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
             <div className="min-w-0 space-y-6 lg:col-span-6">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
+              <p className="cv-hero-enter font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-brass">
                 EUDR (EU) 2023/1115 · PPWR (EU) 2025/40 · For EU Importers,
                 Brands &amp; Compliance Firms
               </p>
 
-              <h1 className="text-balance font-display text-4xl font-normal leading-[1.06] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.35rem]">
+              <h1 className="cv-hero-lcp text-balance font-display text-4xl font-normal leading-[1.06] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.35rem]">
                 Your EUDR &amp; PPWR intake portal.{" "}
                 <em className="italic text-accent">Owned outright.</em> Zero data
                 uploaded.
               </h1>
 
-              <p className="max-w-xl text-base leading-relaxed text-ink-secondary sm:text-[17px]">
+              <p className="cv-hero-enter cv-delay-1 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-[17px]">
                 Custom, browser-only portals for direct EU importers, brand
                 owners, compliance consultancies, customs brokers, and EPR ARs.
                 Deployed on your own domain with full source ownership, optional
@@ -310,20 +310,20 @@ export default function HomePage() {
                 15-Min Sample-File Review (€0).
               </p>
 
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="cv-hero-enter cv-delay-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="/#demos"
-                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-ink px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-ink-hover motion-reduce:transition-none"
+                  className="cv-cta-group inline-flex items-center justify-center gap-2 rounded-sm bg-ink px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-ink-hover motion-reduce:transition-none"
                 >
                   <span>Try Live Demos</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="cv-cta-arrow h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/#book"
-                  className="inline-flex items-center justify-center gap-2 rounded-sm border border-rule-strong bg-sheet px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-recessed motion-reduce:transition-none"
+                  className="cv-cta-group inline-flex items-center justify-center gap-2 rounded-sm border border-rule-strong bg-sheet px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-recessed motion-reduce:transition-none"
                 >
                   <span>Free 3-Min File Teardown</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="cv-cta-arrow h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/#pricing"
@@ -333,10 +333,11 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <dl className="grid grid-cols-2 gap-4 border-t border-rule pt-4 sm:gap-6">
+              <dl className="cv-hero-enter cv-delay-2 grid grid-cols-2 gap-4 border-t border-rule pt-4 sm:gap-6">
                 <div className="min-w-0">
-                  <dt className="font-mono text-xs font-semibold tabular-nums text-ink sm:text-sm">
-                    0 B uploaded
+                  <dt className="inline-flex items-center gap-2 font-mono text-xs font-semibold tabular-nums text-ink sm:text-sm">
+                    <span className="cv-live-dot shrink-0" aria-hidden="true" />
+                    <span>0 B uploaded</span>
                   </dt>
                   <dd className="mt-0.5 text-[11px] leading-snug text-ink-muted sm:text-xs">
                     Files stay on user’s device · No vendor DPA
@@ -353,7 +354,7 @@ export default function HomePage() {
               </dl>
             </div>
 
-            <div className="min-w-0 lg:col-span-6">
+            <div className="cv-hero-enter cv-delay-3 min-w-0 lg:col-span-6">
               <HeroMicroPreview />
             </div>
           </div>
@@ -363,7 +364,7 @@ export default function HomePage() {
       {/* Band 2: Quiet Paper Audience Strip */}
       <section className="border-b border-rule bg-paper">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-          <div className="max-w-3xl space-y-2.5">
+          <div className="cv-scroll-reveal max-w-3xl space-y-2.5">
             <SectionKicker
               code="§ 01"
               label="Built for EU importers, brands & compliance intermediaries"
@@ -380,11 +381,11 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-2 lg:grid-cols-4">
+          <div className="cv-scroll-reveal mt-8 grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-2 lg:grid-cols-4">
             {AUDIENCE_SEGMENTS.map((segment) => (
               <article
                 key={segment.index}
-                className="flex min-w-0 flex-col justify-between bg-sheet p-5 xl:p-6"
+                className="cv-card-lift flex min-w-0 flex-col justify-between bg-sheet p-5 xl:p-6"
               >
                 <div>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b border-rule-subtle pb-3 font-mono text-[10.5px] uppercase tracking-[0.07em]">
@@ -434,7 +435,7 @@ export default function HomePage() {
       {/* Band 3: Clean Sheet Dual Workbenches */}
       <section id="demos" className="scroll-mt-20 border-b border-rule bg-sheet">
         <div className="mx-auto max-w-6xl space-y-8 px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div className="cv-scroll-reveal flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div className="max-w-2xl space-y-2.5">
               <SectionKicker
                 code="§ 02"
@@ -449,9 +450,9 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-px border border-rule bg-rule lg:grid-cols-2">
+          <div className="cv-scroll-reveal grid grid-cols-1 gap-px border border-rule bg-rule lg:grid-cols-2">
             {/* Module 01: EUDR */}
-            <div className="flex min-w-0 flex-col justify-between bg-sheet p-6 sm:p-7">
+            <div className="cv-card-lift flex min-w-0 flex-col justify-between bg-sheet p-6 sm:p-7">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule-subtle pb-3">
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-ink">
@@ -592,10 +593,10 @@ export default function HomePage() {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   href="/demos/eudr-preflight/"
-                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-ink px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-hover motion-reduce:transition-none"
+                  className="cv-cta-group inline-flex items-center justify-center gap-2 rounded-sm bg-ink px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-hover motion-reduce:transition-none"
                 >
                   <span>Open EUDR Pre-Flight App</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="cv-cta-arrow h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/eudr/taric-checker/"
@@ -614,7 +615,7 @@ export default function HomePage() {
             </div>
 
             {/* Module 02: PPWR */}
-            <div className="flex min-w-0 flex-col justify-between bg-sheet p-6 sm:p-7">
+            <div className="cv-card-lift flex min-w-0 flex-col justify-between bg-sheet p-6 sm:p-7">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule-subtle pb-3">
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-ink">
@@ -757,10 +758,10 @@ export default function HomePage() {
               <div className="mt-6">
                 <Link
                   href="/demos/ppwr-pack/"
-                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover motion-reduce:transition-none"
+                  className="cv-cta-group inline-flex items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover motion-reduce:transition-none"
                 >
                   <span>Open PPWR Pack Exporter</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="cv-cta-arrow h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -854,7 +855,7 @@ export default function HomePage() {
         className="scroll-mt-20 border-b border-obsidian-rule bg-obsidian bg-graticule-dark text-obsidian-ink"
       >
         <div className="mx-auto max-w-6xl space-y-6 px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="cv-scroll-reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl space-y-2">
               <SectionKicker
                 code="§ 03"
@@ -889,7 +890,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-px border border-obsidian-rule bg-obsidian-rule sm:grid-cols-2 lg:grid-cols-4">
+          <div className="cv-scroll-reveal grid grid-cols-1 gap-px border border-obsidian-rule bg-obsidian-rule sm:grid-cols-2 lg:grid-cols-4">
             <div className="bg-obsidian-raised p-5">
               <div className="flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-brass-light">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1287,7 +1288,7 @@ export default function HomePage() {
         className="cv-deferred-section scroll-mt-20 border-b border-rule bg-recessed"
       >
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-          <div className="max-w-3xl space-y-2.5">
+          <div className="cv-scroll-reveal max-w-3xl space-y-2.5">
             <SectionKicker code="§ 06" label="Pricing & ownership (EUR)" />
             <h2 className="font-display text-2xl font-normal leading-tight tracking-[-0.015em] text-ink sm:text-3xl lg:text-[2.25rem]">
               Fixed-scope pricing. One-time ownership. No per-seat rent.
@@ -1299,9 +1300,9 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="cv-scroll-reveal mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
             {/* Card 1: Single-Module Portal */}
-            <div className="flex flex-col justify-between rounded-sm border border-rule bg-sheet p-6">
+            <div className="cv-card-lift flex flex-col justify-between rounded-sm border border-rule bg-sheet p-6">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-accent">
                   Introductory rate (first 3 builds total) · Standard{" "}
@@ -1365,7 +1366,7 @@ export default function HomePage() {
             </div>
 
             {/* Card 2: Dual-Module Sovereign Portal (Featured Middle Tier) */}
-            <div className="flex flex-col justify-between rounded-sm border border-ink border-t-2 border-t-ink bg-sheet p-6">
+            <div className="cv-card-lift flex flex-col justify-between rounded-sm border border-ink border-t-2 border-t-ink bg-sheet p-6">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-brass">
                   Most complete · 7–10 Business Days
@@ -1431,7 +1432,7 @@ export default function HomePage() {
             </div>
 
             {/* Card 3: Custom Multi-Workspace EU Web App */}
-            <div className="flex flex-col justify-between rounded-sm border border-rule bg-sheet p-6">
+            <div className="cv-card-lift flex flex-col justify-between rounded-sm border border-rule bg-sheet p-6">
               <div>
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
                   3–4 Weeks · Client EU Infrastructure

@@ -376,19 +376,193 @@
     outline: 2px solid #123552;
     outline-offset: 3px;
   }
+
+  /* Pure-CSS Swiss-fintech motion primitives (+0 B client JS) */
+  @keyframes cv-settle-up {
+    from {
+      translate: 0 10px;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes cv-fade-settle {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes cv-contour-settle {
+    from {
+      opacity: 0.03;
+      translate: 10px -6px;
+    }
+    to {
+      opacity: 0.07;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes cv-reveal-in {
+    from {
+      opacity: 0.01;
+      translate: 0 14px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes cv-pulse-ring {
+    0% {
+      scale: 1;
+      opacity: 0.65;
+    }
+    100% {
+      scale: 2.35;
+      opacity: 0;
+    }
+  }
+
+  .cv-hero-lcp {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: cv-settle-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  .cv-hero-enter {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: cv-fade-settle 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  .cv-delay-1 {
+    @media (prefers-reduced-motion: no-preference) {
+      animation-delay: 60ms;
+    }
+  }
+
+  .cv-delay-2 {
+    @media (prefers-reduced-motion: no-preference) {
+      animation-delay: 120ms;
+    }
+  }
+
+  .cv-delay-3 {
+    @media (prefers-reduced-motion: no-preference) {
+      animation-delay: 180ms;
+    }
+  }
+
+  .cv-contour-enter {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: cv-contour-settle 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .cv-scroll-reveal {
+        animation: cv-reveal-in auto linear backwards;
+        animation-timeline: view(block);
+        animation-range: entry 0% entry 38%;
+      }
+    }
+  }
+
+  .cv-card-lift {
+    transition:
+      border-color 180ms ease,
+      box-shadow 200ms ease,
+      translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: border-color 180ms ease;
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cv-card-lift:hover {
+      translate: 0 -2px;
+      border-color: var(--color-rule-strong);
+      box-shadow: 0 8px 24px -12px rgb(23 22 20 / 0.14);
+    }
+  }
+
+  .cv-cta-group .cv-cta-arrow {
+    transition: translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-cta-group:hover .cv-cta-arrow,
+    .cv-cta-group:focus-visible .cv-cta-arrow {
+      translate: 3px 0;
+    }
+  }
+
+  .cv-live-dot {
+    position: relative;
+    display: inline-flex;
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    border-radius: 9999px;
+    background-color: var(--color-status-pass);
+  }
+
+  .cv-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: inherit;
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: cv-pulse-ring 1.4s cubic-bezier(0.22, 1, 0.36, 1) 2 forwards;
+    }
+  }
+
+  .cv-live-dot[data-busy="true"]::after {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: cv-pulse-ring 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+  }
+
+  .cv-panel-enter {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      display,
+      opacity ease-out,
+      translate cubic-bezier(0.22, 1, 0.36, 1);
+    transition-duration: 220ms;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: reduce) {
+      translate: none;
+      transition-duration: 100ms;
+    }
+  }
+
+  @starting-style {
+    .cv-panel-enter {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html,
   body {
     scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
   }
 }
 
@@ -445,6 +619,23 @@
   }
 
   .no-print {
+    display: none !important;
+  }
+
+  .cv-hero-lcp,
+  .cv-hero-enter,
+  .cv-contour-enter,
+  .cv-scroll-reveal,
+  .cv-panel-enter,
+  .cv-live-dot::after {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+  }
+
+  .cv-live-dot::after {
     display: none !important;
   }
 
