@@ -107,7 +107,13 @@ export async function submitDirectEmail(params: {
   replyTo?: string;
   fields: Record<string, string>;
   adUserDataConsent?: "Granted" | "Denied";
+  honeypot?: string;
 }): Promise<DirectEmailResult> {
+  const controller = new AbortController();
+  const timeoutId =
+    typeof setTimeout === "function"
+      ? setTimeout(() => controller.abort(), 15_000)
+      : undefined;
   try {
     const attrFields = readAdAttributionFields();
     const consentFields: Record<string, string> =
@@ -124,7 +130,7 @@ export async function submitDirectEmail(params: {
     };
     const res = await fetch(params.endpoint, {
       method: "POST",
-      signal: AbortSignal.timeout(15_000),
+      signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -134,7 +140,7 @@ export async function submitDirectEmail(params: {
         subject: params.subject,
         ...(params.replyTo ? { replyTo: params.replyTo } : {}),
         fields: mergedFields,
-        _hp: "",
+        _hp: params.honeypot ?? "",
       }),
     });
 
@@ -167,7 +173,17 @@ export async function submitDirectEmail(params: {
     }
 
     if (res.ok && data.ok === true) {
-      if (typeof window !== "undefined" && typeof window.gtag === "function") {
+      const messageId =
+        typeof data.messageId === "string" && data.messageId.trim().length > 0
+          ? data.messageId.trim()
+          : undefined;
+      const isHoneypot = Boolean(params.honeypot?.trim());
+      if (
+        !isHoneypot &&
+        Boolean(messageId) &&
+        typeof window !== "undefined" &&
+        typeof window.gtag === "function"
+      ) {
         if (params.adUserDataConsent === "Granted") {
           window.gtag("consent", "update", { ad_user_data: "granted" });
         }
@@ -177,10 +193,6 @@ export async function submitDirectEmail(params: {
           currency: "THB",
         });
       }
-      const messageId =
-        typeof data.messageId === "string" && data.messageId.trim().length > 0
-          ? data.messageId.trim()
-          : undefined;
       return {
         ok: true,
         message: msg || "Sent successfully.",
@@ -200,5 +212,7 @@ export async function submitDirectEmail(params: {
       message:
         "Could not send directly right now. Use Open in Email App or Copy Email below.",
     };
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
   }
 }

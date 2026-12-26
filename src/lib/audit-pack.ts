@@ -10,6 +10,7 @@ export interface AuditManifest {
   algorithm: "SHA-256";
   generatedAt: string;
   notice: string;
+  manifestDigest: string;
   files: AuditManifestFileEntry[];
 }
 
@@ -17,6 +18,22 @@ export interface SpecimenDownloadResult {
   filename: string;
   fileCount: number;
   manifestSha256: string;
+}
+
+function normalizeManifestPath(raw: string): string {
+  return String(raw).replace(/\\/g, "/");
+}
+
+function compareUtf16(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function isSafeManifestPath(raw: string): boolean {
+  const normalized = normalizeManifestPath(raw);
+  if (!normalized || /[\r\n\0]/.test(normalized)) return false;
+  if (normalized.startsWith("/") || /^[A-Za-z]:/.test(normalized)) return false;
+  const parts = normalized.split("/");
+  return parts.every((seg) => seg.length > 0 && seg !== "." && seg !== "..");
 }
 
 const SYNTHETIC_EUDR_SPECIMEN_GEOJSON = {
@@ -192,7 +209,7 @@ const SYNTHETIC_README_TXT = [
   "2. Disconnect Wi-Fi / enable airplane mode (optional proof).",
   "3. Open VERIFY_AUDIT_PACK.html directly from disk (file://).",
   "4. Select or drop the extracted data files (and README_SPECIMEN.txt).",
-  "5. Confirm every SHA-256 digest matches AUDIT_MANIFEST.sha256.json green.",
+  "5. Confirm every SHA-256 digest and byte size match AUDIT_MANIFEST.sha256.json green.",
   "",
   "Legal & privacy notice:",
   "- 100% synthetic sample data; zero customer, supplier, or personal data.",
@@ -202,18 +219,39 @@ const SYNTHETIC_README_TXT = [
 
 export async function sha256Hex(input: string | Uint8Array): Promise<string> {
   if (typeof globalThis.crypto === "undefined" || !globalThis.crypto.subtle) {
-    throw new Error("Web Crypto API (crypto.subtle) is unavailable in this browser.");
+    throw new Error(
+      "Web Crypto API (crypto.subtle) is unavailable in this browser.",
+    );
   }
   const bytes =
-    typeof input === "string"
-      ? new TextEncoder().encode(input)
-      : input;
+    typeof input === "string" ? new TextEncoder().encode(input) : input;
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   const digest = await globalThis.crypto.subtle.digest("SHA-256", copy.buffer);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+export async function computeCanonicalManifestDigest(
+  entries: readonly AuditManifestFileEntry[],
+): Promise<string> {
+  const canonical = entries
+    .map((entry) => {
+      const normalizedPath = normalizeManifestPath(entry.path);
+      if (!isSafeManifestPath(normalizedPath)) {
+        throw new Error(`Unsafe manifest path rejected: ${entry.path}`);
+      }
+      return {
+        path: normalizedPath,
+        bytes: Number(entry.bytes),
+        sha256: String(entry.sha256).toLowerCase(),
+      };
+    })
+    .sort((a, b) => compareUtf16(a.path, b.path))
+    .map((e) => `${e.path}\t${e.bytes}\t${e.sha256}`)
+    .join("\n");
+  return sha256Hex(canonical);
 }
 
 function escapeJsonForScript(json: string): string {
@@ -233,7 +271,7 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none';">
   <title>Offline SHA-256 Audit Pack Verifier</title>
   <style>
     :root {
@@ -266,7 +304,7 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
       line-height: 1.5;
     }
     main {
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
       background: var(--sheet);
       border: 1px solid var(--rule);
@@ -289,11 +327,7 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
       line-height: 1.15;
       margin: 8px 0 10px;
     }
-    p.lead {
-      color: var(--muted);
-      font-size: 14px;
-      margin: 0 0 18px;
-    }
+    p.lead { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
     .meta {
       display: flex;
       flex-wrap: wrap;
@@ -304,6 +338,7 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
       margin-bottom: 18px;
+      word-break: break-all;
     }
     .dropzone {
       border: 2px dashed var(--rule-strong);
@@ -314,10 +349,7 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
       cursor: pointer;
       margin-bottom: 16px;
     }
-    .dropzone.drag {
-      border-color: var(--accent);
-      background: #E5ECF2;
-    }
+    .dropzone.drag { border-color: var(--accent); background: #E5ECF2; }
     .dropzone p { margin: 0 0 10px; font-size: 13px; }
     .btn {
       display: inline-block;
@@ -350,18 +382,9 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
     .banner.pass { background: var(--pass-bg); border-color: var(--pass-bd); color: var(--pass); }
     .banner.fail { background: var(--fail-bg); border-color: var(--fail-bd); color: var(--fail); }
     .banner.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn); }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      margin-top: 8px;
-    }
-    th, td {
-      border-bottom: 1px solid var(--rule);
-      padding: 9px 8px;
-      text-align: left;
-      vertical-align: top;
-    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; min-width: 680px; }
+    th, td { border-bottom: 1px solid var(--rule); padding: 9px 8px; text-align: left; vertical-align: top; }
     th {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 10px;
@@ -370,11 +393,7 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
       color: var(--muted);
       background: var(--paper);
     }
-    code.hash {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      word-break: break-all;
-    }
+    code.hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; word-break: break-all; }
     .pill {
       display: inline-block;
       padding: 2px 7px;
@@ -388,7 +407,7 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
     .pill.match { background: var(--pass-bg); border-color: var(--pass-bd); color: var(--pass); }
     .pill.mismatch { background: var(--fail-bg); border-color: var(--fail-bd); color: var(--fail); }
     .pill.pending { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn); }
-    .pill.extra { background: #E5ECF2; border-color: #B2C7DA; color: var(--accent); }
+    .pill.extra { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn); }
     footer {
       margin-top: 20px;
       padding-top: 14px;
@@ -413,25 +432,31 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
       <p><strong>Drop extracted ZIP files here</strong> (or include <code>AUDIT_MANIFEST.sha256.json</code> to load an external manifest).</p>
       <label class="btn" for="file-input">Select Extracted Files</label>
       <input id="file-input" type="file" multiple>
+      <label class="btn btn-ghost" for="dir-input">Select Extracted Folder</label>
+      <input id="dir-input" type="file" webkitdirectory multiple>
       <button type="button" class="btn btn-ghost" id="reset-btn">Reset Results</button>
     </div>
 
     <div id="status-banner" class="banner" role="status" aria-live="polite"></div>
 
-    <table>
-      <thead>
-        <tr>
-          <th style="width: 28%;">File Path</th>
-          <th style="width: 12%;">Status</th>
-          <th style="width: 30%;">Expected SHA-256</th>
-          <th style="width: 30%;">Observed SHA-256</th>
-        </tr>
-      </thead>
-      <tbody id="results-body"></tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">File Path</th>
+            <th style="width: 10%;">Bytes</th>
+            <th style="width: 12%;">Status</th>
+            <th style="width: 27%;">Expected SHA-256</th>
+            <th style="width: 27%;">Observed SHA-256</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
 
     <footer>
-      Verification executes 100% locally in browser RAM under CSP <code>default-src 'none'</code>.
+      Verification executes 100% locally in browser RAM under CSP
+      <code>default-src 'none'; form-action 'none'; base-uri 'none'</code>.
       Tamper-evident hashing confirms byte integrity only; it does not constitute legal advice or a regulatory compliance verdict.
     </footer>
   </main>
@@ -446,20 +471,35 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
       var bannerEl = document.getElementById("status-banner");
       var dropzone = document.getElementById("dropzone");
       var fileInput = document.getElementById("file-input");
+      var dirInput = document.getElementById("dir-input");
       var resetBtn = document.getElementById("reset-btn");
 
-      var manifest = { schema: "unknown", algorithm: "SHA-256", generatedAt: "", files: [] };
-      try {
-        manifest = JSON.parse(manifestEl.textContent || "{}");
-      } catch (e) {
-        showBanner("fail", "Embedded manifest JSON could not be parsed.");
+      var manifest = { schema: "unknown", algorithm: "SHA-256", generatedAt: "", manifestDigest: "", files: [] };
+      var rootDigestMatch = false;
+      var rootDigestObserved = "";
+      var manifestError = "";
+
+      function normPath(p) {
+        return String(p || "").replace(/\\\\/g, "/");
       }
 
-      var fileState = new Map();
+      function cmpUtf16(a, b) {
+        return a < b ? -1 : a > b ? 1 : 0;
+      }
+
+      function isSafePath(p) {
+        var np = normPath(p);
+        if (!np || /[\\r\\n\\0]/.test(np)) return false;
+        if (np.charAt(0) === "/" || /^[A-Za-z]:/.test(np)) return false;
+        var segs = np.split("/");
+        for (var i = 0; i < segs.length; i++) {
+          if (!segs[i] || segs[i] === "." || segs[i] === "..") return false;
+        }
+        return true;
+      }
 
       function normBase(p) {
-        var s = String(p || "").replace(/\\\\/g, "/");
-        var parts = s.split("/");
+        var parts = normPath(p).split("/");
         return parts[parts.length - 1];
       }
 
@@ -477,13 +517,73 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
         bannerEl.textContent = text;
       }
 
+      function validateManifestEntries(raw) {
+        var list = Array.isArray(raw && raw.files) ? raw.files : [];
+        var seen = new Set();
+        var clean = [];
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          if (!item || typeof item.path !== "string" || !isSafePath(item.path)) {
+            return { ok: false, error: "Unsafe or invalid path detected in manifest.", entries: [] };
+          }
+          var np = normPath(item.path);
+          if (seen.has(np)) {
+            return { ok: false, error: "Duplicate manifest path detected: " + np, entries: [] };
+          }
+          seen.add(np);
+          clean.push({
+            path: np,
+            bytes: Number(item.bytes),
+            sha256: String(item.sha256 || "").toLowerCase()
+          });
+        }
+        clean.sort(function (a, b) { return cmpUtf16(a.path, b.path); });
+        return { ok: true, error: "", entries: clean };
+      }
+
+      async function verifyRootDigest(targetManifest) {
+        manifestError = "";
+        rootDigestMatch = false;
+        rootDigestObserved = "";
+        var check = validateManifestEntries(targetManifest);
+        if (!check.ok) {
+          manifestError = check.error;
+          return;
+        }
+        if (!window.crypto || !window.crypto.subtle) {
+          manifestError = "Web Crypto API (crypto.subtle) is unavailable in this browser.";
+          return;
+        }
+        var canonical = check.entries
+          .map(function (e) { return e.path + "\\t" + e.bytes + "\\t" + e.sha256; })
+          .join("\\n");
+        var encoded = new TextEncoder().encode(canonical);
+        var buf = await window.crypto.subtle.digest("SHA-256", encoded);
+        rootDigestObserved = hexFromBuffer(buf);
+        var expectedRoot = String(targetManifest.manifestDigest || "").toLowerCase();
+        rootDigestMatch = Boolean(expectedRoot) && rootDigestObserved === expectedRoot;
+        if (!rootDigestMatch) {
+          manifestError = "Canonical root manifest digest mismatch.";
+        }
+      }
+
+      try {
+        manifest = JSON.parse(manifestEl.textContent || "{}");
+      } catch (e) {
+        manifestError = "Embedded manifest JSON could not be parsed.";
+      }
+
+      var fileState = new Map();
+      var hasRelPaths = false;
+
       function renderMeta() {
         metaEl.textContent = "";
         var items = [
           "Schema: " + (manifest.schema || "unknown"),
           "Algorithm: " + (manifest.algorithm || "SHA-256"),
           "Generated: " + (manifest.generatedAt || "n/a"),
-          "Files in manifest: " + ((manifest.files && manifest.files.length) || 0)
+          "Files: " + ((manifest.files && manifest.files.length) || 0),
+          "Root SHA-256: " + (manifest.manifestDigest || "missing")
         ];
         if (manifest.synthetic) items.push("SYNTHETIC SPECIMEN");
         for (var i = 0; i < items.length; i++) {
@@ -517,10 +617,11 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
 
       function renderTable() {
         bodyEl.textContent = "";
-        var entries = Array.isArray(manifest.files) ? manifest.files : [];
+        var check = validateManifestEntries(manifest);
+        var entries = check.ok ? check.entries : [];
         var matched = 0;
         var mismatched = 0;
-        var pending = 0;
+        var missing = 0;
         var usedKeys = new Set();
 
         for (var i = 0; i < entries.length; i++) {
@@ -532,9 +633,9 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
           if (fileState.has(relKey)) {
             hit = fileState.get(relKey);
             usedKeys.add(relKey);
-          } else {
+          } else if (!hasRelPaths) {
             fileState.forEach(function (val, key) {
-              if (!hit && normBase(key) === baseKey) {
+              if (!hit && normBase(key) === baseKey && !usedKeys.has(key)) {
                 hit = val;
                 usedKeys.add(key);
               }
@@ -545,18 +646,22 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
           tr.appendChild(makeCell(entry.path, false));
 
           if (!hit) {
-            pending++;
-            tr.appendChild(makeStatusCell("pending", "PENDING"));
+            missing++;
+            tr.appendChild(makeCell(String(entry.bytes), false));
+            tr.appendChild(makeStatusCell("pending", "MISSING"));
             tr.appendChild(makeCell(entry.sha256, true));
             tr.appendChild(makeCell("Drop file to verify", false));
-          } else if (hit.hash === String(entry.sha256).toLowerCase()) {
-            matched++;
-            tr.appendChild(makeStatusCell("match", "MATCH"));
-            tr.appendChild(makeCell(entry.sha256, true));
-            tr.appendChild(makeCell(hit.hash, true));
           } else {
-            mismatched++;
-            tr.appendChild(makeStatusCell("mismatch", "MISMATCH"));
+            var sizeOk = Number(hit.bytes) === Number(entry.bytes);
+            var hashOk = hit.hash === entry.sha256;
+            tr.appendChild(makeCell(String(hit.bytes) + (sizeOk ? "" : " (exp " + entry.bytes + ")"), false));
+            if (sizeOk && hashOk) {
+              matched++;
+              tr.appendChild(makeStatusCell("match", "MATCH"));
+            } else {
+              mismatched++;
+              tr.appendChild(makeStatusCell("mismatch", sizeOk ? "HASH MISMATCH" : "SIZE MISMATCH"));
+            }
             tr.appendChild(makeCell(entry.sha256, true));
             tr.appendChild(makeCell(hit.hash, true));
           }
@@ -566,55 +671,71 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
         var extraCount = 0;
         fileState.forEach(function (val, key) {
           if (usedKeys.has(key)) return;
-          if (normBase(key) === "AUDIT_MANIFEST.sha256.json" || normBase(key) === "VERIFY_AUDIT_PACK.html") {
+          var bn = normBase(key);
+          if (bn === "AUDIT_MANIFEST.sha256.json" || bn === "VERIFY_AUDIT_PACK.html") {
             return;
           }
           extraCount++;
           var tr = document.createElement("tr");
           tr.appendChild(makeCell(key, false));
+          tr.appendChild(makeCell(String(val.bytes), false));
           tr.appendChild(makeStatusCell("extra", "EXTRA"));
           tr.appendChild(makeCell("Not listed in manifest", false));
           tr.appendChild(makeCell(val.hash, true));
           bodyEl.appendChild(tr);
         });
 
-        if (fileState.size === 0) {
+        if (manifestError) {
+          showBanner("fail", "INTEGRITY FAILURE: " + manifestError);
+        } else if (fileState.size === 0) {
           bannerEl.className = "banner";
           bannerEl.textContent = "";
         } else if (mismatched > 0) {
-          showBanner("fail", "INTEGRITY FAILURE: " + mismatched + " file hash mismatch(es) detected.");
-        } else if (pending === 0 && matched === entries.length && entries.length > 0) {
-          showBanner("pass", "VERIFIED GREEN: All " + matched + " manifest files match SHA-256 digests (" + extraCount + " extra).");
+          showBanner("fail", "INTEGRITY FAILURE: " + mismatched + " file hash/size mismatch(es) detected.");
+        } else if (missing === 0 && extraCount === 0 && rootDigestMatch && matched === entries.length && entries.length > 0) {
+          showBanner("pass", "VERIFIED GREEN: All " + matched + "/" + entries.length + " files match SHA-256, byte size, and canonical root manifest digest (0 extra).");
+        } else if (missing === 0 && extraCount > 0 && rootDigestMatch) {
+          showBanner("warn", "AMBER WARNING: All " + matched + " manifest files match, but " + extraCount + " unexpected EXTRA file(s) present.");
         } else {
-          showBanner("warn", "PARTIAL CHECK: " + matched + " matched, " + pending + " remaining, " + mismatched + " mismatched.");
+          showBanner("warn", "INCOMPLETE CHECK: " + matched + " matched, " + missing + " missing, " + mismatched + " mismatched, " + extraCount + " extra.");
         }
       }
 
       async function handleFiles(fileList) {
         if (!window.crypto || !window.crypto.subtle) {
-          showBanner("fail", "crypto.subtle is unavailable in this browser context.");
+          showBanner("fail", "Web Crypto API (crypto.subtle) is unavailable in this browser context.");
           return;
         }
         var files = Array.prototype.slice.call(fileList || []);
         for (var i = 0; i < files.length; i++) {
-          var f = files[i];
+          if (files[i].webkitRelativePath && files[i].webkitRelativePath.indexOf("/") !== -1) {
+            hasRelPaths = true;
+          }
+        }
+        for (var j = 0; j < files.length; j++) {
+          var f = files[j];
+          var relKey = f.webkitRelativePath
+            ? normPath(f.webkitRelativePath).replace(/^[^/]+\\//, "")
+            : normPath(f.name);
+          if (!isSafePath(relKey)) {
+            showBanner("fail", "Rejected unsafe file path: " + relKey);
+            continue;
+          }
           if (normBase(f.name) === "AUDIT_MANIFEST.sha256.json") {
             try {
-              var txt = await f.text();
-              var loaded = JSON.parse(txt);
-              if (Array.isArray(loaded.files)) {
-                manifest = loaded;
-                renderMeta();
-              }
+              var loaded = JSON.parse(await f.text());
+              manifest = loaded;
+              await verifyRootDigest(manifest);
+              renderMeta();
             } catch (e) {
-              showBanner("fail", "Selected AUDIT_MANIFEST.sha256.json could not be parsed.");
+              manifestError = "Selected AUDIT_MANIFEST.sha256.json could not be parsed.";
+              rootDigestMatch = false;
             }
             continue;
           }
           var buf = await f.arrayBuffer();
           var digest = await window.crypto.subtle.digest("SHA-256", buf);
-          var key = f.webkitRelativePath ? f.webkitRelativePath.replace(/^[^/]+\//, "") : f.name;
-          fileState.set(key, { hash: hexFromBuffer(digest), bytes: f.size });
+          fileState.set(relKey, { hash: hexFromBuffer(digest), bytes: f.size });
         }
         renderTable();
       }
@@ -623,9 +744,14 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
         void handleFiles(e.target.files);
         fileInput.value = "";
       });
+      dirInput.addEventListener("change", function (e) {
+        void handleFiles(e.target.files);
+        dirInput.value = "";
+      });
 
       resetBtn.addEventListener("click", function () {
         fileState.clear();
+        hasRelPaths = false;
         renderTable();
       });
 
@@ -645,7 +771,7 @@ export function buildVerifyAuditPackHtml(manifestJson: string): string {
       });
 
       renderMeta();
-      renderTable();
+      void verifyRootDigest(manifest).then(renderTable);
     })();
   </script>
 </body>
@@ -677,14 +803,20 @@ export async function downloadSyntheticSpecimenZip(): Promise<SpecimenDownloadRe
 
   const manifestEntries: AuditManifestFileEntry[] = [];
   for (const file of dataFiles) {
+    const normalizedPath = normalizeManifestPath(file.path);
+    if (!isSafeManifestPath(normalizedPath)) {
+      throw new Error(`Unsafe specimen path: ${file.path}`);
+    }
     const encoded = encoder.encode(file.content);
     const hash = await sha256Hex(encoded);
     manifestEntries.push({
-      path: file.path,
+      path: normalizedPath,
       bytes: encoded.byteLength,
       sha256: hash,
     });
   }
+  manifestEntries.sort((a, b) => compareUtf16(a.path, b.path));
+  const manifestDigest = await computeCanonicalManifestDigest(manifestEntries);
 
   const manifest: AuditManifest = {
     schema: "cronvis-audit-manifest-v1",
@@ -692,6 +824,7 @@ export async function downloadSyntheticSpecimenZip(): Promise<SpecimenDownloadRe
     algorithm: "SHA-256",
     generatedAt: new Date().toISOString(),
     notice: "SYNTHETIC SPECIMEN - ZERO PROPRIETARY SOURCE CODE",
+    manifestDigest,
     files: manifestEntries,
   };
 
