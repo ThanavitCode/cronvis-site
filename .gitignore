@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+.next/
+out/
+.test-build/
+tsconfig.tsbuildinfo
+
+# Local environment & logs
+.env*
+*.log
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Private internal docs & archived security tech-pack components (kept outside public repo)
+docs/
+src/components/archive/
+src/components/ArchitectureDiagram.tsx
+src/components/DeliverableInspector.tsx
+src/components/RuleBoundaryMatrix.tsx
+src/components/rule-boundary-extended.ts
+HANDOFF_CONTEXT.md
