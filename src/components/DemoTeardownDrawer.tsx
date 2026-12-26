@@ -78,10 +78,14 @@ export function DemoTeardownDrawer({
     null,
   );
   const [icsDownloaded, setIcsDownloaded] = useState<boolean>(false);
+  const [icsError, setIcsError] = useState<string>("");
+  const [hp, setHp] = useState<string>("");
 
   const emailRef = useRef<HTMLInputElement | null>(null);
   const icsTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
+  const submittingRef = useRef<boolean>(false);
+  const requestSeqRef = useRef<number>(0);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -176,22 +180,34 @@ export function DemoTeardownDrawer({
   ]);
 
   function switchMode(next: DrawerMode) {
+    requestSeqRef.current += 1;
+    submittingRef.current = false;
+    setSending(false);
     setMode(next);
     setEmailError("");
+    setIcsError("");
     setSubmitResult(null);
   }
 
   async function handleDownloadIcs() {
-    const { downloadBookingIcs } = await import("@/lib/booking-ics");
-    downloadBookingIcs({
-      utcStart: schedule.utcStart,
-      utcEnd: schedule.utcEnd,
-      summary: schedule.title,
-      description: schedule.details,
-      organizerEmail: siteConfig.email,
-      organizerName: `${siteConfig.brandName} Team`,
-      filename: `cronvis-${module}-15min-review.ics`,
-    });
+    setIcsError("");
+    try {
+      const { downloadBookingIcs } = await import("@/lib/booking-ics");
+      downloadBookingIcs({
+        utcStart: schedule.utcStart,
+        utcEnd: schedule.utcEnd,
+        summary: schedule.title,
+        description: schedule.details,
+        organizerEmail: siteConfig.email,
+        organizerName: `${siteConfig.brandName} Team`,
+        filename: `cronvis-${module}-15min-review.ics`,
+      });
+    } catch {
+      if (mountedRef.current) {
+        setIcsError("Could not download .ics invite right now.");
+      }
+      return;
+    }
 
     if (!mountedRef.current) return;
     if (icsTimerRef.current !== null) {
@@ -205,6 +221,7 @@ export function DemoTeardownDrawer({
   }
 
   async function handleSubmit() {
+    if (submittingRef.current) return;
     const trimmedEmail = workEmail.trim();
     if (!EMAIL_RE.test(trimmedEmail)) {
       setEmailError(
@@ -215,6 +232,8 @@ export function DemoTeardownDrawer({
       return;
     }
 
+    submittingRef.current = true;
+    const reqSeq = ++requestSeqRef.current;
     setEmailError("");
     setSubmitResult(null);
     setSending(true);
@@ -248,19 +267,23 @@ export function DemoTeardownDrawer({
         replyTo: trimmedEmail,
         fields,
         adUserDataConsent: adConsent ? "Granted" : "Denied",
+        honeypot: hp,
       });
 
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || reqSeq !== requestSeqRef.current) return;
       setSubmitResult(result);
     } catch {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || reqSeq !== requestSeqRef.current) return;
       setSubmitResult({
         ok: false,
         message:
           "Could not send directly right now. Use Open in Email App or Copy Email below.",
       });
     } finally {
-      if (mountedRef.current) setSending(false);
+      if (reqSeq === requestSeqRef.current) {
+        submittingRef.current = false;
+        if (mountedRef.current) setSending(false);
+      }
     }
   }
 
@@ -339,6 +362,7 @@ export function DemoTeardownDrawer({
         }}
         className="mt-4 space-y-4"
       >
+        <input type="text" name="website_url" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-1">
             <label
@@ -628,6 +652,11 @@ export function DemoTeardownDrawer({
                 )}
               </button>
             </div>
+            {icsError && (
+              <p role="alert" className="text-xs text-status-block">
+                {icsError}
+              </p>
+            )}
           </div>
         )}
       </form>

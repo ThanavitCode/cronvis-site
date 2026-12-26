@@ -250,6 +250,8 @@ export function ScopeEstimator() {
   const [dateOverride, setDateOverride] = useState<string>("");
   const [slotCet, setSlotCet] = useState<string>(CALENDAR_TIME_SLOTS[1].cet);
   const [icsDownloaded, setIcsDownloaded] = useState<boolean>(false);
+  const [icsError, setIcsError] = useState<string>("");
+  const [hp, setHp] = useState<string>("");
 
   // Direct email submission status
   const [sending, setSending] = useState<boolean>(false);
@@ -262,6 +264,8 @@ export function ScopeEstimator() {
   const quickEmailRef = useRef<HTMLInputElement | null>(null);
   const icsTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
+  const submittingRef = useRef<boolean>(false);
+  const requestSeqRef = useRef<number>(0);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -303,6 +307,11 @@ export function ScopeEstimator() {
   }
 
   function handleReset() {
+    requestSeqRef.current += 1;
+    submittingRef.current = false;
+    setSending(false);
+    setHp("");
+    setIcsError("");
     setBuyerId("consultancy");
     setSelectedModules(["eudr"]);
     setSelectedIntegrations([]);
@@ -790,16 +799,24 @@ export function ScopeEstimator() {
   }, [effectiveColor, firmName, selectedModules]);
 
   async function handleDownloadIcs() {
-    const { downloadBookingIcs } = await import("@/lib/booking-ics");
-    downloadBookingIcs({
-      utcStart: calendarInvite.utcStart,
-      utcEnd: calendarInvite.utcEnd,
-      summary: calendarInvite.title,
-      description: calendarInvite.details,
-      organizerEmail: siteConfig.email,
-      organizerName: `${siteConfig.brandName} Team`,
-      filename: "cronvis-scope-review.ics",
-    });
+    setIcsError("");
+    try {
+      const { downloadBookingIcs } = await import("@/lib/booking-ics");
+      downloadBookingIcs({
+        utcStart: calendarInvite.utcStart,
+        utcEnd: calendarInvite.utcEnd,
+        summary: calendarInvite.title,
+        description: calendarInvite.details,
+        organizerEmail: siteConfig.email,
+        organizerName: `${siteConfig.brandName} Team`,
+        filename: "cronvis-scope-review.ics",
+      });
+    } catch {
+      if (mountedRef.current) {
+        setIcsError("Could not download .ics invite right now.");
+      }
+      return;
+    }
 
     if (!mountedRef.current) return;
     if (icsTimerRef.current !== null) {
@@ -815,6 +832,7 @@ export function ScopeEstimator() {
   }
 
   async function handleSendScopeBrief() {
+    if (submittingRef.current) return;
     const trimmedEmail = workEmail.trim();
     if (!trimmedEmail || !EMAIL_RE.test(trimmedEmail)) {
       setEmailError(
@@ -829,6 +847,8 @@ export function ScopeEstimator() {
       return;
     }
 
+    submittingRef.current = true;
+    const reqSeq = ++requestSeqRef.current;
     setEmailError("");
     setSendStatus(null);
     setSending(true);
@@ -845,6 +865,7 @@ export function ScopeEstimator() {
         subject,
         replyTo: trimmedEmail,
         adUserDataConsent: adConsent ? "Granted" : "Denied",
+        honeypot: hp,
         fields: {
           company_or_firm_name: firmName.trim() || "Not provided",
           work_email: trimmedEmail,
@@ -863,7 +884,7 @@ export function ScopeEstimator() {
         },
       });
 
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || reqSeq !== requestSeqRef.current) return;
       if (result.ok) {
         setSendStatus({
           tone: "ok",
@@ -877,15 +898,18 @@ export function ScopeEstimator() {
         });
       }
     } catch {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || reqSeq !== requestSeqRef.current) return;
       setSendStatus({
         tone: "error",
         message:
           "Could not send directly right now. Use Open in Email App or Copy brief below.",
       });
     } finally {
-      if (mountedRef.current) {
-        setSending(false);
+      if (reqSeq === requestSeqRef.current) {
+        submittingRef.current = false;
+        if (mountedRef.current) {
+          setSending(false);
+        }
       }
     }
   }
@@ -1657,6 +1681,11 @@ export function ScopeEstimator() {
                         )}
                       </button>
                     </div>
+                    {icsError && (
+                      <p role="alert" className="text-xs text-status-block">
+                        {icsError}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -2087,6 +2116,7 @@ export function ScopeEstimator() {
             }}
             className="no-print mt-4 space-y-3"
           >
+            <input type="text" name="website_url" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
             {showQuickEmailField ? (
               <div>
                 <label

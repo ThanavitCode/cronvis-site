@@ -234,9 +234,15 @@ export function SpecimenAndPreviewBar({
     setAnonError("");
     setRehydrateError("");
     if (module === "eudr" && !rawGeoJson.trim()) {
-      void import("@/lib/eudr/sample-data").then((m) => {
-        setRawGeoJson((curr) => (curr.trim() ? curr : m.SAMPLE_EUDR_RAW_GEOJSON));
-      });
+      void import("@/lib/eudr/sample-data")
+        .then((m) => {
+          setRawGeoJson((curr) =>
+            curr.trim() ? curr : m.SAMPLE_EUDR_RAW_GEOJSON,
+          );
+        })
+        .catch(() => {
+          setAnonError("Could not load synthetic sample GeoJSON.");
+        });
     }
     dialogRef.current?.showModal();
   }
@@ -573,7 +579,11 @@ export function SpecimenAndPreviewBar({
                 <textarea
                   rows={6}
                   value={rawGeoJson}
-                  onChange={(e) => setRawGeoJson(e.target.value)}
+                  onChange={(e) => {
+                    setRawGeoJson(e.target.value);
+                    setAnonResult(null);
+                    setAnonError("");
+                  }}
                   aria-label="Raw GeoJSON to anonymize"
                   className="w-full rounded-sm border border-rule-strong bg-paper p-3 font-mono text-[11px] text-ink"
                 />
@@ -690,7 +700,11 @@ export function SpecimenAndPreviewBar({
                     <textarea
                       rows={5}
                       value={rehydrateGeoText}
-                      onChange={(e) => setRehydrateGeoText(e.target.value)}
+                      onChange={(e) => {
+                        setRehydrateGeoText(e.target.value);
+                        setRehydrateResult(null);
+                        setRehydrateError("");
+                      }}
                       placeholder='Paste anonymized GeoJSON with "SUP-001" / "PLOT-001"...'
                       aria-label="Anonymized GeoJSON to re-hydrate"
                       className="w-full rounded-sm border border-rule-strong bg-paper p-2.5 font-mono text-[11px] text-ink"
@@ -723,7 +737,11 @@ export function SpecimenAndPreviewBar({
                     <textarea
                       rows={5}
                       value={rehydrateCsvText}
-                      onChange={(e) => setRehydrateCsvText(e.target.value)}
+                      onChange={(e) => {
+                        setRehydrateCsvText(e.target.value);
+                        setRehydrateResult(null);
+                        setRehydrateError("");
+                      }}
                       placeholder="Paste local lookup CSV..."
                       aria-label="Local lookup CSV for re-hydration"
                       className="w-full rounded-sm border border-rule-strong bg-paper p-2.5 font-mono text-[11px] text-ink"

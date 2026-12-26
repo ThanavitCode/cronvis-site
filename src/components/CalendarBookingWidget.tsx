@@ -125,6 +125,8 @@ export function CalendarBookingWidget() {
   const [fileNote, setFileNote] = useState<string>("");
   const [adConsent, setAdConsent] = useState<boolean>(false);
   const [icsDownloaded, setIcsDownloaded] = useState<boolean>(false);
+  const [icsErr, setIcsErr] = useState("");
+  const [hp, setHp] = useState("");
   const [sending, setSending] = useState<boolean>(false);
   const [emailError, setEmailError] = useState<string>("");
   const [submitResult, setSubmitResult] = useState<DirectEmailResult | null>(
@@ -135,6 +137,8 @@ export function CalendarBookingWidget() {
   const downloadTimerRef = useRef<number | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const mountedRef = useRef<boolean>(true);
+  const submittingRef = useRef(false);
+  const requestSeqRef = useRef(0);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -199,24 +203,34 @@ export function CalendarBookingWidget() {
   }, [fileNote, firmName, mode, selectedDate, timeCet, topic, workEmail]);
 
   function switchMode(next: BookingMode) {
+    requestSeqRef.current += 1;
+    submittingRef.current = false;
+    setSending(false);
     setMode(next);
     setEmailError("");
+    setIcsErr("");
     setSubmitResult(null);
     setCalInvite(null);
   }
 
   async function handleDownloadIcs() {
     if (!calInvite) return;
-    const { downloadBookingIcs } = await import("@/lib/booking-ics");
-    downloadBookingIcs({
-      utcStart: calInvite.utcStart,
-      utcEnd: calInvite.utcEnd,
-      summary: schedule.eventTitle,
-      description: schedule.eventDetails,
-      organizerEmail: siteConfig.email,
-      organizerName: `${siteConfig.brandName} Team`,
-      filename: "cronvis-15min-review.ics",
-    });
+    setIcsErr("");
+    try {
+      const { downloadBookingIcs } = await import("@/lib/booking-ics");
+      downloadBookingIcs({
+        utcStart: calInvite.utcStart,
+        utcEnd: calInvite.utcEnd,
+        summary: schedule.eventTitle,
+        description: schedule.eventDetails,
+        organizerEmail: siteConfig.email,
+        organizerName: `${siteConfig.brandName} Team`,
+        filename: "cronvis-15min-review.ics",
+      });
+    } catch {
+      if (mountedRef.current) setIcsErr("Could not download .ics file.");
+      return;
+    }
 
     if (!mountedRef.current) return;
     if (downloadTimerRef.current !== null) {
@@ -230,6 +244,7 @@ export function CalendarBookingWidget() {
   }
 
   async function handleDirectSubmit() {
+    if (submittingRef.current) return;
     const trimmedEmail = workEmail.trim();
     if (!EMAIL_RE.test(trimmedEmail)) {
       setEmailError(
@@ -241,6 +256,8 @@ export function CalendarBookingWidget() {
       return;
     }
 
+    submittingRef.current = true;
+    const reqSeq = ++requestSeqRef.current;
     setEmailError("");
     setSubmitResult(null);
     setCalInvite(null);
@@ -266,6 +283,7 @@ export function CalendarBookingWidget() {
         subject: schedule.mailSubject,
         replyTo: trimmedEmail,
         adUserDataConsent: adConsent ? "Granted" : "Denied",
+        honeypot: hp,
         fields: {
           "Request Mode":
             mode === "teardown"
@@ -285,20 +303,23 @@ export function CalendarBookingWidget() {
             : {}),
         },
       });
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || reqSeq !== requestSeqRef.current) return;
       setSubmitResult(result);
       if (result.ok && builtInvite) {
         setCalInvite(builtInvite);
       }
     } catch {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || reqSeq !== requestSeqRef.current) return;
       setSubmitResult({
         ok: false,
         message:
           "Could not send directly right now. Use Open in Email App or Copy Email below.",
       });
     } finally {
-      if (mountedRef.current) setSending(false);
+      if (reqSeq === requestSeqRef.current) {
+        submittingRef.current = false;
+        if (mountedRef.current) setSending(false);
+      }
     }
   }
 
@@ -348,6 +369,7 @@ export function CalendarBookingWidget() {
           void handleDirectSubmit();
         }}
       >
+        <input type="text" name="website_url" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className={FIELD_WRAP}>
             <label htmlFor="booking-firm-name" className={FIELD_LABEL}>
@@ -605,6 +627,7 @@ export function CalendarBookingWidget() {
               )}
             </button>
           </div>
+          {icsErr && <p role="alert" className="text-xs text-brass-light">{icsErr}</p>}
         </div>
       )}
 
