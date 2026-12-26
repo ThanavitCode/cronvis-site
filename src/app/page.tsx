@@ -1168,7 +1168,7 @@ export default function HomePage() {
                 {
                   step: "01",
                   title: "Free 15-Min Sample-File Review (€0)",
-                  body: "Send one anonymized supplier farm geolocation file (.geojson, .kml, or shapefile) or PPWR SKU spec plus your logo and domain. We test edge cases live (or send a 3-min walkthrough video) and confirm a clear 1-page scope.",
+                  body: "Send one anonymized supplier farm geolocation file (.geojson, .kml, or shapefile) or PPWR SKU spec plus your logo and domain. We test edge cases live (or send an Annotated Teardown Pack) and confirm a clear 1-page scope.",
                 },
                 {
                   step: "02",
@@ -1183,7 +1183,7 @@ export default function HomePage() {
                 {
                   step: "04",
                   title: "Ownership Transfer & Launch",
-                  body: "Complete ownership transfer, plain-language launch guide, an optional 30-min launch call (or walkthrough video) to confirm your domain and security setup, plus a 30-calendar-day bug-fix window.",
+                  body: "Complete ownership transfer, plain-language launch guide, an optional 30-min launch call (or annotated deployment checklist) to confirm your domain and security setup, plus a 30-calendar-day bug-fix window.",
                 },
               ].map((item) => (
                 <li
@@ -1901,19 +1901,20 @@ export default function HomePage() {
                   § 07 · {siteConfig.availabilityLabel}
                 </p>
                 <h2 className="font-display text-3xl font-normal leading-tight tracking-[-0.015em] text-obsidian-ink sm:text-4xl">
-                  Free 3-Min File Teardown (No Call Required).
+                  Free Annotated Teardown Pack (No Call Required).
                 </h2>
                 <p className="max-w-xl text-sm leading-relaxed text-obsidian-muted sm:text-base">
-                  Send your EUDR GeoJSON or PPWR Art. 16 edge case for a free
-                  3-minute branded video teardown, or switch tabs to pick a live
-                  15-minute CET review call. Every full build includes staging
-                  verification prior to full ownership handoff.
+                  Send your EUDR GeoJSON or PPWR Art. 16 edge case for a Free
+                  Annotated Teardown Pack (written findings + branded preview
+                  screenshots on your anonymized file), or switch tabs to pick a
+                  live 15-minute CET review call. Every full build includes
+                  staging verification prior to full ownership handoff.
                 </p>
                 <p className="border-l-2 border-brass-light pl-3 text-xs leading-relaxed text-obsidian-ink/90">
-                  Async teardown delivers a screen recording on your anonymized
-                  file in your brand palette within 1 business day by our
-                  Finland/Thailand engineers. Strip supplier or farmer PII
-                  locally first with the{" "}
+                  Async teardown delivers written findings and branded preview
+                  screenshots on your anonymized file in your brand palette
+                  within 1 business day by our Finland/Thailand engineers. Strip
+                  supplier or farmer PII locally first with the{" "}
                   <Link
                     href="/trust/#pii-shield"
                     className="font-mono text-obsidian-link underline decoration-obsidian-rule underline-offset-2 hover:text-obsidian-ink"
@@ -1959,7 +1960,7 @@ export default function HomePage() {
                   <p className="pt-1">
                     <a
                       href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
-                        "Free 3-Min File Teardown: Cronvis",
+                        "Free Annotated Teardown Pack: Cronvis",
                       )}`}
                       className="inline-flex items-center gap-2 font-mono text-xs text-obsidian-link underline decoration-obsidian-rule underline-offset-4 hover:text-obsidian-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-obsidian-link rounded-xs"
                     >
