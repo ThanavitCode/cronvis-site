@@ -127,14 +127,14 @@ export function DemoTeardownDrawer({
 
     const mailSubject =
       mode === "teardown"
-        ? `Free 3-Min ${module.toUpperCase()} Video Teardown${cleanFirm ? `: ${cleanFirm}` : ""}`
+        ? `Free ${module.toUpperCase()} Annotated Teardown Pack${cleanFirm ? `: ${cleanFirm}` : ""}`
         : `15-Min ${module.toUpperCase()} Review Call${cleanFirm ? `: ${cleanFirm}` : ""} (${selectedDate} ${times.cet} ${tzAbbr})`;
 
     const mailBody = [
       "Hi Cronvis team,",
       "",
       mode === "teardown"
-        ? `Please send a free 3-minute branded video teardown for our ${moduleLabel} workflow (no call needed).`
+        ? `Please send a free Annotated Teardown Pack (written findings + branded preview screenshots) for our ${moduleLabel} workflow (no call needed).`
         : `I would like to confirm a 15-minute live review slot (${slotLine}) for ${moduleLabel}.`,
       `- Firm: ${cleanFirm || "[Your firm name]"}`,
       ...(notes.trim() ? [`- Context: ${notes.trim()}`] : []),
@@ -208,7 +208,7 @@ export function DemoTeardownDrawer({
     const trimmedEmail = workEmail.trim();
     if (!EMAIL_RE.test(trimmedEmail)) {
       setEmailError(
-        "Enter your work email so we can reply with your video teardown or call link.",
+        "Enter your work email so we can reply with your teardown pack or call link.",
       );
       setSubmitResult(null);
       emailRef.current?.focus();
@@ -289,9 +289,10 @@ export function DemoTeardownDrawer({
             workflow?
           </h2>
           <p className="max-w-2xl text-xs leading-relaxed text-ink-secondary">
-            Request an async 3-minute video walkthrough tailored to your
-            firm&apos;s domain, or switch to a live 15-minute call. Only
-            anonymized issue counts are included; never raw coordinates or BOMs.
+            Request an async Annotated Teardown Pack (written findings +
+            branded preview screenshots tailored to your firm&apos;s domain), or
+            switch to a live 15-minute call. Only anonymized issue counts are
+            included; never raw coordinates or BOMs.
           </p>
         </div>
 
@@ -528,7 +529,7 @@ export function DemoTeardownDrawer({
               {sending
                 ? "Sending request..."
                 : mode === "teardown"
-                  ? "Request Free 3-Min Video Teardown"
+                  ? "Request Annotated Teardown Pack"
                   : "Send 15-Min Call Request"}
             </span>
           </button>
@@ -561,7 +562,7 @@ export function DemoTeardownDrawer({
           >
             {submitResult.ok
               ? mode === "teardown"
-                ? "Teardown request sent. Expect your personalized 3-minute video walkthrough within 1 business day (Finland EET/EEST & Thailand ICT hours)."
+                ? "Teardown request sent. Expect your Annotated Teardown Pack within 1 business day (Finland EET/EEST & Thailand ICT hours)."
                 : "Call request sent. Expect your video call link within 1 business day, or save the tentative slot to your calendar below."
               : submitResult.message}
           </div>

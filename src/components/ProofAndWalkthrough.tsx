@@ -323,7 +323,7 @@ function WalkthroughCard({
           >
             {hasVideo
               ? "3-Minute Branded Walkthrough"
-              : "Request a free 15-minute sample-file review or 3-minute walkthrough video"}
+              : "Request a free 15-minute sample-file review or Annotated Teardown Pack"}
           </h3>
         </div>
 
@@ -345,8 +345,8 @@ function WalkthroughCard({
               }`}
             >
               Send us your firm name, target module, or one anonymized supplier
-              file. We run a free 15-minute review or record a concise 3-minute
-              branded walkthrough covering:
+              file. We run a free 15-minute review or send an Annotated Teardown
+              Pack (written findings + branded preview screenshots) covering:
             </p>
             <ul
               className={`space-y-1.5 border-l pl-3 text-xs leading-snug ${
@@ -376,7 +376,7 @@ function WalkthroughCard({
           </a>
         ) : (
           <Link href="/#book" className={primaryBtnClass}>
-            <span>Request 3-min walkthrough</span>
+            <span>Request Annotated Teardown Pack</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         )}

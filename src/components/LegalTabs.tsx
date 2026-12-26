@@ -207,7 +207,7 @@ export function LegalTabs() {
                     request an optional 15-minute review on one anonymized,
                     non-PII supplier file (strip personal names, phone numbers,
                     emails, and personal IDs before sending; live screenshare or
-                    3-minute walkthrough video) prior to signing any SOW.
+                    written Annotated Teardown Pack) prior to signing any SOW.
                   </li>
                   <li>
                     <strong className="font-semibold text-ink">

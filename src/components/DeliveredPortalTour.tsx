@@ -9,7 +9,7 @@ export interface DeliveredPortalTourProps {
 const TOUR_PLATES = [
   {
     step: "01",
-    title: "Branded Command Hub & Dual-Module ZIP",
+    title: "Branded Hub & Dual-Module ZIP",
     src: "/images/deliverable-step-1-hub.webp",
     alt: "White-labeled Nordhafen Trade Advisory command hub displaying aligned EUDR and PPWR KPI cards, 0 B Local indicator, EN/DE/FR/NL switcher, cross-regulation EUDR overlap alert, and Combined ZIP bundler with AUDIT_MANIFEST.sha256.json and VERIFY_AUDIT_PACK.html chips",
     caption:
@@ -17,7 +17,7 @@ const TOUR_PLATES = [
   },
   {
     step: "02",
-    title: "EUDR Pre-Flight & Browser PII Shield",
+    title: "EUDR Pre-Flight & PII Shield",
     src: "/images/deliverable-step-2-eudr.webp",
     alt: "EUDR Pre-Flight workbench showing 9-plot deterministic triage (4 Passing, 1 Fixable, 4 Blocked), Art. 13 mixed-risk and 6-decimal notices, and active Browser PII Shield with 9 supplier aliases (SUP-001 through SUP-009) and 9 plot aliases stripped locally in browser RAM",
     caption:
@@ -25,7 +25,7 @@ const TOUR_PLATES = [
   },
   {
     step: "03",
-    title: "PPWR Art. 12(9) 9-Market GS1 QR & Annex VIII",
+    title: "PPWR Art. 12(9) QR & Annex VIII",
     src: "/images/deliverable-step-3-ppwr.webp",
     alt: "PPWR Pack workbench displaying Art. 12(9) 9-market conflict matrix separating Green Dot removal from mandatory FR Triman, IT CONAI, and ES RD 1055/2022 sorting marks alongside a live scannable vector ISO/IEC 18004 GS1 Digital Link QR code and Annex VIII EN standards checklist",
     caption:
@@ -33,7 +33,7 @@ const TOUR_PLATES = [
   },
   {
     step: "04",
-    title: "Offline Wi-Fi-Off SHA-256 Verifier (Green Pass)",
+    title: "Offline SHA-256 Audit Verifier",
     src: "/images/deliverable-step-4-verify.webp",
     alt: "Standalone offline VERIFY_AUDIT_PACK.html displaying VERIFIED: 4/4 files match SHA-256 and canonical root manifest digest with green MATCH badges for child_dds_01.geojson, child_dds_02.geojson, child_dds_03.geojson, and groupReference_manifest.json",
     caption:

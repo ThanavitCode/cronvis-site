@@ -176,7 +176,7 @@ export function CalendarBookingWidget() {
       "Hi Cronvis team,",
       "",
       mode === "teardown"
-        ? "Please send a free 3-minute branded file teardown video (no call needed):"
+        ? "Please send a free Annotated Teardown Pack (written findings + preview):"
         : `I'd like to confirm a 15-minute review slot (${slotLine}):`,
       `- Firm: ${cleanFirm || "[Your firm name]"}`,
       ...(cleanEmail ? [`- Work email: ${cleanEmail}`] : []),
@@ -537,7 +537,7 @@ export function CalendarBookingWidget() {
             >
               {submitResult.ok
                 ? mode === "teardown"
-                  ? "Teardown request sent. Expect your personalized 3-minute walkthrough reply within 1 business day."
+                  ? "Teardown request sent. Expect your Annotated Teardown Pack within 1 business day."
                   : "Booking request sent. Expect your video link within 1 business day, or save the tentative slot below."
                 : submitResult.message}
             </div>

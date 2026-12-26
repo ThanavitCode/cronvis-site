@@ -467,7 +467,7 @@ export function ScopeEstimator() {
           "Free 15-Min Sample-File Review (1 anonymized GeoJSON/Shapefile or PPWR SKU)",
         amount: 0,
       });
-      turnaround = "15-min call or 3-min walkthrough video";
+      turnaround = "15-min call or Annotated Teardown Pack";
       deliverySpeedLabel = "N/A (Free 15-Min Sample-File Review)";
       rationale =
         "Share one anonymized supplier file (.geojson, .kml, .csv, .shp.zip, or a PPWR SKU spec) for a Free 15-Min Sample-File Review, or select at least 1 core module above to scope a fixed-price self-hosted portal.";
